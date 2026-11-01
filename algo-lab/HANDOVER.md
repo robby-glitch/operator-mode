@@ -245,14 +245,16 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 
 ## 10. Git state after this handover
 
-- **TapeMap repo** (`tapemap/`, branch `feature/operator-objects`, local, not pushed): one commit with this session's
-  work only — `ui-v2/src/algo/AlgoTab.tsx` (new), `ui-v2/src/App.tsx`, the `/api/algo` hunk of `server.py`, and NOTEPAD
+- **TapeMap repo** (`tapemap/`, branch `feature/operator-objects`, local, not pushed): commit **`eb9dd21`**, this session's
+  work only (staged hunk by hunk from shared files) — `ui-v2/src/algo/AlgoTab.tsx` (new), `ui-v2/src/App.tsx`, the `/api/algo` hunk of `server.py`, and NOTEPAD
   rows A212 + A213. **Left uncommitted on purpose (other sessions' work, awaiting her word):** the India VIX set
   (`vix_log.py`, `test_vix_log.py`, `jarvis.py`, `jarvis_thresholds.json`, `conftest.py`, `test_jarvis.py`, the VIX
   hunks of `server.py`, NOTEPAD A211) and the prior-day LVN/HVN chart marks (`prints.py`, `ui-v2/src/trade/{tape.ts,
   TradeTab.tsx,LevelsOverlay.ts}`). `git diff` shows them.
-- **Outer repo** (`operator mode/`, branch `master`, had no commits): `algo-lab/` committed (code, docs, mockups, trade
-  rows, logs of the research runs). Ignored by `algo-lab/.gitignore`: `cache/`, `quant/cache/` (79 MB, rebuildable with
+- **Outer repo** (`operator mode/`, branch `master`, had no commits): root commit **`c92cde3`** = `algo-lab/` (code,
+  docs, mockups, trade rows, logs of the research runs; 143 files, 2.7 MB). This repo stores no git identity: commits
+  use tapemap's (`git -c user.name="$(git -C tapemap config user.name)" -c user.email="$(git -C tapemap config
+  user.email)" commit …`); its config was not changed. Ignored by `algo-lab/.gitignore`: `cache/`, `quant/cache/` (79 MB, rebuildable with
   `features.py --all` / `quant/chainx.py`), `__pycache__/`, runtime files (`shadow/live.json`, `shadow/panel.json`,
   `shadow/SCOREBOARD.md`, `shadow/*.log`, `*.tmp`), `shadow_test/`. `shadow/ledger.jsonl` IS tracked (the forward record).
 - `oi-lab/`, `paperdesk/`, `research/`, `stitch/` etc. in the outer folder stay untracked (not this session's).
