@@ -1,0 +1,13 @@
+# rebuildable caches (features.py --all, quant/chainx.py) — 79 MB
+cache/
+quant/cache/
+__pycache__/
+*.tmp
+.marker
+# runtime files rewritten every evening / every minute (shadow/ledger.jsonl, the forward record, IS tracked)
+shadow/live.json
+shadow/panel.json
+shadow/SCOREBOARD.md
+shadow/*.log
+shadow_test/
+out/trades_shadow_*

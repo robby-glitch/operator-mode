@@ -1,0 +1,2 @@
+set,idx,day,dte,roll,setup,dir,side,structure,opt,strike,expiry,lots,entry_t,entry_fill_ts,entry_px,entry_spread,exit_t,exit_fill_ts,exit_px,exit_spread,prem_pts,fut_pts,entry_fc,exit_fc,stop_fut,stop_last,r_fut,r_prem,R,rs,mfe_fut,mae_fut,mfe_prem,mae_prem,held_min,exit_why,flags,variant
+HOLD,NIFTY,2026-10-29,5,False,A,▲,SELL,short_put,PE,22800,2026-11-03,5,09:54,09:55:06,173.0,0.4,14:59,15:00:02,76.05,0.15,96.95,202.0,22845.0,23047.0,22780.8,22780.8,64.2,41.63,2.33,31509.0,213.8,-32.7,98.75,-12.1,305,TIME 15:00,[],stop_sell_itm_flips0_1500_ABC

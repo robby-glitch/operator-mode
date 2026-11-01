@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo v2 Card</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f2; --panel: #ffffff; --ink: #1d1f22; --mute: #6b6f76; --line: #dcd9d0;
+    --buy: #0b6e4f; --buyb: #e3f3ec; --sell: #9a3412; --sellb: #fbeee6; --warn: #8a6100; --warnb: #fbf3dc;
+    --chip: #eef1f6; --chipi: #2b3a55; --ok: #0b6e4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 13px/1.35 ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 16px 28px; }
+  .top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 8px 10px;
+         background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .top b { font-size: 15px; }
+  .chip { display: inline-block; background: var(--chip); color: var(--chipi); border-radius: 10px; padding: 0 7px;
+          font-size: 11px; margin-left: 4px; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; margin-top: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .card h2 { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+             padding: 6px 10px; border-bottom: 1px solid var(--line); background: #fbfaf7; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px 10px; border-bottom: 1px solid #efede7; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.k { color: var(--mute); width: 34%; }
+  td.n { text-align: right; white-space: nowrap; }
+  .call { padding: 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .word { font-size: 22px; font-weight: 700; padding: 4px 10px; border-radius: 5px; }
+  .buy { color: var(--buy); background: var(--buyb); }
+  .sell { color: var(--sell); background: var(--sellb); }
+  .warn { color: var(--warn); background: var(--warnb); padding: 0 6px; border-radius: 4px; }
+  .ok { color: var(--ok); }
+  .count { font-size: 16px; font-weight: 700; }
+  .foot { margin-top: 12px; color: var(--mute); font-size: 11px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } .word { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <b>NIFTY</b><span>21 Oct · 09:56</span>
+    <span>gear <b>TREND ▼</b><span class="chip">trend din ▼</span></span>
+    <span>expiry 27 Oct<span class="chip">4 trading din</span></span>
+    <span>fut 23,033.6 f · spot 23,016.8 s<span class="chip">basis 16.8</span></span>
+    <span class="ok">data: chain ok · blind 0</span>
+    <span style="margin-left:auto;color:var(--mute)">SHADOW · no order path</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="card" style="grid-column: 1 / -1">
+      <h2>The call</h2>
+      <div class="call">
+        <span class="word buy">BUY PE 23000 s</span>
+        <span class="chip">put kharido 23000</span>
+        <span>setup <b>A</b><span class="chip">pehla ghanta trend</span></span>
+        <span>leg ▼ 103 pts<span class="chip">chaal 103</span></span>
+        <span><b>13 lots</b> · risk <b>₹19,164</b><span class="chip">ghaata agar stop</span></span>
+        <span>facts <span class="count">BUY 3 · SELL 0</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Expression · three facts, counted</h2>
+      <table>
+        <tr><td class="k">F1 setup</td><td>ρ 1.33 · 8 trades<span class="chip">chaal÷IV 1.33</span></td><td class="n buy">BUY</td></tr>
+        <tr><td class="k">F2 vol</td><td>RV 15.5 · IV 13.2<span class="chip">asli vol zyada</span></td><td class="n buy">BUY</td></tr>
+        <tr><td class="k">F3 clock</td><td>09:56 · 4 din<span class="chip">lamba runway</span></td><td class="n buy">BUY</td></tr>
+        <tr><td class="k">pick</td><td>long ATM, same side</td><td class="n"><b>BUY 3 · SELL 0</b></td></tr>
+        <tr><td class="k">other side</td><td>SELL CE 22950 s<span class="chip">shadow line</span></td><td class="n">logged</td></tr>
+        <tr><td class="k">0 DTE rule</td><td>not today</td><td class="n">—</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Risk · priced, per lot</h2>
+      <table>
+        <tr><td class="k">stop</td><td>23,083.5 f · 23,066.7 s<span class="chip">PALAT line</span></td><td class="n">50 pts</td></tr>
+        <tr><td class="k">loss at stop</td><td>22.7 pts · ₹1,474/lot<span class="chip">B76 + spread</span></td><td class="n">13 lots</td></tr>
+        <tr><td class="k">Δ</td><td>−0.47<span class="chip">disha 0.47</span></td><td class="n">per lot</td></tr>
+        <tr><td class="k">Γ</td><td>0.0009<span class="chip">raftaar 0.0009</span></td><td class="n">per pt</td></tr>
+        <tr><td class="k">θ</td><td>−17.2 pts/day<span class="chip">roz ghaata 17</span></td><td class="n">₹1,115/lot</td></tr>
+        <tr><td class="k">ν</td><td>12.8 per vol pt<span class="chip">IV asar 12.8</span></td><td class="n">long vol</td></tr>
+        <tr><td class="k">risk cap</td><td>mark ≤ −₹28,746<span class="chip">1.5× planned</span></td><td class="n">desk brake</td></tr>
+        <tr><td class="k">capacity</td><td>13,115 lots at 10 %<span class="chip">jagah hai</span></td><td class="n">not binding</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Exits · her objects only</h2>
+      <table>
+        <tr><td class="k">1</td><td>fut ≥ 23,083.5 f<span class="chip">stop</span></td><td class="n">STOP</td></tr>
+        <tr><td class="k">2</td><td>opposite TREND leg<span class="chip">palat trend</span></td><td class="n">PALAT</td></tr>
+        <tr><td class="k">3</td><td>15:00<span class="chip">3 baje bahar</span></td><td class="n">TIME</td></tr>
+        <tr><td class="k">never</td><td>candle close · strike touch</td><td class="n">—</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Portfolio · one market</h2>
+      <table>
+        <tr><td class="k">NIFTY</td><td>A ▼ long PE open</td><td class="n">1 bet</td></tr>
+        <tr><td class="k">SENSEX</td><td>A ▲ 09:35 · stopped 09:47</td><td class="n">−₹22,000</td></tr>
+        <tr><td class="k">conflict</td><td><span class="warn">SENSEX ▲ vs NIFTY ▼</span><span class="chip">ulta disha 1</span></td><td class="n">display only</td></tr>
+        <tr><td class="k">day P&amp;L</td><td>realised −₹22,000</td><td class="n">−1.10 R</td></tr>
+        <tr><td class="k">day stop</td><td>at −₹40,000<span class="chip">2 bets</span></td><td class="n">room ₹18,000</td></tr>
+        <tr><td class="k">same bet</td><td>refused today: 0</td><td class="n">—</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Brakes · counts</h2>
+      <table>
+        <tr><td class="k">P1 chain</td><td>live = replay</td><td class="n ok">ok</td></tr>
+        <tr><td class="k">P2 data</td><td>blind 0 · chain 2 s old</td><td class="n ok">ok</td></tr>
+        <tr><td class="k">P3 spread</td><td>0 of 5 wide</td><td class="n ok">ok</td></tr>
+        <tr><td class="k">L2 drawdown</td><td>−1.1 R of −6 R</td><td class="n">room 4.9 R</td></tr>
+        <tr><td class="k">L3 CUSUM A</td><td>1.3 of 5<span class="chip">ruko line 5</span></td><td class="n">running</td></tr>
+        <tr><td class="k">L6 0 DTE</td><td>not today</td><td class="n">—</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Record · 25 recorded days · counts</h2>
+      <table>
+        <tr><td class="k">A bought</td><td>6 won · 2 lost</td><td class="n">n 8</td></tr>
+        <tr><td class="k">A sold</td><td>3 won · 3 lost</td><td class="n">n 6</td></tr>
+        <tr><td class="k">verdict</td><td>n &lt; 15 each</td><td class="n warn">INCONCLUSIVE</td></tr>
+        <tr><td class="k">tape</td><td>z −2.5 · writers DOWN</td><td class="n">W 5 · A 0</td></tr>
+      </table>
+    </div>
+
+  </div>
+  <div class="foot">
+    Mockup of the v2 card on a recorded minute (NIFTY 21 Oct 09:56). Numbers from algo-lab/quant/out/v2_core_trades.jsonl.
+    s = spot, f = futures. Brake values are illustrative. Facts are counted, never weighted; no probability is shown. Advisory only: she places every order herself.
+  </div>
+</div>
+</body>
+</html>

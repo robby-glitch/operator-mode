@@ -1,0 +1,29 @@
+{"idx": "NIFTY", "day": "2026-10-22", "t": "13:22", "setup": "B", "why": "afl gate: speed not FAST with, push against in 15 min"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "12:42", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "13:13", "setup": "B", "why": "afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "13:23", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "13:28", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "10:05", "setup": "C", "why": "no quote for 22550 PE within 3 min"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "11:00", "setup": "B", "why": "afl gate: Sides SQUEEZE"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:05", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:09", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:25", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:30", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:34", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "12:37", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "13:08", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "13:45", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "NIFTY", "day": "2026-10-30", "t": "10:15", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "NIFTY", "day": "2026-10-30", "t": "10:24", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "SENSEX", "day": "2026-10-19", "t": "11:10", "setup": "B", "why": "afl gate: speed not FAST with"}
+{"idx": "SENSEX", "day": "2026-10-22", "t": "11:44", "setup": "B", "why": "afl gate: writers PAUSED"}
+{"idx": "SENSEX", "day": "2026-10-23", "t": "10:09", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "SENSEX", "day": "2026-10-23", "t": "10:14", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "SENSEX", "day": "2026-10-26", "t": "11:35", "setup": "B", "why": "afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE"}
+{"idx": "SENSEX", "day": "2026-10-26", "t": "12:29", "setup": "B", "why": "afl gate: push against in 15 min, Sides SQUEEZE"}
+{"idx": "SENSEX", "day": "2026-10-26", "t": "13:20", "setup": "B", "why": "afl gate: speed not FAST with"}
+{"idx": "SENSEX", "day": "2026-10-27", "t": "11:58", "setup": "B", "why": "afl gate: speed not FAST with, push against in 15 min"}
+{"idx": "SENSEX", "day": "2026-10-27", "t": "14:15", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "SENSEX", "day": "2026-10-28", "t": "12:38", "setup": "C", "why": "§1d gate: defending front UNWINDING"}
+{"idx": "SENSEX", "day": "2026-10-30", "t": "10:19", "setup": "C", "why": "§1d gate: defending front STALLED"}
+{"idx": "SENSEX", "day": "2026-10-30", "t": "10:28", "setup": "C", "why": "§1d gate: defending front UNWINDING"}

@@ -1,0 +1,56 @@
+
+NIFTY 2026-10-19: 0 trades, 1 skipped
+  skip A 09:27: filter: flips 1
+
+NIFTY 2026-10-21: 0 trades, 1 skipped
+  skip A 09:56: filter: flips 1
+
+NIFTY 2026-10-22: 0 trades, 0 skipped
+
+NIFTY 2026-10-23: 0 trades, 1 skipped
+  skip A 09:55: filter: flips 5
+
+NIFTY 2026-10-26: 0 trades, 1 skipped
+  skip A 09:54: filter: flips 3
+
+NIFTY 2026-10-27: 0 trades, 0 skipped
+
+NIFTY 2026-10-28: 0 trades, 0 skipped
+
+NIFTY 2026-10-29: 1 trades, 0 skipped
+  A SELL PE 22800 ▲ 09:54→14:59 prem 173.0→76.05 = +97.0 pts (fut +202) R 2.33 lots 5 ₹+31509 · TIME 15:00 · leg 138 z 1.81 W4A2 writers BACK sides FLAT speed FAST flags []
+
+NIFTY 2026-10-30: 0 trades, 0 skipped
+
+SENSEX 2026-10-19: 0 trades, 0 skipped
+
+SENSEX 2026-10-21: 1 trades, 0 skipped
+  A SELL PE 74800 ▲ 09:35→09:47 prem 393.4→456.95 = -63.5 pts (fut -104) R -0.87 lots 5 ₹-6355 · STOP · leg 260 z 2.37 W4A0 writers None sides REAL speed FAST flags ['nifty_flow']
+
+SENSEX 2026-10-22: 0 trades, 0 skipped
+
+SENSEX 2026-10-23: 0 trades, 0 skipped
+
+SENSEX 2026-10-26: 0 trades, 0 skipped
+
+SENSEX 2026-10-27: 0 trades, 0 skipped
+
+SENSEX 2026-10-28: 0 trades, 0 skipped
+
+SENSEX 2026-10-29: 0 trades, 1 skipped
+  skip A 09:54: filter: flips 8
+
+SENSEX 2026-10-30: 0 trades, 0 skipped
+
+== posthoc_setupsA · hold: 2 rows
+  set            HOLD                       n   2  W/L 1/1  prem 33.4  (wo best -63.5)  fut 98.5  R 1.46 (mean 0.73)  ₹25154  INCONCLUSIVE (n < 15)
+  set·idx        HOLD·NIFTY                 n   1  W/L 1/0  prem 97.0  (wo best 0.0)  fut 202.0  R 2.33 (mean 2.33)  ₹31509  INCONCLUSIVE (n < 15)
+  set·idx        HOLD·SENSEX                n   1  W/L 0/1  prem -63.5  (wo best 0.0)  fut -103.5  R -0.87 (mean -0.87)  ₹-6355  INCONCLUSIVE (n < 15)
+  set·side       HOLD·SELL                  n   2  W/L 1/1  prem 33.4  (wo best -63.5)  fut 98.5  R 1.46 (mean 0.73)  ₹25154  INCONCLUSIVE (n < 15)
+  set·structure  HOLD·short_put             n   2  W/L 1/1  prem 33.4  (wo best -63.5)  fut 98.5  R 1.46 (mean 0.73)  ₹25154  INCONCLUSIVE (n < 15)
+  set·setup      HOLD·A                     n   2  W/L 1/1  prem 33.4  (wo best -63.5)  fut 98.5  R 1.46 (mean 0.73)  ₹25154  INCONCLUSIVE (n < 15)
+  set·idx·setup  HOLD·NIFTY·A               n   1  W/L 1/0  prem 97.0  (wo best 0.0)  fut 202.0  R 2.33 (mean 2.33)  ₹31509  INCONCLUSIVE (n < 15)
+  set·idx·setup  HOLD·SENSEX·A              n   1  W/L 0/1  prem -63.5  (wo best 0.0)  fut -103.5  R -0.87 (mean -0.87)  ₹-6355  INCONCLUSIVE (n < 15)
+  set·dte0       HOLD·DTE>0                 n   2  W/L 1/1  prem 33.4  (wo best -63.5)  fut 98.5  R 1.46 (mean 0.73)  ₹25154  INCONCLUSIVE (n < 15)
+
+rows -> C:\Users\kaam\Desktop\operator mode\algo-lab\out\trades_posthoc_setupsA_hold.jsonl / .csv · skipped -> C:\Users\kaam\Desktop\operator mode\algo-lab\out\trades_posthoc_setupsA_hold_skipped.jsonl · params {"fht_from": "09:27", "fht_to": "09:59", "afl_from": "11:00", "afl_to": "14:30", "afl_pts": [80, 120], "rzf_from": "10:00", "rzf_to": "14:30", "no_new_after": "15:00", "close_at": "15:00", "exit": "stop", "expr": "sell_itm", "filters": "flips0", "setups": "A", "stop_frac": 0.5, "stop_u": 1.0, "pause_u": 0.25, "trail_min_u": 1.0, "be_lock_r": 2.0, "risk_rs": 20000.0, "lots_min": 2, "lots_max": 5, "gamma_x": 1.25, "expiry_no_new_after": "14:00", "rzf_stop_u": 0.5, "rzf_hour_gap": 60}

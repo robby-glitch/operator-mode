@@ -1,0 +1,2 @@
+set,idx,day,dte,roll,setup,dir,side,structure,opt,strike,expiry,lots,entry_t,entry_fill_ts,entry_px,entry_spread,exit_t,exit_fill_ts,exit_px,exit_spread,prem_pts,fut_pts,entry_fc,exit_fc,stop_fut,stop_last,r_fut,r_prem,R,rs,mfe_fut,mae_fut,mfe_prem,mae_prem,held_min,exit_why,flags,variant
+HOLD,SENSEX,2026-10-22,0,False,C,▼,SELL,short_call,CE,73600,2026-10-22,5,10:33,10:34:00,266.5,0.55,11:15,11:16:05,276.0,0.35,-9.5,-134.1,73715.95,73850.0,73841.5,73841.5,125.6,80.13,-0.12,-950.0,225.6,-140.2,114.25,-20.7,42,STOP,"[""0dte"", ""nifty_flow""]",stop_sell_itm_flips0_1500_ABC

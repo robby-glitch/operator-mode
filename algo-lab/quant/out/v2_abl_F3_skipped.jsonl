@@ -1,0 +1,46 @@
+{"idx": "SENSEX", "day": "2026-09-25", "t": "10:30", "setup": "R", "why": "same bet already on NIFTY"}
+{"idx": "SENSEX", "day": "2026-09-25", "t": "11:05", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-09-25", "t": "12:42", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-09-25", "t": "14:00", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-09-29", "t": "11:10", "setup": "R", "why": "same bet already on NIFTY"}
+{"idx": "NIFTY", "day": "2026-09-29", "t": "11:11", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-09-29", "t": "12:31", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-09-29", "t": "12:42", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-09-29", "t": "13:38", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-09-30", "t": "10:34", "setup": "R", "why": "same bet already on NIFTY"}
+{"idx": "SENSEX", "day": "2026-09-30", "t": "11:38", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-09-30", "t": "12:22", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-09-30", "t": "13:42", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-01", "t": "11:44", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-01", "t": "11:52", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-01", "t": "12:05", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-05", "t": "14:08", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-05", "t": "14:21", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-07", "t": "13:11", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-07", "t": "13:18", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-08", "t": "09:43", "setup": "A", "why": "same bet already on NIFTY (one market, one bet)"}
+{"idx": "SENSEX", "day": "2026-10-09", "t": "11:37", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-09", "t": "11:54", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-09", "t": "12:20", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-09", "t": "12:50", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-09", "t": "13:42", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-09", "t": "13:44", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-19", "t": "10:30", "setup": "R", "why": "fly gate: premium not rich (iv 0.1321 rv 0.2416)"}
+{"idx": "SENSEX", "day": "2026-10-19", "t": "11:10", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-19", "t": "11:35", "setup": "B", "why": "same bet already on NIFTY (one market, one bet)"}
+{"idx": "SENSEX", "day": "2026-10-22", "t": "11:43", "setup": "R", "why": "fly gate: premium not rich (iv 0.1372 rv 0.1518)"}
+{"idx": "SENSEX", "day": "2026-10-22", "t": "11:44", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-22", "t": "11:45", "setup": "R", "why": "fly gate: premium not rich (iv 0.1464 rv 0.1626)"}
+{"idx": "NIFTY", "day": "2026-10-22", "t": "13:22", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-22", "t": "13:22", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-26", "t": "12:29", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-26", "t": "13:20", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-27", "t": "10:00", "setup": "C", "why": "same bet already on NIFTY"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "10:36", "setup": "R", "why": "fly gate: premium not rich (iv 0.1375 rv 0.1578)"}
+{"idx": "SENSEX", "day": "2026-10-27", "t": "11:58", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-27", "t": "13:13", "setup": "B", "why": "afl gate"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "10:05", "setup": "C", "why": "not filled: short_put legs unquoted"}
+{"idx": "NIFTY", "day": "2026-10-28", "t": "11:00", "setup": "B", "why": "afl gate"}
+{"idx": "SENSEX", "day": "2026-10-29", "t": "09:54", "setup": "A", "why": "same bet already on NIFTY (one market, one bet)"}
+{"idx": "SENSEX", "day": "2026-10-30", "t": "10:56", "setup": "R", "why": "same bet already on NIFTY"}
+{"idx": "SENSEX", "day": "2026-10-30", "t": "11:10", "setup": "B", "why": "same bet already on NIFTY (one market, one bet)"}

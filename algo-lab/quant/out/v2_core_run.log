@@ -1,0 +1,204 @@
+v2 core · intraday variance share 1.0 [M, 20 Aug-19 Sep] · rho per fold [{"A": 1.0, "A_n": 0, "B": 1.0, "B_n": 0, "fold": 1}, {"A": 1.06, "A_n": 2, "B": 0.86, "B_n": 1, "fold": 2}, {"A": 1.301, "A_n": 5, "B": 0.846, "B_n": 4, "fold": 3}, {"A": 1.327, "A_n": 8, "B": 0.792, "B_n": 6, "fold": 4}, {"A": 1.455, "A_n": 12, "B": 0.849, "B_n": 7, "fold": 5}]
+
+BOTH 2026-09-22: 2 trades, 0 refusals
+  NIFTY R iron_fly ◆ 10:30→10:31 [−CE23450 32.5→32.05 −PE23450 54.75→56.3 +CE23650 1.75→1.8 +PE23250 6.2→6.6] = -0.7 pts/lot (fut 6.4) · 5 lots · ₹-211 · R -0.01 · ZONE d3 touched (outer wall) · expr SELL (IV×√share ≥ RV; rho None iv 0.0808 rv 0.0786)
+  SENSEX B short_put ▲ 14:16→14:59 [−PE74800 328.0→353.75] = -25.8 pts/lot (fut -20.3) · 11 lots · ₹-5,665 · R -0.31 · TIME 15:00 · expr SELL (BUY 0 · SELL 2; rho 1.0 iv 0.0998 rv 0.088)
+
+BOTH 2026-09-23: 1 trades, 0 refusals
+  NIFTY R iron_fly ◆ 10:30→14:29 [−CE23400 131.6→160.0 −PE23400 103.7→77.35 +CE23600 46.3→58.0 +PE23200 43.65→30.85] = -3.1 pts/lot (fut 53.7) · 11 lots · ₹-2,252 · R -0.12 · TIME (fly) · expr SELL (IV×√share ≥ RV; rho None iv 0.0908 rv 0.0747)
+
+BOTH 2026-09-24: 3 trades, 0 refusals
+  NIFTY C short_put ▲ 10:17→10:38 [−PE23200 102.4→91.9] = +10.5 pts/lot (fut 26.9) · 16 lots · ₹+10,920 · R +0.55 · TARGET VWAP · expr SELL (; rho None iv None rv None)
+  NIFTY R iron_fly ◆ 10:38→13:26 [−CE23250 110.4→83.1 −PE23250 113.55→174.25 +CE23450 37.45→28.6 +PE23050 45.7→81.35] = -6.6 pts/lot (fut -82.5) · 10 lots · ₹-4,290 · R -0.22 · ZONE d3 touched (outer wall) · expr SELL (IV×√share ≥ RV; rho None iv 0.0985 rv 0.0672)
+  SENSEX A short_call ▼ 09:46→14:29 [−CE74100 214.5→33.45] = +181.1 pts/lot (fut 561.4) · 21 lots · ₹+76,041 · R +3.89 · 0 DTE 14:30 (short premium) · expr SELL (BUY 0 · SELL 2; rho 1.0 iv 0.098 rv 0.0543)
+
+BOTH 2026-09-25: 1 trades, 4 refusals
+  NIFTY R iron_fly ◆ 10:30→14:05 [−CE23100 123.7→173.2 −PE23100 101.75→59.85 +CE23300 42.2→63.9 +PE22900 41.4→23.25] = -4.0 pts/lot (fut 89.8) · 10 lots · ₹-2,632 · R -0.14 · ZONE u3 touched (outer wall) · expr SELL (IV×√share ≥ RV; rho None iv 0.1161 rv 0.0859)
+  refuse SENSEX R 10:30: same bet already on NIFTY
+  refuse SENSEX B 11:05: afl gate
+  refuse SENSEX B 12:42: afl gate
+  refuse SENSEX B 14:00: afl gate
+
+BOTH 2026-09-28: 1 trades, 0 refusals
+  NIFTY A short_call ▼ 09:36→14:59 [−CE22800 158.75→84.35] = +74.4 pts/lot (fut 88.5) · 8 lots · ₹+38,688 · R +1.99 · TIME 15:00 · expr SELL (BUY 1 · SELL 1; rho 1.0 iv 0.1172 rv 0.0738)
+
+BOTH 2026-09-29: 2 trades, 5 refusals
+  NIFTY R iron_fly ◆ 11:10→11:11 [−CE22650 68.1→63.6 −PE22650 48.9→51.45 +CE22850 10.9→9.8 +PE22450 7.3→7.25] = +0.8 pts/lot (fut -7.2) · 6 lots · ₹+312 · R +0.02 · TREND leg (rotation gear broke) · expr SELL (IV×√share ≥ RV; rho None iv 0.1215 rv 0.0965)
+  SENSEX B short_put ▲ 11:12→12:32 [−PE72500 398.9→437.3] = -38.4 pts/lot (fut -60.0) · 7 lots · ₹-5,376 · R -0.29 · PALAT (opposite TREND leg) · expr SELL (BUY 0 · SELL 2; rho 0.86 iv 0.1352 rv 0.1)
+  refuse SENSEX R 11:10: same bet already on NIFTY
+  refuse NIFTY B 11:11: afl gate
+  refuse NIFTY B 12:31: afl gate
+  refuse NIFTY B 12:42: afl gate
+  refuse NIFTY B 13:38: afl gate
+
+BOTH 2026-09-30: 2 trades, 4 refusals
+  NIFTY R iron_fly ◆ 10:33→10:44 [−CE22700 178.85→166.3 −PE22700 116.35→128.5 +CE22900 83.25→75.8 +PE22500 56.55→62.95] = -0.7 pts/lot (fut -23.0) · 13 lots · ₹-549 · R -0.03 · TREND leg (rotation gear broke) · expr SELL (IV×√share ≥ RV; rho None iv 0.1307 rv 0.0944)
+  NIFTY B short_call ▼ 13:42→14:59 [−CE22700 184.9→114.65] = +70.2 pts/lot (fut 133.0) · 7 lots · ₹+31,964 · R +1.82 · TIME 15:00 · expr SELL (BUY 0 · SELL 3; rho 0.86 iv 0.1311 rv 0.0957)
+  refuse SENSEX R 10:34: same bet already on NIFTY
+  refuse SENSEX B 11:38: afl gate
+  refuse NIFTY B 12:22: afl gate
+  refuse SENSEX B 13:42: afl gate
+
+BOTH 2026-10-01: 3 trades, 3 refusals
+  SENSEX A short_put ▲ 09:32→09:34 [−PE72500 268.0→322.6] = -54.6 pts/lot (fut -68.4) · 14 lots · ₹-15,288 · R -0.81 · STOP (PALAT line) · expr SELL (BUY 1 · SELL 2; rho 1.06 iv 0.1216 rv 0.103)
+  NIFTY C short_call ▼ 10:01→11:09 [−CE22600 141.35→112.65] = +28.7 pts/lot (fut 61.8) · 15 lots · ₹+27,982 · R +1.46 · TARGET VWAP · expr SELL (; rho None iv None rv None)
+  NIFTY R iron_fly ◆ 11:09→12:11 [−CE22550 137.3→118.0 −PE22550 117.9→137.65 +CE22750 57.0→47.95 +PE22350 50.35→59.65] = -0.2 pts/lot (fut -43.0) · 11 lots · ₹-143 · R -0.01 · ZONE d3 touched (outer wall) · expr SELL (IV×√share ≥ RV; rho None iv 0.1372 rv 0.1105)
+  refuse SENSEX B 11:44: afl gate
+  refuse SENSEX B 11:52: afl gate
+  refuse SENSEX B 12:05: afl gate
+
+BOTH 2026-10-05: 1 trades, 2 refusals
+  NIFTY A long_call ▲ 09:46→10:01 [+CE22600 110.15→84.3] = -25.9 pts/lot (fut -57.9) · 11 lots · ₹-18,483 · R -1.01 · STOP (PALAT line) · expr BUY (BUY 3 · SELL 0; rho 1.06 iv 0.1189 rv 0.1344)
+  refuse NIFTY B 14:08: afl gate
+  refuse SENSEX B 14:21: afl gate
+
+BOTH 2026-10-06: 3 trades, 0 refusals
+  NIFTY A short_put ▲ 09:56→10:10 [−PE22700 80.75→99.25] = -18.5 pts/lot (fut -33.8) · 7 lots · ₹-8,418 · R -0.46 · STOP (PALAT line) · expr SELL (BUY 1 · SELL 2; rho 1.06 iv 0.1103 rv 0.1077)
+  SENSEX R iron_fly ◆ 10:30→11:06 [−CE72700 391.1→441.8 −PE72700 405.1→349.55 +CE73100 213.8→247.55 +PE72300 248.7→208.55] = -1.6 pts/lot (fut 111.8) · 30 lots · ₹-930 · R -0.05 · TREND leg (rotation gear broke) · expr SELL (IV×√share ≥ RV; rho None iv 0.1305 rv 0.1099)
+  SENSEX B short_put ▲ 11:06→14:59 [−PE72900 446.5→352.9] = +93.6 pts/lot (fut 84.7) · 11 lots · ₹+20,592 · R +1.04 · TIME 15:00 · expr SELL (BUY 0 · SELL 2; rho 0.86 iv 0.1313 rv 0.1044)
+
+BOTH 2026-10-07: 3 trades, 2 refusals
+  NIFTY C short_call ▼ 13:18→13:25 [−CE22600 141.45→134.25] = +7.2 pts/lot (fut 21.1) · 11 lots · ₹+5,148 · R +0.26 · TARGET VWAP · expr SELL (; rho None iv None rv None)
+  SENSEX C short_call ▼ 13:29→13:58 [−CE72600 259.25→216.2] = +43.0 pts/lot (fut 44.9) · 13 lots · ₹+11,193 · R +0.56 · TARGET VWAP · expr SELL (; rho None iv None rv None)
+  SENSEX B short_call ▼ 13:59→14:21 [−CE72400 309.1→336.9] = -27.8 pts/lot (fut -87.9) · 14 lots · ₹-7,784 · R -0.40 · STOP (PALAT line) · expr SELL (BUY 0 · SELL 3; rho 0.85 iv 0.1347 rv 0.0674)
+  refuse SENSEX B 13:11: afl gate
+  refuse SENSEX B 13:18: afl gate
+
+BOTH 2026-10-08: 1 trades, 1 refusals
+  NIFTY A long_put ▼ 09:43→14:59 [+PE22450 129.65→268.95] = +139.3 pts/lot (fut 226.9) · 12 lots · ₹+108,654 · R +5.75 · TIME 15:00 · expr BUY (BUY 2 · SELL 1; rho 1.3 iv 0.1214 rv 0.0604)
+  refuse SENSEX A 09:43: same bet already on NIFTY (one market, one bet)
+
+BOTH 2026-10-09: 2 trades, 6 refusals
+  NIFTY C short_put ▲ 10:14→10:16 [−PE22400 87.6→91.4] = -3.8 pts/lot (fut -18.5) · 16 lots · ₹-3,952 · R -0.20 · STOP (0.5U beyond the touch) · expr SELL (; rho None iv None rv None)
+  SENSEX B short_put ▲ 14:01→14:05 [−PE72600 496.65→489.85] = +6.8 pts/lot (fut 17.6) · 16 lots · ₹+2,176 · R +0.11 · END OF RECORD · last seen quote · expr SELL (BUY 0 · SELL 3; rho 0.85 iv 0.1349 rv 0.0765)
+  refuse SENSEX B 11:37: afl gate
+  refuse NIFTY B 11:54: afl gate
+  refuse SENSEX B 12:20: afl gate
+  refuse SENSEX B 12:50: afl gate
+  refuse SENSEX B 13:42: afl gate
+  refuse NIFTY B 13:44: afl gate
+
+BOTH 2026-10-12: 1 trades, 0 refusals
+  NIFTY A long_put ▼ 09:53→13:41 [+PE22500 99.9→172.9] = +73.0 pts/lot (fut 121.9) · 9 lots · ₹+42,705 · R +2.21 · END OF RECORD · last seen quote · expr BUY (BUY 3 · SELL 0; rho 1.3 iv 0.1242 rv 0.1421)
+
+BOTH 2026-10-13: 1 trades, 0 refusals
+  NIFTY A short_put ▲ 09:40→10:01 [−PE22600 87.6→71.2] = +16.4 pts/lot (fut 38.5) · 5 lots · ₹+5,330 · R +0.28 · END OF RECORD · last seen quote · expr SELL (BUY 1 · SELL 2; rho 1.3 iv 0.1097 rv 0.0688)
+
+BOTH 2026-10-16: 0 trades, 0 refusals
+
+BOTH 2026-10-19: 2 trades, 3 refusals
+  NIFTY A short_call ▼ 09:27→09:33 [−CE22950 107.05→205.2] = -98.2 pts/lot (fut -76.9) · 6 lots · ₹-38,278 · R -1.97 · STOP (PALAT line) · expr SELL (BUY 1 · SELL 2; rho 1.33 iv 0.1405 rv 0.0688)
+  NIFTY B credit_spread ▼ 11:35→14:29 [−CE22950 98.8→6.45 +CE23150 14.6→1.05] = +78.8 pts/lot (fut 146.6) · 21 lots · ₹+107,562 · R +5.61 · 0 DTE 14:30 (short premium) · expr SELL (BUY 1 · SELL 2; rho 0.79 iv 0.1272 rv 0.2022)
+  refuse SENSEX R 10:30: fly gate: premium not rich (iv 0.1321 rv 0.2416)
+  refuse SENSEX B 11:10: afl gate
+  refuse SENSEX B 11:35: same bet already on NIFTY (one market, one bet)
+
+BOTH 2026-10-21: 2 trades, 0 refusals
+  SENSEX A long_call ▲ 09:35→09:47 [+CE74700 326.65→271.65] = -55.0 pts/lot (fut -103.5) · 20 lots · ₹-22,000 · R -1.10 · STOP (PALAT line) · expr BUY (BUY 3 · SELL 0; rho 1.33 iv 0.1263 rv 0.1641)
+  NIFTY A long_put ▼ 09:56→14:59 [+PE23000 152.8→357.7] = +204.9 pts/lot (fut 319.6) · 13 lots · ₹+173,140 · R +9.03 · TIME 15:00 · expr BUY (BUY 3 · SELL 0; rho 1.33 iv 0.1321 rv 0.1546)
+
+BOTH 2026-10-22: 2 trades, 5 refusals
+  NIFTY C short_call ▼ 10:12→10:17 [−CE22700 158.7→157.3] = +1.4 pts/lot (fut -11.9) · 11 lots · ₹+1,001 · R +0.05 · STOP (0.5U beyond the touch) · expr SELL (; rho None iv None rv None)
+  SENSEX C short_call ▼ 10:33→11:15 [−CE73600 266.5→276.0] = -9.5 pts/lot (fut -134.1) · 10 lots · ₹-1,900 · R -0.10 · STOP (0.5U beyond the touch) · expr SELL (; rho None iv None rv None)
+  refuse SENSEX R 11:43: fly gate: premium not rich (iv 0.1372 rv 0.1518)
+  refuse SENSEX B 11:44: afl gate
+  refuse NIFTY R 11:45: fly gate: premium not rich (iv 0.1464 rv 0.1626)
+  refuse NIFTY B 13:22: afl gate
+  refuse SENSEX B 13:22: afl gate
+
+BOTH 2026-10-23: 1 trades, 0 refusals
+  NIFTY A long_put ▼ 09:55→13:42 [+PE22650 140.35→140.9] = +0.6 pts/lot (fut 32.0) · 13 lots · ₹+465 · R +0.02 · PALAT (opposite TREND leg) · expr BUY (BUY 3 · SELL 0; rho 1.33 iv 0.1592 rv 0.1696)
+
+BOTH 2026-10-26: 2 trades, 2 refusals
+  NIFTY A long_call ▲ 09:54→11:14 [+CE22550 161.45→171.4] = +9.9 pts/lot (fut 32.4) · 9 lots · ₹+5,821 · R +0.32 · PALAT (opposite TREND leg) · expr BUY (BUY 2 · SELL 1; rho 1.46 iv 0.1615 rv 0.1568)
+  NIFTY B short_put ▲ 12:41→12:44 [−PE22650 117.3→120.8] = -3.5 pts/lot (fut -9.0) · 18 lots · ₹-4,095 · R -0.21 · STOP (PALAT line) · expr SELL (BUY 1 · SELL 1; rho 0.85 iv 0.1666 rv 0.1743)
+  refuse SENSEX B 12:29: afl gate
+  refuse SENSEX B 13:20: afl gate
+
+BOTH 2026-10-27: 3 trades, 4 refusals
+  NIFTY C short_call ▼ 10:00→10:03 [−CE22800 68.1→84.8] = -16.7 pts/lot (fut -25.5) · 17 lots · ₹-18,454 · R -0.94 · STOP (0.5U beyond the touch) · expr SELL (; rho None iv None rv None)
+  SENSEX R iron_fly ◆ 10:30→10:40 [−CE73500 480.0→550.9 −PE73500 496.1→425.3 +CE73900 306.45→355.0 +PE73100 327.7→275.6] = -3.6 pts/lot (fut 113.3) · 34 lots · ₹-2,482 · R -0.13 · TREND leg (rotation gear broke) · expr SELL (IV×√share ≥ RV; rho None iv 0.1573 rv 0.1472)
+  SENSEX B short_put ▲ 12:40→12:55 [−PE73800 490.95→511.1] = -20.1 pts/lot (fut -43.5) · 10 lots · ₹-4,030 · R -0.20 · PALAT (opposite TREND leg) · expr SELL (BUY 0 · SELL 2; rho 0.85 iv 0.1515 rv 0.1139)
+  refuse SENSEX C 10:00: same bet already on NIFTY
+  refuse NIFTY R 10:36: fly gate: premium not rich (iv 0.1375 rv 0.1578)
+  refuse SENSEX B 11:58: afl gate
+  refuse NIFTY B 13:13: afl gate
+
+BOTH 2026-10-28: 2 trades, 2 refusals
+  SENSEX C short_put ▲ 11:14→11:18 [−PE72900 377.65→337.75] = +39.9 pts/lot (fut 142.3) · 17 lots · ₹+13,566 · R +0.70 · TARGET VWAP · expr SELL (; rho None iv None rv None)
+  SENSEX B short_put ▲ 11:26→11:45 [−PE73100 378.55→444.9] = -66.3 pts/lot (fut -123.4) · 12 lots · ₹-15,924 · R -0.80 · STOP (PALAT line) · expr SELL (BUY 0 · SELL 2; rho 0.85 iv 0.1561 rv 0.1056)
+  refuse NIFTY C 10:05: not filled: short_put legs unquoted
+  refuse NIFTY B 11:00: afl gate
+
+BOTH 2026-10-29: 1 trades, 1 refusals
+  NIFTY A long_call ▲ 09:54→14:59 [+CE22750 171.2→280.8] = +109.6 pts/lot (fut 202.0) · 9 lots · ₹+64,116 · R +3.40 · TIME 15:00 · expr BUY (BUY 2 · SELL 1; rho 1.46 iv 0.1417 rv 0.0938)
+  refuse SENSEX A 09:54: same bet already on NIFTY (one market, one bet)
+
+BOTH 2026-10-30: 3 trades, 2 refusals
+  NIFTY R iron_fly ◆ 10:55→11:08 [−CE22950 131.45→155.05 −PE22950 133.2→116.15 +CE23150 50.85→63.25 +PE22750 62.25→53.85] = -2.5 pts/lot (fut 32.0) · 12 lots · ₹-1,989 · R -0.11 · TREND leg (rotation gear broke) · expr SELL (IV×√share ≥ RV; rho None iv 0.1385 rv 0.0977)
+  NIFTY B short_put ▲ 11:08→13:43 [−PE23050 164.05→137.7] = +26.4 pts/lot (fut 25.3) · 7 lots · ₹+11,989 · R +0.66 · PALAT (opposite TREND leg) · expr SELL (BUY 0 · SELL 2; rho 0.85 iv 0.1401 rv 0.0962)
+  SENSEX C short_call ▼ 12:19→14:59 [−CE74700 564.7→415.85] = +148.8 pts/lot (fut 206.8) · 9 lots · ₹+26,793 · R +1.43 · TIME 15:00 · expr SELL (; rho None iv None rv None)
+  refuse SENSEX R 10:56: same bet already on NIFTY
+  refuse SENSEX B 11:10: same bet already on NIFTY (one market, one bet)
+
+== v2 core: 45 trades · unit R
+  all        all              n  45  W/L 22/23  sum 31.54  mean 0.701  wo_best 22.51  n>=15
+  fold       F1               n   8  W/L 3/5  sum 5.63  mean 0.704  wo_best 1.74  INCONCLUSIVE (n<15)
+  fold       F2               n  11  W/L 4/7  sum 1.68  mean 0.153  wo_best -0.14  INCONCLUSIVE (n<15)
+  fold       F3               n   8  W/L 6/2  sum 8.57  mean 1.071  wo_best 2.82  INCONCLUSIVE (n<15)
+  fold       F4               n   7  W/L 4/3  sum 11.54  mean 1.649  wo_best 2.51  INCONCLUSIVE (n<15)
+  fold       F5               n  11  W/L 5/6  sum 4.12  mean 0.375  wo_best 0.72  INCONCLUSIVE (n<15)
+  idx        NIFTY            n  29  W/L 16/13  sum 28.0  mean 0.966  wo_best 18.97  n>=15
+  idx        SENSEX           n  16  W/L 6/10  sum 3.54  mean 0.221  wo_best -0.35  n>=15
+  side       BUY              n   8  W/L 6/2  sum 18.62  mean 2.327  wo_best 9.59  INCONCLUSIVE (n<15)
+  side       SELL             n  37  W/L 16/21  sum 12.92  mean 0.349  wo_best 7.31  n>=15
+  structure  credit_spread    n   1  W/L 1/0  sum 5.61  mean 5.61  wo_best 0.0  INCONCLUSIVE (n<15)
+  structure  iron_fly         n  10  W/L 1/9  sum -0.8  mean -0.08  wo_best -0.82  INCONCLUSIVE (n<15)
+  structure  long_call        n   4  W/L 2/2  sum 1.61  mean 0.402  wo_best -1.79  INCONCLUSIVE (n<15)
+  structure  long_put         n   4  W/L 4/0  sum 17.01  mean 4.252  wo_best 7.98  INCONCLUSIVE (n<15)
+  structure  short_call       n  12  W/L 8/4  sum 8.05  mean 0.671  wo_best 4.16  INCONCLUSIVE (n<15)
+  structure  short_put        n  14  W/L 6/8  sum 0.06  mean 0.004  wo_best -0.98  INCONCLUSIVE (n<15)
+  setup      A                n  14  W/L 9/5  sum 21.54  mean 1.539  wo_best 12.51  INCONCLUSIVE (n<15)
+  setup      B                n  11  W/L 5/6  sum 7.03  mean 0.639  wo_best 1.42  INCONCLUSIVE (n<15)
+  setup      C                n  10  W/L 7/3  sum 3.77  mean 0.377  wo_best 2.31  INCONCLUSIVE (n<15)
+  setup      R                n  10  W/L 1/9  sum -0.8  mean -0.08  wo_best -0.82  INCONCLUSIVE (n<15)
+  dte        0DTE             n  10  W/L 4/6  sum 5.51  mean 0.551  wo_best -0.1  INCONCLUSIVE (n<15)
+  dte        1-2              n  23  W/L 9/14  sum 4.0  mean 0.174  wo_best 1.79  n>=15
+  dte        3+               n  12  W/L 9/3  sum 22.03  mean 1.836  wo_best 13.0  INCONCLUSIVE (n<15)
+  setup·side A·BUY            n   8  W/L 6/2  sum 18.62  mean 2.327  wo_best 9.59  INCONCLUSIVE (n<15)
+  setup·side A·SELL           n   6  W/L 3/3  sum 2.92  mean 0.487  wo_best -0.97  INCONCLUSIVE (n<15)
+  setup·side B·SELL           n  11  W/L 5/6  sum 7.03  mean 0.639  wo_best 1.42  INCONCLUSIVE (n<15)
+  setup·side C·SELL           n  10  W/L 7/3  sum 3.77  mean 0.377  wo_best 2.31  INCONCLUSIVE (n<15)
+  setup·side R·SELL           n  10  W/L 1/9  sum -0.8  mean -0.08  wo_best -0.82  INCONCLUSIVE (n<15)
+
+== v2 core: 45 trades · unit rs_per_lot
+  all        all              n  45  W/L 22/23  sum 47612  mean 1058.044  wo_best 34294  n>=15
+  fold       F1               n   8  W/L 3/5  sum 7685  mean 960.625  wo_best 2849  INCONCLUSIVE (n<15)
+  fold       F2               n  11  W/L 4/7  sum 3527  mean 320.636  wo_best -1039  INCONCLUSIVE (n<15)
+  fold       F3               n   8  W/L 6/2  sum 15527  mean 1940.875  wo_best 6473  INCONCLUSIVE (n<15)
+  fold       F4               n   7  W/L 4/3  sum 10897  mean 1556.714  wo_best -2421  INCONCLUSIVE (n<15)
+  fold       F5               n  11  W/L 5/6  sum 9976  mean 906.909  wo_best 2852  INCONCLUSIVE (n<15)
+  idx        NIFTY            n  29  W/L 16/13  sum 43402  mean 1496.621  wo_best 30084  n>=15
+  idx        SENSEX           n  16  W/L 6/10  sum 4210  mean 263.125  wo_best 589  n>=15
+  side       BUY              n   8  W/L 6/2  sum 32144  mean 4018.0  wo_best 18826  INCONCLUSIVE (n<15)
+  side       SELL             n  37  W/L 16/21  sum 15468  mean 418.054  wo_best 10346  n>=15
+  structure  credit_spread    n   1  W/L 1/0  sum 5122  mean 5122.0  wo_best 0  INCONCLUSIVE (n<15)
+  structure  iron_fly         n  10  W/L 1/9  sum -1212  mean -121.2  wo_best -1264  INCONCLUSIVE (n<15)
+  structure  long_call        n   4  W/L 2/2  sum 4991  mean 1247.75  wo_best -2133  INCONCLUSIVE (n<15)
+  structure  long_put         n   4  W/L 4/0  sum 27153  mean 6788.25  wo_best 13835  INCONCLUSIVE (n<15)
+  structure  short_call       n  12  W/L 8/4  sum 11073  mean 922.75  wo_best 6237  INCONCLUSIVE (n<15)
+  structure  short_put        n  14  W/L 6/8  sum 485  mean 34.643  wo_best -1387  INCONCLUSIVE (n<15)
+  setup      A                n  14  W/L 9/5  sum 32993  mean 2356.643  wo_best 19675  INCONCLUSIVE (n<15)
+  setup      B                n  11  W/L 5/6  sum 9612  mean 873.818  wo_best 4490  INCONCLUSIVE (n<15)
+  setup      C                n  10  W/L 7/3  sum 6219  mean 621.9  wo_best 3242  INCONCLUSIVE (n<15)
+  setup      R                n  10  W/L 1/9  sum -1212  mean -121.2  wo_best -1264  INCONCLUSIVE (n<15)
+  dte        0DTE             n  10  W/L 4/6  sum -131  mean -13.1  wo_best -5253  INCONCLUSIVE (n<15)
+  dte        1-2              n  23  W/L 9/14  sum 10003  mean 434.913  wo_best 5167  n>=15
+  dte        3+               n  12  W/L 9/3  sum 37740  mean 3145.0  wo_best 24422  INCONCLUSIVE (n<15)
+  setup·side A·BUY            n   8  W/L 6/2  sum 32144  mean 4018.0  wo_best 18826  INCONCLUSIVE (n<15)
+  setup·side A·SELL           n   6  W/L 3/3  sum 849  mean 141.5  wo_best -3987  INCONCLUSIVE (n<15)
+  setup·side B·SELL           n  11  W/L 5/6  sum 9612  mean 873.818  wo_best 4490  INCONCLUSIVE (n<15)
+  setup·side C·SELL           n  10  W/L 7/3  sum 6219  mean 621.9  wo_best 3242  INCONCLUSIVE (n<15)
+  setup·side R·SELL           n  10  W/L 1/9  sum -1212  mean -121.2  wo_best -1264  INCONCLUSIVE (n<15)
+
+day-block bootstrap of total R: {"total": 31.54, "lo95": 11.73, "hi95": 54.95, "p_le0": 0.0, "days": 25, "t_day": 2.84}

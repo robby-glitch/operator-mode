@@ -1,0 +1,283 @@
+# algo-lab — HANDOVER (1 Nov 2026, Sunday night)
+
+Everything a new agent needs to take over the algo work completely: what exists, why it is shaped this way, how to run
+and check it, what is proven and what is not, what was overlooked, what is waiting on Mary, and the traps in this
+environment. Read this whole file first, then the docs it points to. Conventions used everywhere in this folder:
+**[M]** measured (with the command) · **[I]** inferred · *s* spot · *f* futures · agreement is a COUNT, never a % ·
+no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
+
+---
+
+## 0. State in ten lines
+
+1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
+   the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
+2. Three "lines" are tracked forward: **demo_sell** (demo, corrected, no filter), **demo_buy** (same triggers, buy the
+   same-side ATM), **v2** (the engine picks buy / sell / spread).
+3. On the 25 recorded days (22 Sep → 30 Oct, all already seen): demo_sell +29.2R, **demo_buy +49.3R**, v2 +31.5R
+   (each on its own R definition) [M]. Plain buying beat both clever lines. **Nothing is proven** (§4).
+4. **Evening shadow** — `shadow.py`, Windows task **"algo-lab shadow"**, weekdays 16:10: scores every new complete
+   session after 30 Oct → `shadow/ledger.jsonl`, `shadow/SCOREBOARD.md`, `shadow/panel.json`.
+5. **Live** — `live_algo.py`, Windows task **"algo-lab live"**, weekdays 09:14 → 15:45, its own process: today so far,
+   every minute → `shadow/live.json`.
+6. **TapeMap Algo tab** — `tapemap/ui-v2/src/algo/AlgoTab.tsx` (last tab), reads `GET /api/algo` = `{panel, live}`
+   served verbatim by `tapemap/server.py`. **The route exists only after Mary restarts the server.**
+7. First forward day: **Monday 2 Nov 2026**. Live from 09:16, evening score at 16:10.
+8. Verified tonight: shadow = research rows 6/6 on all three lines (28–30 Oct as fake forward days); live at 11:00 shows
+   the 09:54 trades open; live whole-day = evening rows 5/5; both tasks ran with result 0; nothing written to `data/`.
+9. TapeMap notepad rows: **A212** (the tab), **A213** (live). Memory note: `algo-lab-shadow-2026-11-01`.
+10. The job now is **forward collection**. Proving an edge of +0.3R/bet at this noise needs ~127 independent bets ≈
+    160–250 sessions [M, quant/RESULTS.md]. Do not tune on forward days; judge them against the kill rules.
+
+---
+
+## 1. How this came about (her words, verbatim, in order)
+
+| when (1 Nov) | Mary | what was done |
+|---|---|---|
+| morning | "so you remember we sent a fable agent to shows what we can do with tool and after which we made all the changes can you give him one taskl and ask him to try an create a algo out of it the best he can do . no restriction ask him to go to his limit think 3d evevrything is possible buying selling and evevrything there is to do ." | One Fable agent → the demo (`ALGO.md`, `replay.py`, `RESULTS.md`, `mockup/algo.html`). The house rules "no new backtests / never a hit rate" were LIFTED for this exercise on her word; safety rules kept. |
+| 12:55 | (the session process exited while the agent's request was in flight) | Agent resumed with context; nothing lost. Lesson: background agents die with the session (§9). |
+| afternoon | "it was stopped for reason plz check" | Diagnosed: session exit, not an error. |
+| | "why only selling not buying" | Re-ran buy vs sell on the corrected rules: buying won the morning ride (A), selling won the afternoon leg (B). |
+| evening | "send this to opus 5.5 ask him to show his magic tell him this is just a demo algo and tell as we have hired him as a experienced quant and algo designer who have 20 years of experience and ask him to build upon and show us whant actually can be built what we left . flow in this and how it should have been done by real algo designers and quant designers" | One Opus agent → `quant/REVIEW.md` (teardown), `quant/DESIGN.md`, `quant/replay2.py` (v2), `quant/RESULTS.md`, `quant/mockup/algo2.html`. |
+| | "Yes, set it up" (to: shadow both algos each evening from Monday) | `shadow.py` + task "algo-lab shadow". |
+| | "put it as a tab in tape map as algo panel" | The Algo tab + `/api/algo` (A212). |
+| | "Yes, add live" | `live_algo.py` + task "algo-lab live" + the tab's LIVE block (A213). |
+| | "after this make commit and make sure make it ready for next agent to take over … its kind of final handover" | This file + the commits (§10). |
+
+---
+
+## 2. Map: what talks to what
+
+```
+tapemap/data/  (her recorders write it; READ ONLY for everything here)
+   book/book_<IDX>_<day>.jsonl[.gz]     1-second futures book with depth
+   chain/chain_<IDX>_<day>.jsonl[.gz]   option chain snapshots (~10 s), bid/ask/ltp/oi/iv/delta per strike
+        │
+        ├── jarvis.build(day, idx, upto, fill)   (tapemap/jarvis.py, imported read-only; writes nothing)
+        │        │
+        │   algo-lab/features.py ── extract(idx, day, fill=True, upto=None, save=True)
+        │        │       save=True  → algo-lab/cache/feat_<IDX>_<day>.json   (evening / research; skip-if-cached)
+        │        │       save=False → in memory only                          (live; NEVER cached)
+        │   algo-lab/quant/chainx.py ── extract() → quant/cache/chainx_<IDX>_<day>.json (skip-if-cached)
+        │                               read(path, upto) → in memory (live)
+        │
+        ├── algo-lab/replay.py    run_day(o, P)          the demo's machine (setups A/B/C)
+        ├── algo-lab/quant/replay2.py run_pair(day, objs, rho) / run_all()   v2 (expression engine, priced risk, portfolio)
+        │
+        ├── algo-lab/shadow.py      (task "algo-lab shadow", weekdays 16:10; catches up missed days)
+        │        → shadow/ledger.jsonl (one line per forward day: all three lines' full trade rows)
+        │        → shadow/SCOREBOARD.md, shadow/panel.json (totals, kill rules, latest session, research record)
+        │
+        └── algo-lab/live_algo.py   (task "algo-lab live", weekdays 09:14→15:45, every minute at :25 s)
+                 → shadow/live.json (today so far: open / closed / last refusals per line)
+
+tapemap/server.py  GET /api/algo → {"panel": panel.json, "live": live.json}   (bytes as written; computes nothing)
+tapemap/ui-v2/src/algo/AlgoTab.tsx  polls /api/algo every 20 s → LIVE block + EVENING SHADOW blocks
+```
+
+---
+
+## 3. The three lines (exact definitions)
+
+| line | engine | params | notes |
+|---|---|---|---|
+| **demo_sell** | `replay.run_day(o, dict(replay.P, filters="none"))` | frozen demo rules, `flips0` filter removed (killed post-hoc), SENSEX B cap unit fixed (`sensex_ratio` 3.2) | Fable's own named forward hypothesis. Sells one step ITM on the other side. |
+| **demo_buy** | same, `expr="buy"` | identical triggers and stops, buys the same-side ATM | The demo's K6 comparator; it beat both other lines on the record. |
+| **v2** | `replay2.run_pair(day, objs, rho)` | frozen at 2026-11-01 19:23:34 IST (`replay2.py` sha256 prefix `7d150fbd2d5deae2`); `rho` learned from every earlier day | One walk-forward fold per forward day: `shadow.v2()` / `live_algo.rho_for()` set `replay2.FOLDS` = the 5 research folds + one single-day fold per forward day. |
+
+**Setups** (demo, kept by v2): **A** first-hour TREND ride (a `legs.py` TREND leg 09:27–09:59; hold to 15:00; stop at the
+PALAT line = half the leg ≥ 1U on the futures); **B** afternoon fresh leg (11:00–14:30, young FAST leg, writers not
+PAUSED, Sides not SQUEEZE); **C** rotation-day zone fade gated by the §1d defending front BUILDING. v2 adds **R** (rotation
+iron fly, sold only when IV ≥ RV) — it failed as registered (1 win in 10, −0.8R) and stays in shadow only.
+**Common:** no new trade after 15:00 (her practice), none on 0 DTE after 14:00, fills at the recorded bid/ask of the
+next minute's first chain snapshot, zero brokerage, spread paid. SENSEX trades on NIFTY's flow + SENSEX's own OI (§1q).
+**v2 extras:** expression from three counted facts (F1 past move ÷ implied for the setup, learned only from earlier days;
+F2 RV vs IV; F3 time / DTE), 0-DTE after 11:00 defined-risk only; lots = ₹20,000 ÷ the loss at the stop priced from the
+chain, capped at 10% of the strike's 5-min volume; one bet per market (NIFTY + SENSEX same way = one bet); −2 bets/day stop.
+
+Sizing caveat: v2 sizes 5–34 lots (median ~11) to risk ₹20k [M, v2_core_trades]; her test size is 2–5 lots. The ₹
+figures assume that sizing. The demo caps 2–5 lots, so 39 of 40 demo trades sat at 5 lots (its R target is fictional,
+quant/REVIEW §2).
+
+---
+
+## 4. What the research found (all 25 days were seen — context, not proof)
+
+| line (each on its own R) | n | W / L | R | ₹ per lot | source |
+|---|---|---|---|---|---|
+| demo_sell | 40 | 23 / 17 | +29.2 | +47,937 | `out/trades_q_sell_itm_{in_in,hold_hold}.jsonl` |
+| demo_buy | 40 | 22 / 18 | **+49.3** | **+54,043** | `out/trades_q_buy_{in_in,hold_hold}.jsonl` |
+| v2 | 45 | 22 / 23 | +31.5 | +47,612 | `quant/out/v2_core_trades.jsonl` |
+
+- **Demo frozen-as-stamped** (13:31:44 IST, `ALGO.md` sha prefix `8c133ceb71205ff4`): in-sample +560.5 premium pts
+  (n 21) → hold-out **−103.6** (n 16). Two named causes, both found AFTER the hold-out: `flips0` blocked 3 hold-out
+  winners (killed); a SENSEX unit bug (×10 not ×3.2) let 536/672-pt legs through (fixed). Corrected, no filter:
+  in +493 / hold +599 — a forward hypothesis only.
+- **quant teardown, top 5** (`quant/REVIEW.md`): (1) nothing tests the edge — 70→85 variants run, deflated bar t ≥ 2.98,
+  best is 2.84; `legs.py` TREND thresholds were set on 19–30 Oct = the hold-out; (2) demo sizing fictional and risk
+  mis-priced (understates stop loss by median 1.29×, up to 4.68×); (3) one fixed expression though realised ÷ implied
+  move decides buy vs sell (>1.3×: buy won 10/15; <0.7×: sell won 13/15); (4) premium points pooled across indices
+  (SENSEX premiums 1.58× NIFTY's); (5) NIFTY and SENSEX are one bet (5-min corr 0.97) inside a down-drifting record —
+  "sell a call every morning" made +₹62,983/lot, more than the demo.
+- **The finding the quant's summary under-stated:** always-buy (+47.4R on priced risk, REVIEW §3) beat v2 (+31.5R). The
+  agent called it "an upper bound, since nobody knew in advance which days would move" — wrong: it is a fixed rule
+  needing no foresight. v2's expression engine has NOT shown it adds value; its only edge here is steadier days
+  (t/day 2.84 vs 2.45). Treat "does the engine beat plain buying?" as the first forward question.
+- One trade carries v2: NIFTY 21 Oct +9.0R ≈ a third of its total; that day SENSEX's A fired ▲ while NIFTY's fired ▼
+  and v2 traded both (a "no second A on opposite signals" rule is a registered candidate, not applied).
+- Direction skill (random-sign permutation, quant): A p = 0.016, B p = 0.15, C p = 0.44.
+- Registered candidates NOT applied (judge forward only): selling the 10:00 straddle on rotation-gear days (+₹19,762/lot
+  over 24 days, seen after looking); no second A on opposite NIFTY/SENSEX signals; the first-HOLD add (atlas §2).
+
+---
+
+## 5. Forward machinery — how to run, check, stop
+
+| what | command (from `algo-lab/`) | notes |
+|---|---|---|
+| evening score, catch-up | `C:\Python313\python shadow.py` | scores every complete unscored day after 30 Oct; a day is complete if earlier than today, or after 15:50 today |
+| re-score one day | `python shadow.py --day 2026-11-02` | replaces its ledger line |
+| shadow self-test (fake forward days) | `python shadow.py --after 2026-10-27 --dir shadow_test` | must match the research rows 6/6 per line; delete `shadow_test/` and `out/trades_shadow_*` after |
+| live, one past moment | `python live_algo.py --day 2026-10-29 --upto 11:00 --out <scratch>.json` | 29 Oct 11:00 → demo_sell NIFTY −PE22800 open 173.00 → 135.00 (+38.0) |
+| demo, one day | `python replay.py --day 2026-10-29 --idx NIFTY --filters none` | 29 Oct NIFTY A: PE 22800 sold 173.0 → 76.05, +97.0, R 2.33 |
+| v2, one day | `python quant/replay2.py --day 2026-10-21` | NIFTY A long put +9.03R, SENSEX A long call −1.10R |
+| unit check | `python test_shadow.py` | K3 streak + never-pool-points |
+| scheduled tasks | `Get-ScheduledTask 'algo-lab*'` · `Start-ScheduledTask 'algo-lab live'` | logs: `shadow/run.log`, `shadow/live.log` |
+| remove the tasks | `Unregister-ScheduledTask -TaskName 'algo-lab shadow'` / `'algo-lab live'` (PowerShell) | the tab then shows the last files |
+
+**Kill rules** are evaluated in `shadow.kill_rules()` and shown on the tab and SCOREBOARD: demo K1/K2 (A per index: <10
+of 20 premium-positive or sum w/o best ≤ 0), K3 (3 A STOPs in a row ≤ −0.8R → pause 5 sessions; stays flagged once hit),
+K4 (B per index), K5 (C R sum ≤ 0 at 15), K6 (buy beats sell by ≥ 100 pts at 20 A rows → to her), K7 (sold 0-DTE ≤ −3R);
+v2 F-K1 (A at 40: R ≤ 0 or < 18 wins), F-K3 (B, C at 30), F-K5 (3 of last 20 lose > 1.5× planned), F-K6 (−6R from
+peak), F-K10 (sold 0-DTE ≤ −2R). **Not automated:** K8/F-K8 (live reads vs evening replay — compare `live.json`'s final
+read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's unpicked expression is not logged per row).
+
+---
+
+## 6. Design decisions (and why) — do not undo without reading this
+
+1. **Separate processes, never inside her server.** Her server holds the GIL for 4–10 s Jarvis builds and once
+   wedged; a live algo inside it would slow her desk. `server.py` only serves bytes.
+2. **Live never writes a cache.** `features.extract` and `chainx.extract` skip a day whose cache exists; a partial
+   live day cached at 11:00 would silently become the evening's input. Live uses `save=False` / `chainx.read`.
+3. **Live = fill=False, evening = fill=True.** Live sees what live Jarvis saw; the evening fills book holes from the
+   saved tape. On 29 Oct both gave identical trades; a difference on a forward day is the K8 signal, not a bug.
+4. **JSON round-trip in live.** The replays index strikes by string keys (the cache files' shape); live does
+   `json.loads(json.dumps(...))` so memory matches disk exactly. Removing it breaks every quote lookup silently.
+5. **Import order in live_algo.py:** algo-lab modules before `features` (which inserts `tapemap/` at the front of
+   `sys.path` and `chdir`s there). No name clashes exist today (checked); keep it that way.
+6. **One walk-forward fold per forward day for v2**, so its F1 learns from every earlier day — the same rule as its
+   research folds, no peeking.
+7. **Premium points are never summed across indices** (SENSEX ≈ 1.58× NIFTY); compare R within a line only — the
+   demo's R and v2's priced R are different definitions.
+8. **Counts, not rates** on every screen (TapeMap CLAUDE.md rule 4): W / L as counts with n, KAM DATA under 15.
+9. **Absence has a reason** (rule 6): "no trade" vs "could not check — not recorded" vs a stale file are different words.
+10. **Catch-up instead of exact timing:** both tasks use StartWhenAvailable; shadow scores every unscored complete day,
+    live replays the day so far from 09:15 each minute — a late start (anytime-start rule) loses nothing.
+
+---
+
+## 7. Known issues, ceilings and overlooks (precise)
+
+1. **The Algo tab needs a server restart** to get `/api/algo` (until then it says so). Mary restarts: `.\stop.bat;
+   .\start-v2.bat` outside market hours. Agents never start/stop her servers (8765 / 5173 / 8787).
+2. **legs.py TREND thresholds were tuned on 19–30 Oct**, the demo's hold-out — no recorded day is out-of-sample for A.
+3. **v2 `HOLIDAYS`** (`quant/replay2.py`) lists only 2 Oct and 20 Oct; trading-days-to-expiry (theta, T) is off by a day
+   near later exchange holidays. Add them as they come.
+4. **`replay.ROLL_DAYS`** is hard-coded {29 Sep, 27 Oct}; the November roll (monthly expiry, last Tuesday) is not
+   flagged. The flag is cosmetic in both replays, but the flow on a dying contract is a known blind spot (atlas, A60).
+5. **v2's rho is learned once at live start** (09:14); it does not change intraday (correct) but a task started before
+   the previous evening's catch-up uses fewer days.
+6. **The live loop re-reads the whole raw chain file each minute** (≈10 MB at the close, ~0.3 s). Fine now; tail-read
+   if the chain grows. `ponytail:` ceiling.
+7. **Memory:** live ≈ 470–490 MB working set [M]; the laptop has 7.3 GB with her server, Vite, Chrome, GoCharting.
+   If the machine struggles, disable "algo-lab live" first.
+8. **v2 lots** go up to 34 (to risk ₹20k at priced risk) — above her 2–5 lot test size; capacity (10% of 5-min strike
+   volume) is the only cap. No bid/ask SIZE is recorded, so impact above ~100 lots is unknown.
+9. **Stops on the underlying only** (her rule: never a strike or candle stop) — a sold 0-DTE option can lose 3R in
+   ~30 min (SENSEX 22 Oct −175 pts in 28 min). K7 / F-K10 watch it.
+10. **The research record files are named `trades_q_*`** (ad-hoc names from the buy-vs-sell rerun); `shadow.RESEARCH`
+    points at them. Rename both together or not at all.
+11. **`probe_frame.py`, `probe2.py`** are the Fable agent's exploratory probes (read-only); `.marker` files are the
+    agents' data-write checks. Harmless.
+12. **India VIX** is not an input yet (no rows existed during research; `vix_log.py` is new, NOTEPAD A211).
+13. **BANKNIFTY** is recorded but not traded by any line.
+14. **The ledger is the forward record.** It can be rebuilt from `data/` by re-running `shadow.py --day` while the raw
+    files exist; `daylog.py` gzips week-old days (fine, both readers open `.gz`). Commit `shadow/ledger.jsonl`
+    periodically.
+15. **No intraday alert.** The tab updates every 20 s, but nothing pings Telegram on a live entry; deliberately not
+    built (her Telegram token lives in `tapemap/telegr/`, never to be read by agents).
+
+---
+
+## 8. Waiting on Mary (decisions, not tasks)
+
+- Restart TapeMap so the Algo tab's route loads (before Monday's open, or after the close).
+- Commit the other sessions' uncommitted TapeMap work (§10) — not this session's to commit.
+- After ~20 forward A rows: K6 — if buying keeps beating selling by ≥ 100 pts, the expression goes to her signature.
+- Whether to keep v2's R (fly) in shadow, and whether to register the 10:00 rotation straddle as its replacement
+  (judged on 60 rotation days).
+- Whether any line ever graduates from paper — not before the kill-rule counts are reached (20 / 30 / 40 bets).
+
+---
+
+## 9. Environment traps (this machine, this harness)
+
+- **Background agents die with the session.** At 12:55 the app's process exited and killed the Fable agent mid-request;
+  it was resumed with `SendMessage` and its transcript intact. Build long work restart-safe (per-day caches, docs
+  written as you go).
+- **The ECC "Fact-Forcing Gate" hook** blocks the first Bash, the first edit of each file, file creation and any `rm`
+  until you state: the request, importers/callers, affected API, data schema, a rollback, and Mary's verbatim words —
+  in the message right before the call. A blocked Edit in a parallel batch leaves the others applied: re-check the file
+  (twice tonight it left a half-applied refactor that would have crashed until re-applied).
+- **Windows:** `pythonw.exe` for scheduled runs (no console window; both scripts redirect stdout to their log when
+  `sys.stdout is None`); subprocesses use `python.exe` + `CREATE_NO_WINDOW` + `PYTHONUTF8=1` (▲▼ in output).
+  `os.replace` can fail while another process reads the file — `live_algo.write` retries.
+- **Bash vs PowerShell:** Bash is Git Bash (POSIX); scheduled tasks and memory checks use PowerShell.
+- **CRLF warnings** on `git diff` in tapemap are normal (`core.autocrlf true`).
+- **Her rules for any screen:** light mode only; a terminal grid, cells of ≤ 6 words; every symbol carries a short
+  Hinglish chip; levels tagged s / f; no redrawn price chart; no %; "I read, I don't place."
+- **TapeMap house rules** (`tapemap/CLAUDE.md`): surgical changes; every app change gets a NOTEPAD row in the same turn;
+  commit only on her word; never touch `.upstox_token`, `telegr/*`, `keys/*`; `data/` read-only for analysis.
+
+---
+
+## 10. Git state after this handover
+
+- **TapeMap repo** (`tapemap/`, branch `feature/operator-objects`, local, not pushed): one commit with this session's
+  work only — `ui-v2/src/algo/AlgoTab.tsx` (new), `ui-v2/src/App.tsx`, the `/api/algo` hunk of `server.py`, and NOTEPAD
+  rows A212 + A213. **Left uncommitted on purpose (other sessions' work, awaiting her word):** the India VIX set
+  (`vix_log.py`, `test_vix_log.py`, `jarvis.py`, `jarvis_thresholds.json`, `conftest.py`, `test_jarvis.py`, the VIX
+  hunks of `server.py`, NOTEPAD A211) and the prior-day LVN/HVN chart marks (`prints.py`, `ui-v2/src/trade/{tape.ts,
+  TradeTab.tsx,LevelsOverlay.ts}`). `git diff` shows them.
+- **Outer repo** (`operator mode/`, branch `master`, had no commits): `algo-lab/` committed (code, docs, mockups, trade
+  rows, logs of the research runs). Ignored by `algo-lab/.gitignore`: `cache/`, `quant/cache/` (79 MB, rebuildable with
+  `features.py --all` / `quant/chainx.py`), `__pycache__/`, runtime files (`shadow/live.json`, `shadow/panel.json`,
+  `shadow/SCOREBOARD.md`, `shadow/*.log`, `*.tmp`), `shadow_test/`. `shadow/ledger.jsonl` IS tracked (the forward record).
+- `oi-lab/`, `paperdesk/`, `research/`, `stitch/` etc. in the outer folder stay untracked (not this session's).
+
+---
+
+## 11. File inventory (`algo-lab/`)
+
+| file | what |
+|---|---|
+| `HANDOVER.md` | this file |
+| `ALGO.md` / `RESULTS.md` | the demo in full (split, inputs, regime machine, fills, failure modes, traps, frozen rules, §10 post-freeze) and its results + kill rules K1–K10 |
+| `features.py` | per-minute causal features from `jarvis.build` + raw chain quotes; `extract(idx, day, fill, upto, save)` |
+| `replay.py` | the demo machine; `P` = its frozen params; `--filters none`, `--expr buy`, `--set in\|hold` |
+| `tune.py`, `causal_check.py` | the demo's in-sample grids and its full-vs-truncated causal check |
+| `shadow.py` | evening shadow, ledger, scoreboard, panel.json, kill rules, research record |
+| `live_algo.py` | live loop / one past moment |
+| `test_shadow.py` | the one runnable check for the shadow's logic |
+| `mockup/algo.html` | the demo's light-mode panel mockup (29 Oct NIFTY A) |
+| `out/` | every research trade row (`trades_*.jsonl/csv`), refusals (`*_skipped.jsonl`), run logs |
+| `quant/REVIEW.md` / `DESIGN.md` / `RESULTS.md` | the teardown, how a desk would build it + v2 frozen rules, v2 vs demo with kill rules F-K1–F-K10 |
+| `quant/replay2.py` | v2; `--all`, `--day`, `--ablate F1,F2,F3,R,DEDUP,CAP` |
+| `quant/teardown.py` | every number in REVIEW.md |
+| `quant/chainx.py` | per-minute spot + strike volume from the raw chain; `extract()` (cached) / `read()` (memory) |
+| `quant/causal_check2.py`, `quant/causal_v2.py` | the quant's causal checks (14/14 and 18/18 identical) |
+| `quant/mockup/algo2.html` | v2's light-mode card mockup (NIFTY 21 Oct 09:56) |
+| `quant/out/` | v2 core + ablation trade rows, teardown.json/txt, logs |
+| `shadow/` | ledger.jsonl (tracked), SCOREBOARD.md, panel.json, live.json, run.log, live.log |

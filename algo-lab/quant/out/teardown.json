@@ -1,0 +1,1489 @@
+{
+ "units": {
+  "NIFTY": {
+   "n": 22,
+   "mean_abs_prem": 42.4,
+   "sum_prem": 579.9,
+   "sum_R": 19.37,
+   "rs_per_lot": 37697
+  },
+  "SENSEX": {
+   "n": 18,
+   "mean_abs_prem": 67.0,
+   "sum_prem": 512.0,
+   "sum_R": 9.85,
+   "rs_per_lot": 10241
+  },
+  "sensex_over_nifty_abs": 1.58
+ },
+ "sizing": {
+  "lots": {
+   "5": 39,
+   "4": 1
+  },
+  "n": 40,
+  "declared_risk_rs_min": 1327,
+  "median": 6552,
+  "max": 17030,
+  "worst_trade_rs": -31899,
+  "best_trade_rs": 45240,
+  "rs_as_run": 238620,
+  "rs_at_declared_R": 584400
+ },
+ "stop": {
+  "stop_exits": 14,
+  "R_on_stops": [
+   -1.87,
+   -1.37,
+   -1.21,
+   -1.21,
+   -1.04,
+   -0.9,
+   -0.87,
+   -0.54,
+   -0.53,
+   -0.52,
+   -0.5,
+   -0.48,
+   -0.12,
+   0.11
+  ],
+  "mean_R_on_stops": -0.79,
+  "bs_loss_over_demo_rprem_median": 1.29,
+  "min": 0.94,
+  "max": 4.68,
+  "R_worst": -1.87
+ },
+ "greeks_rows": [
+  {
+   "idx": "NIFTY",
+   "day": "2026-09-24",
+   "setup": "C",
+   "dte": 5,
+   "iv_atm": 0.1008,
+   "short_delta": 0.462,
+   "short_gamma_rs_per_1pct": -12062,
+   "short_theta_rs_day": 4862,
+   "short_vega_rs_volpt": -3695,
+   "move_ratio": 0.97,
+   "sell_R": 1.17,
+   "buy_R": 1.17,
+   "sell_rs_lot": 682,
+   "buy_rs_lot": 682
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-09-24",
+   "setup": "C",
+   "dte": 5,
+   "iv_atm": 0.1046,
+   "short_delta": 0.48,
+   "short_gamma_rs_per_1pct": -12075,
+   "short_theta_rs_day": 5242,
+   "short_vega_rs_volpt": -3575,
+   "move_ratio": 0.2,
+   "sell_R": -0.5,
+   "buy_R": -0.5,
+   "sell_rs_lot": -254,
+   "buy_rs_lot": -254
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-09-28",
+   "setup": "A",
+   "dte": 1,
+   "iv_atm": 0.1202,
+   "short_delta": -0.665,
+   "short_gamma_rs_per_1pct": -12557,
+   "short_theta_rs_day": 7540,
+   "short_vega_rs_volpt": -2379,
+   "move_ratio": 0.69,
+   "sell_R": 2.1,
+   "buy_R": 1.66,
+   "sell_rs_lot": 4836,
+   "buy_rs_lot": 1739
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-09-30",
+   "setup": "B",
+   "dte": 6,
+   "iv_atm": 0.1307,
+   "short_delta": -0.603,
+   "short_gamma_rs_per_1pct": -9442,
+   "short_theta_rs_day": 6575,
+   "short_vega_rs_volpt": -3260,
+   "move_ratio": 1.96,
+   "sell_R": 2.39,
+   "buy_R": 4.19,
+   "sell_rs_lot": 4566,
+   "buy_rs_lot": 5142
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-01",
+   "setup": "C",
+   "dte": 5,
+   "iv_atm": 0.1352,
+   "short_delta": -0.53,
+   "short_gamma_rs_per_1pct": -10129,
+   "short_theta_rs_day": 7348,
+   "short_vega_rs_volpt": -3123,
+   "move_ratio": 0.94,
+   "sell_R": 3.83,
+   "buy_R": 3.83,
+   "sell_rs_lot": 1866,
+   "buy_rs_lot": 1866
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-05",
+   "setup": "A",
+   "dte": 1,
+   "iv_atm": 0.1207,
+   "short_delta": 0.534,
+   "short_gamma_rs_per_1pct": -14271,
+   "short_theta_rs_day": 7816,
+   "short_vega_rs_volpt": -2548,
+   "move_ratio": 2.11,
+   "sell_R": -0.9,
+   "buy_R": -0.99,
+   "sell_rs_lot": -2054,
+   "buy_rs_lot": -1680
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-06",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1109,
+   "short_delta": 0.6,
+   "short_gamma_rs_per_1pct": -21589,
+   "short_theta_rs_day": 10553,
+   "short_vega_rs_volpt": -1690,
+   "move_ratio": 1.38,
+   "sell_R": -0.48,
+   "buy_R": -0.63,
+   "sell_rs_lot": -1202,
+   "buy_rs_lot": -1154
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-07",
+   "setup": "C",
+   "dte": 6,
+   "iv_atm": 0.1253,
+   "short_delta": -0.488,
+   "short_gamma_rs_per_1pct": -8887,
+   "short_theta_rs_day": 5541,
+   "short_vega_rs_volpt": -3845,
+   "move_ratio": 1.09,
+   "sell_R": 0.47,
+   "buy_R": 0.47,
+   "sell_rs_lot": 468,
+   "buy_rs_lot": 468
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-08",
+   "setup": "A",
+   "dte": 5,
+   "iv_atm": 0.1225,
+   "short_delta": -0.578,
+   "short_gamma_rs_per_1pct": -9275,
+   "short_theta_rs_day": 5610,
+   "short_vega_rs_volpt": -3565,
+   "move_ratio": 1.79,
+   "sell_R": 2.44,
+   "buy_R": 5.7,
+   "sell_rs_lot": 6354,
+   "buy_rs_lot": 9054
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-09",
+   "setup": "C",
+   "dte": 4,
+   "iv_atm": 0.1337,
+   "short_delta": 0.377,
+   "short_gamma_rs_per_1pct": -9404,
+   "short_theta_rs_day": 7222,
+   "short_vega_rs_volpt": -2948,
+   "move_ratio": 1.68,
+   "sell_R": -0.54,
+   "buy_R": -0.54,
+   "sell_rs_lot": -247,
+   "buy_rs_lot": -247
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-12",
+   "setup": "A",
+   "dte": 1,
+   "iv_atm": 0.1233,
+   "short_delta": -0.571,
+   "short_gamma_rs_per_1pct": -13121,
+   "short_theta_rs_day": 8278,
+   "short_vega_rs_volpt": -2490,
+   "move_ratio": 1.12,
+   "sell_R": 1.38,
+   "buy_R": 1.98,
+   "sell_rs_lot": 4683,
+   "buy_rs_lot": 4745
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-13",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1077,
+   "short_delta": 0.635,
+   "short_gamma_rs_per_1pct": -16947,
+   "short_theta_rs_day": 7691,
+   "short_vega_rs_volpt": -1339,
+   "move_ratio": 1.33,
+   "sell_R": 0.26,
+   "buy_R": 0.35,
+   "sell_rs_lot": 1066,
+   "buy_rs_lot": 816
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-19",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1417,
+   "short_delta": -0.598,
+   "short_gamma_rs_per_1pct": -16495,
+   "short_theta_rs_day": 13133,
+   "short_vega_rs_volpt": -1791,
+   "move_ratio": 3.71,
+   "sell_R": -1.87,
+   "buy_R": -1.75,
+   "sell_rs_lot": -6380,
+   "buy_rs_lot": -3442
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-19",
+   "setup": "B",
+   "dte": 0,
+   "iv_atm": 0.1261,
+   "short_delta": -0.675,
+   "short_gamma_rs_per_1pct": -20782,
+   "short_theta_rs_day": 13956,
+   "short_vega_rs_volpt": -1339,
+   "move_ratio": 1.48,
+   "sell_R": 3.76,
+   "buy_R": 5.96,
+   "sell_rs_lot": 6003,
+   "buy_rs_lot": 4537
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-21",
+   "setup": "A",
+   "dte": 6,
+   "iv_atm": 0.1316,
+   "short_delta": -0.58,
+   "short_gamma_rs_per_1pct": -7896,
+   "short_theta_rs_day": 5544,
+   "short_vega_rs_volpt": -4075,
+   "move_ratio": 2.33,
+   "sell_R": 3.82,
+   "buy_R": 8.86,
+   "sell_rs_lot": 9048,
+   "buy_rs_lot": 13318
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-22",
+   "setup": "C",
+   "dte": 5,
+   "iv_atm": 0.1465,
+   "short_delta": -0.495,
+   "short_gamma_rs_per_1pct": -8149,
+   "short_theta_rs_day": 6906,
+   "short_vega_rs_volpt": -3633,
+   "move_ratio": 0.62,
+   "sell_R": 0.11,
+   "buy_R": 0.11,
+   "sell_rs_lot": 91,
+   "buy_rs_lot": 91
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-23",
+   "setup": "A",
+   "dte": 4,
+   "iv_atm": 0.1593,
+   "short_delta": -0.583,
+   "short_gamma_rs_per_1pct": -8333,
+   "short_theta_rs_day": 8586,
+   "short_vega_rs_volpt": -3081,
+   "move_ratio": 0.23,
+   "sell_R": 0.49,
+   "buy_R": 0.02,
+   "sell_rs_lot": 1202,
+   "buy_rs_lot": 36
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-26",
+   "setup": "A",
+   "dte": 1,
+   "iv_atm": 0.1588,
+   "short_delta": 0.473,
+   "short_gamma_rs_per_1pct": -10857,
+   "short_theta_rs_day": 10416,
+   "short_vega_rs_volpt": -2535,
+   "move_ratio": 0.39,
+   "sell_R": 0.13,
+   "buy_R": 0.31,
+   "sell_rs_lot": 266,
+   "buy_rs_lot": 647
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-26",
+   "setup": "B",
+   "dte": 1,
+   "iv_atm": 0.1667,
+   "short_delta": 0.512,
+   "short_gamma_rs_per_1pct": -11810,
+   "short_theta_rs_day": 12581,
+   "short_vega_rs_volpt": -2223,
+   "move_ratio": 0.53,
+   "sell_R": -0.53,
+   "buy_R": -0.85,
+   "sell_rs_lot": -228,
+   "buy_rs_lot": -312
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-27",
+   "setup": "C",
+   "dte": 0,
+   "iv_atm": 0.1373,
+   "short_delta": -0.477,
+   "short_gamma_rs_per_1pct": -18203,
+   "short_theta_rs_day": 13624,
+   "short_vega_rs_volpt": -1742,
+   "move_ratio": 1.81,
+   "sell_R": -1.37,
+   "buy_R": -1.37,
+   "sell_rs_lot": -1086,
+   "buy_rs_lot": -1086
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-29",
+   "setup": "A",
+   "dte": 5,
+   "iv_atm": 0.1414,
+   "short_delta": 0.524,
+   "short_gamma_rs_per_1pct": -8427,
+   "short_theta_rs_day": 6620,
+   "short_vega_rs_volpt": -3663,
+   "move_ratio": 1.38,
+   "sell_R": 2.33,
+   "buy_R": 3.21,
+   "sell_rs_lot": 6302,
+   "buy_rs_lot": 7124
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-30",
+   "setup": "B",
+   "dte": 4,
+   "iv_atm": 0.1405,
+   "short_delta": 0.568,
+   "short_gamma_rs_per_1pct": -10187,
+   "short_theta_rs_day": 7855,
+   "short_vega_rs_volpt": -3039,
+   "move_ratio": 0.24,
+   "sell_R": 0.88,
+   "buy_R": 0.18,
+   "sell_rs_lot": 1713,
+   "buy_rs_lot": 276
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-09-22",
+   "setup": "B",
+   "dte": 2,
+   "iv_atm": 0.1016,
+   "short_delta": 0.552,
+   "short_gamma_rs_per_1pct": -15822,
+   "short_theta_rs_day": 6284,
+   "short_vega_rs_volpt": -2757,
+   "move_ratio": 0.16,
+   "sell_R": -0.39,
+   "buy_R": -0.56,
+   "sell_rs_lot": -515,
+   "buy_rs_lot": -557
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-09-24",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1003,
+   "short_delta": -0.559,
+   "short_gamma_rs_per_1pct": -24037,
+   "short_theta_rs_day": 9739,
+   "short_vega_rs_volpt": -1763,
+   "move_ratio": 1.73,
+   "sell_R": 4.92,
+   "buy_R": 12.04,
+   "sell_rs_lot": 3621,
+   "buy_rs_lot": 5922
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-09-29",
+   "setup": "B",
+   "dte": 2,
+   "iv_atm": 0.1352,
+   "short_delta": 0.493,
+   "short_gamma_rs_per_1pct": -10358,
+   "short_theta_rs_day": 7527,
+   "short_vega_rs_volpt": -2986,
+   "move_ratio": 0.26,
+   "sell_R": -0.35,
+   "buy_R": -0.7,
+   "sell_rs_lot": -768,
+   "buy_rs_lot": -1264
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-01",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1227,
+   "short_delta": 0.565,
+   "short_gamma_rs_per_1pct": -18770,
+   "short_theta_rs_day": 11364,
+   "short_vega_rs_volpt": -1752,
+   "move_ratio": 2.1,
+   "sell_R": -1.04,
+   "buy_R": -1.36,
+   "sell_rs_lot": -1092,
+   "buy_rs_lot": -1068
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-06",
+   "setup": "B",
+   "dte": 2,
+   "iv_atm": 0.13,
+   "short_delta": 0.542,
+   "short_gamma_rs_per_1pct": -10756,
+   "short_theta_rs_day": 7170,
+   "short_vega_rs_volpt": -2990,
+   "move_ratio": 0.23,
+   "sell_R": 1.62,
+   "buy_R": 0.06,
+   "sell_rs_lot": 1872,
+   "buy_rs_lot": 54
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-07",
+   "setup": "C",
+   "dte": 1,
+   "iv_atm": 0.1322,
+   "short_delta": -0.481,
+   "short_gamma_rs_per_1pct": -15112,
+   "short_theta_rs_day": 10479,
+   "short_vega_rs_volpt": -2093,
+   "move_ratio": 0.33,
+   "sell_R": 0.69,
+   "buy_R": 0.69,
+   "sell_rs_lot": 861,
+   "buy_rs_lot": 861
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-07",
+   "setup": "B",
+   "dte": 1,
+   "iv_atm": 0.1336,
+   "short_delta": -0.542,
+   "short_gamma_rs_per_1pct": -15204,
+   "short_theta_rs_day": 10960,
+   "short_vega_rs_volpt": -2017,
+   "move_ratio": 0.75,
+   "sell_R": -0.52,
+   "buy_R": -1.32,
+   "sell_rs_lot": -556,
+   "buy_rs_lot": -927
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-08",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1064,
+   "short_delta": -0.528,
+   "short_gamma_rs_per_1pct": -22148,
+   "short_theta_rs_day": 10108,
+   "short_vega_rs_volpt": -1739,
+   "move_ratio": 0.54,
+   "sell_R": -0.08,
+   "buy_R": -0.36,
+   "sell_rs_lot": -92,
+   "buy_rs_lot": -322
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-09",
+   "setup": "B",
+   "dte": 6,
+   "iv_atm": 0.1343,
+   "short_delta": 0.494,
+   "short_gamma_rs_per_1pct": -8356,
+   "short_theta_rs_day": 5918,
+   "short_vega_rs_volpt": -3755,
+   "move_ratio": 0.35,
+   "sell_R": 0.51,
+   "buy_R": 0.99,
+   "sell_rs_lot": 136,
+   "buy_rs_lot": 226
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-19",
+   "setup": "B",
+   "dte": 3,
+   "iv_atm": 0.1348,
+   "short_delta": -0.524,
+   "short_gamma_rs_per_1pct": -10724,
+   "short_theta_rs_day": 7770,
+   "short_vega_rs_volpt": -3017,
+   "move_ratio": 1.03,
+   "sell_R": 1.9,
+   "buy_R": 2.98,
+   "sell_rs_lot": 4103,
+   "buy_rs_lot": 4538
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-21",
+   "setup": "A",
+   "dte": 1,
+   "iv_atm": 0.1274,
+   "short_delta": 0.552,
+   "short_gamma_rs_per_1pct": -13192,
+   "short_theta_rs_day": 8499,
+   "short_vega_rs_volpt": -2595,
+   "move_ratio": 1.21,
+   "sell_R": -0.87,
+   "buy_R": -1.09,
+   "sell_rs_lot": -1271,
+   "buy_rs_lot": -1100
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-22",
+   "setup": "C",
+   "dte": 0,
+   "iv_atm": 0.1462,
+   "short_delta": -0.536,
+   "short_gamma_rs_per_1pct": -17874,
+   "short_theta_rs_day": 15166,
+   "short_vega_rs_volpt": -1638,
+   "move_ratio": 0.74,
+   "sell_R": -0.12,
+   "buy_R": -0.12,
+   "sell_rs_lot": -190,
+   "buy_rs_lot": -190
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-27",
+   "setup": "C",
+   "dte": 2,
+   "iv_atm": 0.1574,
+   "short_delta": -0.531,
+   "short_gamma_rs_per_1pct": -8714,
+   "short_theta_rs_day": 8565,
+   "short_vega_rs_volpt": -3132,
+   "move_ratio": 1.24,
+   "sell_R": -1.21,
+   "buy_R": -1.21,
+   "sell_rs_lot": -718,
+   "buy_rs_lot": -718
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-27",
+   "setup": "B",
+   "dte": 2,
+   "iv_atm": 0.1526,
+   "short_delta": 0.532,
+   "short_gamma_rs_per_1pct": -9778,
+   "short_theta_rs_day": 8968,
+   "short_vega_rs_volpt": -2890,
+   "move_ratio": 0.38,
+   "sell_R": -0.31,
+   "buy_R": -0.46,
+   "sell_rs_lot": -403,
+   "buy_rs_lot": -468
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-28",
+   "setup": "C",
+   "dte": 1,
+   "iv_atm": 0.157,
+   "short_delta": 0.502,
+   "short_gamma_rs_per_1pct": -11343,
+   "short_theta_rs_day": 11094,
+   "short_vega_rs_volpt": -2374,
+   "move_ratio": 2.4,
+   "sell_R": 1.74,
+   "buy_R": 1.74,
+   "sell_rs_lot": 798,
+   "buy_rs_lot": 798
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-28",
+   "setup": "B",
+   "dte": 1,
+   "iv_atm": 0.1559,
+   "short_delta": 0.508,
+   "short_gamma_rs_per_1pct": -11588,
+   "short_theta_rs_day": 11128,
+   "short_vega_rs_volpt": -2357,
+   "move_ratio": 0.96,
+   "sell_R": -1.21,
+   "buy_R": -1.59,
+   "sell_rs_lot": -1327,
+   "buy_rs_lot": -1455
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-29",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1197,
+   "short_delta": 0.565,
+   "short_gamma_rs_per_1pct": -20374,
+   "short_theta_rs_day": 11497,
+   "short_vega_rs_volpt": -1723,
+   "move_ratio": 1.5,
+   "sell_R": 4.05,
+   "buy_R": 8.64,
+   "sell_rs_lot": 4929,
+   "buy_rs_lot": 7922
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-30",
+   "setup": "B",
+   "dte": 6,
+   "iv_atm": 0.1473,
+   "short_delta": 0.536,
+   "short_gamma_rs_per_1pct": -7380,
+   "short_theta_rs_day": 6303,
+   "short_vega_rs_volpt": -4030,
+   "move_ratio": 0.28,
+   "sell_R": 0.52,
+   "buy_R": -0.43,
+   "sell_rs_lot": 853,
+   "buy_rs_lot": -576
+  }
+ ],
+ "buy_minus_sell_by_move_ratio": {
+  "0.7-1.3": {
+   "n": 10,
+   "sum_rs_lot": 169,
+   "buy_better": 3
+  },
+  "<0.7": {
+   "n": 15,
+   "sum_rs_lot": -9395,
+   "buy_better": 2
+  },
+  ">1.3": {
+   "n": 15,
+   "sum_rs_lot": 15331,
+   "buy_better": 10
+  }
+ },
+ "dte0_short_gamma": [
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-06",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1109,
+   "short_delta": 0.6,
+   "short_gamma_rs_per_1pct": -21589,
+   "short_theta_rs_day": 10553,
+   "short_vega_rs_volpt": -1690,
+   "move_ratio": 1.38,
+   "sell_R": -0.48,
+   "buy_R": -0.63,
+   "sell_rs_lot": -1202,
+   "buy_rs_lot": -1154
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-13",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1077,
+   "short_delta": 0.635,
+   "short_gamma_rs_per_1pct": -16947,
+   "short_theta_rs_day": 7691,
+   "short_vega_rs_volpt": -1339,
+   "move_ratio": 1.33,
+   "sell_R": 0.26,
+   "buy_R": 0.35,
+   "sell_rs_lot": 1066,
+   "buy_rs_lot": 816
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-19",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1417,
+   "short_delta": -0.598,
+   "short_gamma_rs_per_1pct": -16495,
+   "short_theta_rs_day": 13133,
+   "short_vega_rs_volpt": -1791,
+   "move_ratio": 3.71,
+   "sell_R": -1.87,
+   "buy_R": -1.75,
+   "sell_rs_lot": -6380,
+   "buy_rs_lot": -3442
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-19",
+   "setup": "B",
+   "dte": 0,
+   "iv_atm": 0.1261,
+   "short_delta": -0.675,
+   "short_gamma_rs_per_1pct": -20782,
+   "short_theta_rs_day": 13956,
+   "short_vega_rs_volpt": -1339,
+   "move_ratio": 1.48,
+   "sell_R": 3.76,
+   "buy_R": 5.96,
+   "sell_rs_lot": 6003,
+   "buy_rs_lot": 4537
+  },
+  {
+   "idx": "NIFTY",
+   "day": "2026-10-27",
+   "setup": "C",
+   "dte": 0,
+   "iv_atm": 0.1373,
+   "short_delta": -0.477,
+   "short_gamma_rs_per_1pct": -18203,
+   "short_theta_rs_day": 13624,
+   "short_vega_rs_volpt": -1742,
+   "move_ratio": 1.81,
+   "sell_R": -1.37,
+   "buy_R": -1.37,
+   "sell_rs_lot": -1086,
+   "buy_rs_lot": -1086
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-09-24",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1003,
+   "short_delta": -0.559,
+   "short_gamma_rs_per_1pct": -24037,
+   "short_theta_rs_day": 9739,
+   "short_vega_rs_volpt": -1763,
+   "move_ratio": 1.73,
+   "sell_R": 4.92,
+   "buy_R": 12.04,
+   "sell_rs_lot": 3621,
+   "buy_rs_lot": 5922
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-01",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1227,
+   "short_delta": 0.565,
+   "short_gamma_rs_per_1pct": -18770,
+   "short_theta_rs_day": 11364,
+   "short_vega_rs_volpt": -1752,
+   "move_ratio": 2.1,
+   "sell_R": -1.04,
+   "buy_R": -1.36,
+   "sell_rs_lot": -1092,
+   "buy_rs_lot": -1068
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-08",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1064,
+   "short_delta": -0.528,
+   "short_gamma_rs_per_1pct": -22148,
+   "short_theta_rs_day": 10108,
+   "short_vega_rs_volpt": -1739,
+   "move_ratio": 0.54,
+   "sell_R": -0.08,
+   "buy_R": -0.36,
+   "sell_rs_lot": -92,
+   "buy_rs_lot": -322
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-22",
+   "setup": "C",
+   "dte": 0,
+   "iv_atm": 0.1462,
+   "short_delta": -0.536,
+   "short_gamma_rs_per_1pct": -17874,
+   "short_theta_rs_day": 15166,
+   "short_vega_rs_volpt": -1638,
+   "move_ratio": 0.74,
+   "sell_R": -0.12,
+   "buy_R": -0.12,
+   "sell_rs_lot": -190,
+   "buy_rs_lot": -190
+  },
+  {
+   "idx": "SENSEX",
+   "day": "2026-10-29",
+   "setup": "A",
+   "dte": 0,
+   "iv_atm": 0.1197,
+   "short_delta": 0.565,
+   "short_gamma_rs_per_1pct": -20374,
+   "short_theta_rs_day": 11497,
+   "short_vega_rs_volpt": -1723,
+   "move_ratio": 1.5,
+   "sell_R": 4.05,
+   "buy_R": 8.64,
+   "sell_rs_lot": 4929,
+   "buy_rs_lot": 7922
+  }
+ ],
+ "vrp": {
+  "n": 38,
+  "mean_iv": 0.1278,
+  "mean_rv_next": 0.0965,
+  "iv_above_rv_next": 34,
+  "mean_rv_prior": 0.1015
+ },
+ "straddle_null": {
+  "ALL": {
+   "n": 38,
+   "sum_rs_lot": -15774,
+   "W": 24,
+   "wo_best": -21195
+  },
+  "TREND": {
+   "n": 14,
+   "sum_rs_lot": -35536,
+   "W": 5,
+   "wo_best": -38952
+  },
+  "ROTATION": {
+   "n": 24,
+   "sum_rs_lot": 19762,
+   "W": 19,
+   "wo_best": 14341
+  }
+ },
+ "correlation": {
+  "days_both_traded": 12,
+  "same_setup_same_dir_days": 7,
+  "daily_R_corr": -0.04,
+  "spot_5min_return_corr": 0.97,
+  "n_returns": 1575
+ },
+ "regime": {
+  "NIFTY": {
+   "first": 23440.85,
+   "last": 23053.1,
+   "change_pct": -1.65,
+   "full_days": 21,
+   "down_days": 10
+  },
+  "SENSEX": {
+   "first": 74907.9,
+   "last": 74459.53,
+   "change_pct": -0.6,
+   "full_days": 21,
+   "down_days": 11
+  },
+  "demo_by_dir": {
+   "▼ short call": {
+    "n": 19,
+    "R": 23.13
+   },
+   "▲ short put": {
+    "n": 21,
+    "R": 6.09
+   }
+  }
+ },
+ "null_short_call_daily": {
+  "n": 41,
+  "sum_rs_lot": 62983,
+  "W": 25
+ },
+ "null_short_put_daily": {
+  "n": 40,
+  "sum_rs_lot": -65445,
+  "W": 19
+ },
+ "signflip_fut_pts": {
+  "observed": 2477,
+  "p_null_ge_obs": 0.0086,
+  "n": 40
+ },
+ "signflip_A": {
+  "observed": 1896,
+  "n": 16,
+  "p": 0.0158
+ },
+ "signflip_B": {
+  "observed": 546,
+  "n": 13,
+  "p": 0.1487
+ },
+ "signflip_C": {
+  "observed": 35,
+  "n": 11,
+  "p": 0.4399
+ },
+ "fills": {
+  "NIFTY": {
+   "spread_paid_pts": 11.6,
+   "net_prem_pts": 579.9,
+   "spread_share_of_gross": 0.02
+  },
+  "SENSEX": {
+   "spread_paid_pts": 28.9,
+   "net_prem_pts": 512.0,
+   "spread_share_of_gross": 0.053
+  },
+  "entries_filled_late_gt1min": 0
+ },
+ "capacity_NIFTY": {
+  "n": 21,
+  "lots_at_10pct_min": 730,
+  "median": 4852,
+  "risk_rs_at_cap_median": 8723310
+ },
+ "capacity_SENSEX": {
+  "n": 18,
+  "lots_at_10pct_min": 188,
+  "median": 2044.5,
+  "risk_rs_at_cap_median": 4221334
+ },
+ "multiple_testing": {
+  "house_variants": {
+   "tune_A grid (3 exits x 3 expr x 2 close)": 18,
+   "tune_A filters": 8,
+   "tune_B grid": 18,
+   "tune_B filters": 8,
+   "tune_C (stop x gate)": 4,
+   "v0 0.35 stop + B v0": 2,
+   "frozen run": 1,
+   "post-hoc hold-out alternatives (RESULTS §4 + setups A)": 7,
+   "corrected unit, frozen filter": 1,
+   "corrected + no filter": 1,
+   "buy vs sell_itm q runs": 2
+  },
+  "house_N": 70,
+  "mine": {
+   "v2 core": 1,
+   "v2 ablations F1 F2 F3 R DEDUP CAP": 6,
+   "nulls (2 daily shorts, straddle, sign-flip x4, first-hour naive)": 8
+  },
+  "total_N": 85,
+  "deflated_t_bar_house": 2.91,
+  "deflated_t_bar_total": 2.98,
+  "demo_corrected_t_trade": 2.73,
+  "demo_corrected_t_day": 2.86,
+  "demo_corrected_R_sd": 1.69,
+  "demo_boot": {
+   "total": 29.22,
+   "lo95": 10.3,
+   "hi95": 49.44,
+   "p_le0": 0.0007,
+   "days": 25,
+   "t_day": 2.86
+  }
+ },
+ "kill_clock": {
+  "NIFTY": {
+   "A_per_day": 0.44,
+   "days_to_n20": 45
+  },
+  "SENSEX": {
+   "A_per_day": 0.2,
+   "days_to_n20": 100
+  }
+ },
+ "h2h": {
+  "demo_sell_itm": {
+   "F1": {
+    "n": 5,
+    "R": 7.3,
+    "rs_lot": 8371,
+    "rs_budget": 146000
+   },
+   "F2": {
+    "n": 7,
+    "R": 5.07,
+    "rs_lot": 3187,
+    "rs_budget": 101400
+   },
+   "F3": {
+    "n": 9,
+    "R": 4.61,
+    "rs_lot": 12673,
+    "rs_budget": 92200
+   },
+   "F4": {
+    "n": 8,
+    "R": 7.22,
+    "rs_lot": 12606,
+    "rs_budget": 144400
+   },
+   "F5": {
+    "n": 11,
+    "R": 5.02,
+    "rs_lot": 11100,
+    "rs_budget": 100400
+   },
+   "ALL": {
+    "n": 40,
+    "R": 29.22,
+    "rs_lot": 47938,
+    "rs_budget": 584400,
+    "boot": {
+     "total": 29.22,
+     "lo95": 10.3,
+     "hi95": 49.44,
+     "p_le0": 0.0007,
+     "days": 25,
+     "t_day": 2.86
+    },
+    "t_trade": 2.73
+   }
+  },
+  "demo_buy_atm": {
+   "F1": {
+    "n": 5,
+    "R": 13.81,
+    "rs_lot": 7533,
+    "rs_budget": 276200
+   },
+   "F2": {
+    "n": 7,
+    "R": 4.4,
+    "rs_lot": 1895,
+    "rs_budget": 88000
+   },
+   "F3": {
+    "n": 9,
+    "R": 7.96,
+    "rs_lot": 14674,
+    "rs_budget": 159200
+   },
+   "F4": {
+    "n": 8,
+    "R": 14.97,
+    "rs_lot": 17788,
+    "rs_budget": 299400
+   },
+   "F5": {
+    "n": 11,
+    "R": 8.17,
+    "rs_lot": 12152,
+    "rs_budget": 163400
+   },
+   "ALL": {
+    "n": 40,
+    "R": 49.31,
+    "rs_lot": 54043,
+    "rs_budget": 986200,
+    "boot": {
+     "total": 49.31,
+     "lo95": 13.21,
+     "hi95": 90.54,
+     "p_le0": 0.0017,
+     "days": 25,
+     "t_day": 2.45
+    },
+    "t_trade": 2.47
+   }
+  },
+  "v2_core": {
+   "F1": {
+    "n": 8,
+    "R": 5.63,
+    "rs_lot": 7685,
+    "rs_budget": 110599
+   },
+   "F2": {
+    "n": 11,
+    "R": 1.68,
+    "rs_lot": 3527,
+    "rs_budget": 31663
+   },
+   "F3": {
+    "n": 8,
+    "R": 8.57,
+    "rs_lot": 15527,
+    "rs_budget": 163470
+   },
+   "F4": {
+    "n": 7,
+    "R": 11.54,
+    "rs_lot": 10897,
+    "rs_budget": 219990
+   },
+   "F5": {
+    "n": 11,
+    "R": 4.12,
+    "rs_lot": 9976,
+    "rs_budget": 75311
+   },
+   "ALL": {
+    "n": 45,
+    "R": 31.54,
+    "rs_lot": 47612,
+    "rs_budget": 601033,
+    "boot": {
+     "total": 31.54,
+     "lo95": 11.73,
+     "hi95": 54.95,
+     "p_le0": 0.0,
+     "days": 25,
+     "t_day": 2.84
+    },
+    "t_trade": 2.33
+   }
+  }
+ },
+ "ablations": {
+  "F1": {
+   "n": 45,
+   "R": 25.59,
+   "rs_lot": 43625,
+   "rs": 482433,
+   "boot": {
+    "total": 25.59,
+    "lo95": 8.06,
+    "hi95": 47.11,
+    "p_le0": 0.0009,
+    "days": 25,
+    "t_day": 2.56
+   },
+   "A_buy": 5,
+   "B_buy": 1
+  },
+  "F2": {
+   "n": 45,
+   "R": 31.25,
+   "rs_lot": 44515,
+   "rs": 595381,
+   "boot": {
+    "total": 31.25,
+    "lo95": 11.47,
+    "hi95": 54.61,
+    "p_le0": 0.0,
+    "days": 25,
+    "t_day": 2.82
+   },
+   "A_buy": 9,
+   "B_buy": 0
+  },
+  "F3": {
+   "n": 45,
+   "R": 26.17,
+   "rs_lot": 43709,
+   "rs": 493938,
+   "boot": {
+    "total": 26.17,
+    "lo95": 8.92,
+    "hi95": 47.66,
+    "p_le0": 0.0003,
+    "days": 25,
+    "t_day": 2.64
+   },
+   "A_buy": 5,
+   "B_buy": 0
+  },
+  "R": {
+   "n": 36,
+   "R": 32.13,
+   "rs_lot": 48570,
+   "rs": 612143,
+   "boot": {
+    "total": 32.13,
+    "lo95": 12.45,
+    "hi95": 55.39,
+    "p_le0": 0.0,
+    "days": 25,
+    "t_day": 2.91
+   },
+   "A_buy": 8,
+   "B_buy": 0
+  },
+  "DEDUP": {
+   "n": 53,
+   "R": 34.39,
+   "rs_lot": 53450,
+   "rs": 653551,
+   "boot": {
+    "total": 34.39,
+    "lo95": 11.23,
+    "hi95": 60.57,
+    "p_le0": 0.0001,
+    "days": 25,
+    "t_day": 2.69
+   },
+   "A_buy": 8,
+   "B_buy": 0
+  },
+  "CAP": {
+   "n": 45,
+   "R": 31.54,
+   "rs_lot": 47612,
+   "rs": 601033,
+   "boot": {
+    "total": 31.54,
+    "lo95": 11.73,
+    "hi95": 54.95,
+    "p_le0": 0.0,
+    "days": 25,
+    "t_day": 2.84
+   },
+   "A_buy": 8,
+   "B_buy": 0
+  }
+ },
+ "v2_cells": {
+  "setup·side": {
+   "A·BUY": {
+    "n": 8,
+    "W": 6,
+    "L": 2,
+    "sum": 18.62,
+    "mean": 2.327,
+    "wo_best": 9.59,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 32144
+   },
+   "A·SELL": {
+    "n": 6,
+    "W": 3,
+    "L": 3,
+    "sum": 2.92,
+    "mean": 0.487,
+    "wo_best": -0.97,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 849
+   },
+   "B·SELL": {
+    "n": 11,
+    "W": 5,
+    "L": 6,
+    "sum": 7.03,
+    "mean": 0.639,
+    "wo_best": 1.42,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 9612
+   },
+   "C·SELL": {
+    "n": 10,
+    "W": 7,
+    "L": 3,
+    "sum": 3.77,
+    "mean": 0.377,
+    "wo_best": 2.31,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 6219
+   },
+   "R·SELL": {
+    "n": 10,
+    "W": 1,
+    "L": 9,
+    "sum": -0.8,
+    "mean": -0.08,
+    "wo_best": -0.82,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -1212
+   }
+  },
+  "idx": {
+   "NIFTY": {
+    "n": 29,
+    "W": 16,
+    "L": 13,
+    "sum": 28.0,
+    "mean": 0.966,
+    "wo_best": 18.97,
+    "verdict": "n>=15",
+    "rs_lot": 43402
+   },
+   "SENSEX": {
+    "n": 16,
+    "W": 6,
+    "L": 10,
+    "sum": 3.54,
+    "mean": 0.221,
+    "wo_best": -0.35,
+    "verdict": "n>=15",
+    "rs_lot": 4210
+   }
+  },
+  "dte": {
+   "0": {
+    "n": 10,
+    "W": 4,
+    "L": 6,
+    "sum": 5.51,
+    "mean": 0.551,
+    "wo_best": -0.1,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -131
+   },
+   "1-2": {
+    "n": 23,
+    "W": 9,
+    "L": 14,
+    "sum": 4.0,
+    "mean": 0.174,
+    "wo_best": 1.79,
+    "verdict": "n>=15",
+    "rs_lot": 10003
+   },
+   "3+": {
+    "n": 12,
+    "W": 9,
+    "L": 3,
+    "sum": 22.03,
+    "mean": 1.836,
+    "wo_best": 13.0,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 37740
+   }
+  },
+  "exit": {
+   "0 DTE 14:30": {
+    "n": 2,
+    "W": 2,
+    "L": 0,
+    "sum": 9.5,
+    "mean": 4.75,
+    "wo_best": 3.89,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 8743
+   },
+   "END OF RECORD · last seen quote": {
+    "n": 3,
+    "W": 3,
+    "L": 0,
+    "sum": 2.6,
+    "mean": 0.867,
+    "wo_best": 0.39,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 5947
+   },
+   "PALAT": {
+    "n": 5,
+    "W": 3,
+    "L": 2,
+    "sum": 0.51,
+    "mean": 0.102,
+    "wo_best": -0.15,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 1225
+   },
+   "STOP": {
+    "n": 12,
+    "W": 1,
+    "L": 11,
+    "sum": -7.95,
+    "mean": -0.662,
+    "wo_best": -8.0,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -14997
+   },
+   "TARGET VWAP": {
+    "n": 5,
+    "W": 5,
+    "L": 0,
+    "sum": 3.53,
+    "mean": 0.706,
+    "wo_best": 2.07,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 4674
+   },
+   "TIME": {
+    "n": 1,
+    "W": 0,
+    "L": 1,
+    "sum": -0.12,
+    "mean": -0.12,
+    "wo_best": 0.0,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -205
+   },
+   "TIME 15:00": {
+    "n": 8,
+    "W": 7,
+    "L": 1,
+    "sum": 24.15,
+    "mean": 3.019,
+    "wo_best": 15.12,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": 43232
+   },
+   "TREND leg": {
+    "n": 5,
+    "W": 1,
+    "L": 4,
+    "sum": -0.3,
+    "mean": -0.06,
+    "wo_best": -0.32,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -260
+   },
+   "ZONE d3 touched": {
+    "n": 3,
+    "W": 0,
+    "L": 3,
+    "sum": -0.24,
+    "mean": -0.08,
+    "wo_best": -0.23,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -484
+   },
+   "ZONE u3 touched": {
+    "n": 1,
+    "W": 0,
+    "L": 1,
+    "sum": -0.14,
+    "mean": -0.14,
+    "wo_best": 0.0,
+    "verdict": "INCONCLUSIVE (n<15)",
+    "rs_lot": -263
+   }
+  }
+ }
+}

@@ -1,0 +1,262 @@
+"""shadow.py -- the evening shadow. Every complete session recorded after the research window gets three lines replayed
+on it, once, after the close:
+  demo_sell  the demo, corrected, no filter (RESULTS.md: the forward hypothesis)    replay.py --filters none
+  demo_buy   the same triggers, buy the same-side ATM (the demo's K6 comparator)   replay.py --filters none --expr buy
+  v2         the quant's v2, one walk-forward fold per forward day (rho learns from every earlier day)
+Writes one line per day to shadow/ledger.jsonl and rewrites shadow/SCOREBOARD.md with the kill rules of RESULTS.md §8
+and quant/RESULTS.md §8. NO ORDER PATH, no network: reads tapemap/data, writes only algo-lab/{cache,out,quant/cache,
+shadow}. A missed evening is caught up on the next run (every unscored complete day is scored).
+
+    python shadow.py                     score every complete, unscored day (the scheduled run: weekdays 16:10)
+    python shadow.py --day 2026-11-02    re-score one forward day (replaces its ledger line)
+    python shadow.py --after 2026-10-27 --dir shadow_test    test: treat 28-30 Oct as forward days
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import subprocess
+import sys
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(os.path.dirname(HERE), "tapemap", "data")
+sys.path.insert(0, os.path.join(HERE, "quant"))
+IDXS = ("NIFTY", "SENSEX")
+LINES = ("demo_sell", "demo_buy", "v2")
+CLOSED_AT = "15:50"      # F&O records to 15:40: a day is complete after this (or any earlier date)
+PY = os.path.join(os.path.dirname(sys.executable), "python.exe")    # pythonw (the scheduled run) -> its console twin
+
+
+def recorded(day, idx):
+    return all(glob.glob(os.path.join(DATA, k, f"{k}_{idx}_{day}.jsonl*")) for k in ("book", "chain"))
+
+
+def complete_days(after):
+    now = dt.datetime.now()
+    days = {os.path.basename(p).split("_")[2][:10] for p in glob.glob(os.path.join(DATA, "book", "book_*_*.jsonl*"))}
+    return sorted(d for d in days if d > after and (d < now.date().isoformat() or f"{now:%H:%M}" >= CLOSED_AT)
+                  and any(recorded(d, i) for i in IDXS))
+
+
+def run(*args):
+    p = subprocess.run([PY, *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8",
+                       env={**os.environ, "PYTHONUTF8": "1"}, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if p.returncode or "FAIL" in p.stdout:
+        raise RuntimeError(f"{args[0]}: {(p.stdout + p.stderr)[-600:]}")
+    return p.stdout
+
+
+def build(day):
+    """The two caches a day needs (each skips a finished day): the demo's features and v2's chainx."""
+    import chainx
+    for idx in IDXS:
+        if recorded(day, idx):
+            run("features.py", "--idx", idx, "--day", day)
+            chainx.extract(glob.glob(os.path.join(DATA, "chain", f"chain_{idx}_{day}.jsonl*"))[0], idx, day)
+
+
+def demo(day, line, *extra):
+    run("replay.py", "--day", day, "--filters", "none", "--tag", f"shadow_{line}", *extra)
+    with open(os.path.join(HERE, "out", f"trades_shadow_{line}_{day}.jsonl"), encoding="utf-8") as f:
+        return [json.loads(x) for x in f]
+
+
+def v2(fwd, upto, after):
+    """v2's own walk-forward, extended: its 5 research folds (cut at `after`), then one fold per forward day."""
+    import replay2 as R2
+    folds = [[d for d in R2.DAYS[i:i + 5] if d <= after] for i in range(0, 25, 5)]
+    R2.FOLDS = [f for f in folds if f] + [[d] for d in fwd if d <= upto]
+    return R2.run_all(IDXS, frozenset(), upto_day=upto)[0]
+
+
+# ---- the scoreboard ----------------------------------------------------------------------------------------------------
+def legs(r):
+    if r.get("legs"):
+        return " ".join(f"{'+' if x['qty'] > 0 else '-'}{x['cp']}{x['k']}" for x in r["legs"])
+    return f"{'-' if r['side'] == 'SELL' else '+'}{r['opt']}{r['strike']}"
+
+
+def per_lot(r):
+    return r["rs_per_lot"] if "rs_per_lot" in r else r["rs"] / r["lots"]
+
+
+def cells(rows, by_setup=True):
+    """Per line, per (idx, setup) -- or per idx -- then the line's total: counts and sums only, never a rate."""
+    out = []
+    for ln, rs in rows.items():
+        groups = {}
+        for r in rs:
+            groups.setdefault((r["idx"], r["setup"] if by_setup else "all"), []).append(r)
+        for (idx, setup), g in sorted(groups.items()) + [(("all", "all"), rs)]:
+            R = [r["R"] for r in g]
+            out.append({"line": ln, "idx": idx, "setup": setup, "n": len(g), "w": sum(x > 0 for x in R),
+                        "R": round(sum(R), 2), "R_wo_best": round(sum(R) - max(R, default=0), 2),
+                        "pts": None if idx == "all" else round(sum(r["prem_pts"] for r in g), 1),   # never pooled across indices
+                        "rs_lot": round(sum(per_lot(r) for r in g))})
+    return out
+
+
+def table(cs):
+    out = ["| line | idx | setup | n | W / L | R | R without best | premium pts | ₹ per lot | verdict |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for c in cs:
+        pts = "—" if c["pts"] is None else f"{c['pts']:+.1f}"
+        out.append(f"| {c['line']} | {c['idx']} | {c['setup']} | {c['n']} | {c['w']} / {c['n'] - c['w']} | {c['R']:+.2f} | "
+                   f"{c['R_wo_best']:+.2f} | {pts} | {c['rs_lot']:+,} | {'INCONCLUSIVE' if c['n'] < 15 else 'n ≥ 15'} |")
+    return out
+
+
+def kill_rules(rows):
+    s, b, v = rows["demo_sell"], rows["demo_buy"], rows["v2"]
+
+    def pick(rs, setup, idx=None):
+        return [r for r in rs if r["setup"] == setup and idx in (None, r["idx"])]
+
+    def wo_best(rs, k):
+        return sum(r[k] for r in rs) - max((r[k] for r in rs), default=0)
+
+    out = []
+
+    def rule(rid, what, n, need, hit):
+        out.append({"id": rid, "what": what, "n": n, "need": need, "hit": bool(hit)})
+
+    for idx in IDXS:
+        for setup, rid in (("A", "K1/K2"), ("B", "K4")):
+            g = pick(s, setup, idx)
+            rule(rid, f"demo {setup} {idx}: < 10 of 20 premium-positive, or sum without best ≤ 0 → KILL", len(g), 20,
+                 len(g) >= 20 and (sum(r["prem_pts"] > 0 for r in g) < 10 or wo_best(g, "prem_pts") <= 0))
+    a = pick(s, "A")
+    streak = worst = 0
+    for r in a:
+        streak = streak + 1 if r["exit_why"].startswith("STOP") and r["R"] <= -0.8 else 0
+        worst = max(worst, streak)          # once hit it stays flagged: her review clears it, not the next win
+    rule("K3", "demo A: 3 STOPs in a row at ≤ −0.8R → pause A 5 sessions", streak, 3, worst >= 3)
+    c = pick(s, "C")
+    rule("K5", "demo C: R sum ≤ 0 at 15 → KILL C", len(c), 15, len(c) >= 15 and sum(r["R"] for r in c) <= 0)
+    gap = sum(r["prem_pts"] for r in pick(b, "A")) - sum(r["prem_pts"] for r in a)
+    rule("K6", f"demo A: buy beats sell by ≥ 100 pts at 20 → to her (now {gap:+.0f})", len(a), 20, len(a) >= 20 and gap >= 100)
+    bad = [r for r in s if r["side"] == "SELL" and r["dte"] == 0 and r["R"] <= -3]
+    rule("K7", "demo: a sold 0-DTE row ≤ −3R → no sold 0 DTE after 11:00", len(bad), 1, bool(bad))
+    va = pick(v, "A")
+    rule("F-K1", "v2 A: R sum ≤ 0 or < 18 wins at 40 → KILL A", len(va), 40,
+         len(va) >= 40 and (sum(r["R"] for r in va) <= 0 or sum(r["R"] > 0 for r in va) < 18))
+    for setup in ("B", "C"):
+        g = pick(v, setup)
+        rule("F-K3", f"v2 {setup}: R sum ≤ 0 at 30 → KILL", len(g), 30, len(g) >= 30 and sum(r["R"] for r in g) <= 0)
+    big = sum(r["R"] < -1.5 for r in v[-20:])
+    rule("F-K5", "v2: 3 of the last 20 lose > 1.5× planned → halt, re-price", big, 3, big >= 3)
+    cum = peak = dd = 0.0
+    for r in v:
+        cum += r["R"]
+        peak = max(peak, cum)
+        dd = min(dd, cum - peak)
+    rule("F-K6", f"v2: −6R from peak → stop, her review (now {dd:+.1f}R)", round(-dd, 1), 6, dd <= -6)
+    bad = [r for r in v if r["side"] == "SELL" and r["dte"] == 0 and r["R"] <= -2]
+    rule("F-K10", "v2: a sold 0-DTE structure ≤ −2R → no short premium on 0 DTE", len(bad), 1, bool(bad))
+    return out
+
+
+# The 25 research days (22 Sep - 30 Oct), every row already looked at: context for the tab, never proof.
+RESEARCH = {"demo_sell": ["out/trades_q_sell_itm_in_in.jsonl", "out/trades_q_sell_itm_hold_hold.jsonl"],
+            "demo_buy": ["out/trades_q_buy_in_in.jsonl", "out/trades_q_buy_hold_hold.jsonl"],
+            "v2": ["quant/out/v2_core_trades.jsonl"]}
+
+
+def panel(ledger):
+    """Everything the TapeMap Algo tab (GET /api/algo) and SCOREBOARD.md show, as data."""
+    days = sorted(ledger)
+    rows = {ln: sorted((r for d in days for r in ledger[d]["lines"][ln]), key=lambda r: (r["day"], r["entry_t"]))
+            for ln in LINES}
+    research = {}
+    for ln, ps in RESEARCH.items():
+        ps = [os.path.join(HERE, p) for p in ps]
+        if all(os.path.exists(p) for p in ps):
+            research[ln] = [json.loads(x) for p in ps for x in open(p, encoding="utf-8")]
+    latest = None
+    if days:
+        e = ledger[days[-1]]
+        latest = {"day": days[-1], "idx": e["idx"],
+                  "rows": [{"line": ln, "idx": r["idx"], "setup": r["setup"], "side": r["side"], "legs": legs(r),
+                            "entry_t": r["entry_t"], "exit_t": r["exit_t"], "prem_pts": round(r["prem_pts"], 1), "R": r["R"],
+                            "exit": r["exit_why"]} for ln in LINES for r in e["lines"][ln]],
+                  "no_trade": [ln for ln in LINES if not e["lines"][ln]]}
+    return {"ok": True, "built_at": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "sessions": len(days),
+            "first": days[0] if days else None, "last": days[-1] if days else None,
+            "why_empty": None if days else "no forward session scored yet: each weekday is scored after the close (16:10)",
+            "forward": cells(rows), "kills": kill_rules(rows), "latest": latest,
+            "research": cells(research, by_setup=False), "research_days": "22 Sep – 30 Oct (25 days, all seen)"}
+
+
+def scoreboard(p):
+    out = [f"# Shadow scoreboard: {p['sessions']} forward session(s)" + (f", {p['first']} → {p['last']}" if p["last"] else ""),
+           "", f"Rewritten {p['built_at']} by `shadow.py`. A paper replay after the close: nothing was "
+           "placed. R is on each line's own risk (demo: delta × stop × 1.25; v2: the loss at the stop priced from the "
+           "chain), so compare R within a line. Under 15 trades a cell is INCONCLUSIVE.", "", "## Totals", ""]
+    out += table(p["forward"])
+    out += ["", "## Kill rules (RESULTS.md §8, quant/RESULTS.md §8)", "", "| rule | what | progress | state |", "|---|---|---|---|"]
+    out += [f"| {k['id']} | {k['what']} | {k['n']} of {k['need']} | {'**TRIGGERED**' if k['hit'] else 'watching'} |"
+            for k in p["kills"]]
+    out += ["", "K8 / F-K8 (live reads vs this replay) and K10 / F-K9 (blind minutes) need the live CARD: check by hand."]
+    if p["latest"]:
+        out += ["", f"## Latest session: {p['latest']['day']}", "",
+                "| line | idx | setup | legs | entry → exit | premium pts | R | exit |", "|---|---|---|---|---|---|---|---|"]
+        out += [f"| {r['line']} | {r['idx']} | {r['setup']} | {r['legs']} | {r['entry_t']} → {r['exit_t']} | "
+                f"{r['prem_pts']:+.1f} | {r['R']:+.2f} | {r['exit']} |" for r in p["latest"]["rows"]]
+        out += [f"| {ln} | | | no trade | | | | |" for ln in p["latest"]["no_trade"]]
+    return "\n".join(out) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--day")
+    ap.add_argument("--after", default="2026-10-30")          # the last research day (both studies end here)
+    ap.add_argument("--dir", default="shadow")
+    a = ap.parse_args()
+    sd = os.path.join(HERE, a.dir)
+    os.makedirs(sd, exist_ok=True)
+    if sys.stdout is None:                                      # pythonw (the scheduled run): log to a file
+        sys.stdout = sys.stderr = open(os.path.join(sd, "run.log"), "a", encoding="utf-8")
+    try:
+        led_p = os.path.join(sd, "ledger.jsonl")
+        ledger = {}
+        if os.path.exists(led_p):
+            with open(led_p, encoding="utf-8") as f:
+                ledger = {e["day"]: e for e in map(json.loads, f)}
+        fwd = complete_days(a.after)
+        if a.day and a.day not in fwd:
+            raise SystemExit(f"{a.day} is not a complete forward day (after {a.after})")
+        todo = [a.day] if a.day else [d for d in fwd if d not in ledger]
+        print(f"{dt.datetime.now():%Y-%m-%d %H:%M} shadow: {len(fwd)} forward day(s), to score: {todo or 'none'}", flush=True)
+        ok = []
+        for d in todo:
+            try:
+                build(d)
+                ok.append(d)
+            except Exception as e:                              # not written: the next run retries it
+                print(f"  {d}: cache build failed, retried next run: {e}", flush=True)
+        if ok:
+            v2rows = v2(fwd, max(ok), a.after)
+            for d in ok:
+                lines = {"demo_sell": demo(d, "sell"), "demo_buy": demo(d, "buy", "--expr", "buy"),
+                         "v2": [r for r in v2rows if r["day"] == d]}
+                ledger[d] = {"day": d, "scored_at": f"{dt.datetime.now():%Y-%m-%d %H:%M}",
+                             "idx": [i for i in IDXS if recorded(d, i)], "lines": lines}
+                print(f"  {d}: " + " · ".join(f"{ln} {len(rs)} trade(s)" for ln, rs in lines.items()), flush=True)
+            with open(led_p + ".tmp", "w", encoding="utf-8") as f:
+                f.writelines(json.dumps(ledger[d], ensure_ascii=False) + "\n" for d in sorted(ledger))
+            os.replace(led_p + ".tmp", led_p)
+        p = panel(ledger)
+        with open(os.path.join(sd, "SCOREBOARD.md"), "w", encoding="utf-8") as f:
+            f.write(scoreboard(p))
+        with open(os.path.join(sd, "panel.json.tmp"), "w", encoding="utf-8") as f:     # the Algo tab reads it (GET /api/algo)
+            json.dump(p, f, ensure_ascii=False)
+        os.replace(os.path.join(sd, "panel.json.tmp"), os.path.join(sd, "panel.json"))
+    except Exception:
+        traceback.print_exc()
+        raise
+
+
+if __name__ == "__main__":
+    main()

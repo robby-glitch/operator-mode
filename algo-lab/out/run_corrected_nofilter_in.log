@@ -1,0 +1,212 @@
+
+NIFTY 2026-09-22: 0 trades, 5 skipped
+  skip C 10:30: §1d gate: defending front UNWINDING
+  skip C 10:48: zone touch inside an unflipped TREND leg
+  skip C 11:46: zone touch inside an unflipped TREND leg
+  skip C 11:56: zone touch inside an unflipped TREND leg
+  skip C 13:53: zone touch inside an unflipped TREND leg
+
+NIFTY 2026-09-23: 0 trades, 7 skipped
+  skip C 10:38: §1d gate: defending front STALLED
+  skip C 11:13: §1d gate: defending front UNWINDING
+  skip C 11:32: §1d gate: defending front UNWINDING
+  skip C 12:03: §1d gate: defending front UNWINDING
+  skip C 12:11: §1d gate: defending front UNWINDING
+  skip C 12:19: §1d gate: defending front UNWINDING
+  skip C 12:23: §1d gate: defending front UNWINDING
+
+NIFTY 2026-09-24: 2 trades, 2 skipped
+  C SELL PE 23200 ▲ 10:17→10:38 prem 102.4→91.9 = +10.5 pts (fut +27) R 1.17 lots 5 ₹+3412 · TARGET VWAP · leg 38 z -1.92 W0A5 writers DOWN sides BACKED speed FAST flags ['book_only_flow']
+  C SELL PE 23200 ▲ 11:56→12:32 prem 108.75→112.65 = -3.9 pts (fut -7) R -0.5 lots 5 ₹-1268 · STOP · leg 34 z -2.27 W0A1 writers PAUSED sides CAPPED speed FAST flags ['book_only_flow']
+  skip C 12:59: §1d gate: defending front UNWINDING
+  skip C 13:25: §1d gate: defending front STALLED
+
+NIFTY 2026-09-25: 0 trades, 7 skipped
+  skip C 12:56: §1d gate: defending front UNWINDING
+  skip C 13:24: §1d gate: defending front STALLED
+  skip C 13:35: §1d gate: defending front UNWINDING
+  skip C 14:01: §1d gate: defending front UNWINDING
+  skip C 14:17: §1d gate: defending front UNWINDING
+  skip C 14:25: §1d gate: defending front STALLED
+  skip C 14:30: §1d gate: defending front UNWINDING
+
+NIFTY 2026-09-28: 1 trades, 0 skipped
+  A SELL CE 22800 ▼ 09:36→14:59 prem 158.75→84.35 = +74.4 pts (fut +88) R 2.1 lots 5 ₹+24180 · TIME 15:00 · leg 104 z -2.09 W5A0 writers DOWN sides BACKED speed FAST flags ['book_only_flow']
+
+NIFTY 2026-09-29: 0 trades, 9 skipped
+  skip B 11:11: afl gate: Sides SQUEEZE
+  skip C 11:13: §1d gate: defending front UNWINDING
+  skip C 11:20: §1d gate: defending front UNWINDING
+  skip C 11:29: §1d gate: defending front STALLED
+  skip C 11:51: §1d gate: defending front STALLED
+  skip C 11:55: §1d gate: defending front STALLED
+  skip B 12:31: afl gate: Sides SQUEEZE
+  skip B 12:42: afl gate: speed not FAST with
+  skip B 13:38: afl gate: speed not FAST with, push against in 15 min
+
+NIFTY 2026-09-30: 1 trades, 11 skipped
+  B SELL CE 22700 ▼ 13:42→14:59 prem 184.9→114.65 = +70.2 pts (fut +133) R 2.39 lots 5 ₹+22831 · TIME 15:00 · leg 85 z -0.11 W2A0 writers DOWN sides QUIET speed FAST flags []
+  skip C 10:05: §1d gate: defending front STALLED
+  skip C 10:10: §1d gate: defending front UNWINDING
+  skip C 10:13: §1d gate: defending front UNWINDING
+  skip C 10:46: §1d gate: defending front UNWINDING
+  skip C 10:57: §1d gate: defending front UNWINDING
+  skip C 11:14: §1d gate: defending front UNWINDING
+  skip B 12:22: afl gate: speed not FAST with, writers PAUSED
+  skip C 12:38: §1d gate: defending front UNWINDING
+  skip C 12:41: §1d gate: defending front UNWINDING
+  skip C 12:44: §1d gate: defending front UNWINDING
+  skip C 12:56: §1d gate: defending front UNWINDING
+
+NIFTY 2026-10-01: 1 trades, 5 skipped
+  C SELL CE 22600 ▼ 10:01→11:09 prem 141.35→112.65 = +28.7 pts (fut +62) R 3.83 lots 5 ₹+9327 · TARGET VWAP · leg 62 z 2.41 W4A0 writers PAUSED sides CAPPED speed FAST flags []
+  skip C 12:07: §1d gate: defending front UNWINDING
+  skip C 12:10: §1d gate: defending front UNWINDING
+  skip C 12:15: §1d gate: defending front UNWINDING
+  skip C 12:35: §1d gate: defending front UNWINDING
+  skip C 12:42: §1d gate: defending front UNWINDING
+
+NIFTY 2026-10-05: 1 trades, 1 skipped
+  A SELL PE 22650 ▲ 09:46→10:01 prem 103.4→135.0 = -31.6 pts (fut -58) R -0.9 lots 5 ₹-10270 · STOP · leg 103 z 2.27 W3A1 writers PAUSED sides CAPPED speed NORMAL flags []
+  skip B 14:08: afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE
+
+NIFTY 2026-10-06: 1 trades, 0 skipped
+  A SELL PE 22700 ▲ 09:56→10:10 prem 80.75→99.25 = -18.5 pts (fut -34) R -0.48 lots 5 ₹-6012 · STOP · leg 108 z 1.99 W5A0 writers UP sides REAL speed FAST flags ['0dte']
+
+NIFTY 2026-10-07: 1 trades, 2 skipped
+  C SELL CE 22600 ▼ 13:18→13:25 prem 141.45→134.25 = +7.2 pts (fut +21) R 0.47 lots 5 ₹+2340 · TARGET VWAP · leg 53 z 1.17 W0A2 writers BACK sides FAKE speed ? flags ['late_start', 'partial_day']
+  skip C 14:20: §1d gate: defending front UNWINDING
+  skip C 14:24: §1d gate: defending front UNWINDING
+
+NIFTY 2026-10-08: 1 trades, 0 skipped
+  A SELL CE 22400 ▼ 09:43→14:59 prem 172.6→74.85 = +97.8 pts (fut +227) R 2.44 lots 5 ₹+31769 · TIME 15:00 · leg 106 z -2.57 W3A0 writers BACK sides CAPPED speed NORMAL flags []
+
+NIFTY 2026-10-09: 1 trades, 7 skipped
+  C SELL PE 22400 ▲ 10:14→10:16 prem 87.6→91.4 = -3.8 pts (fut -18) R -0.54 lots 5 ₹-1235 · STOP · leg None z -2.22 W3A1 writers UP sides BACKED speed FAST flags ['late_start', 'partial_day']
+  skip C 11:19: §1d gate: defending front UNWINDING
+  skip B 11:54: afl gate: speed not FAST with, writers PAUSED
+  skip C 11:54: §1d gate: defending front STALLED
+  skip C 11:59: §1d gate: defending front STALLED
+  skip B 13:44: afl gate: writers PAUSED
+  skip C 13:48: §1d gate: defending front STALLED
+  skip C 13:58: §1d gate: defending front UNWINDING
+
+NIFTY 2026-10-12: 1 trades, 0 skipped
+  A SELL CE 22450 ▼ 09:53→13:41 prem 120.55→48.5 = +72.0 pts (fut +122) R 1.38 lots 5 ₹+23416 · END OF RECORD · last seen quote · leg 178 z -1.65 W3A0 writers DOWN sides CAPPED speed FAST flags ['partial_day']
+
+NIFTY 2026-10-13: 1 trades, 0 skipped
+  A SELL PE 22600 ▲ 09:40→10:01 prem 87.6→71.2 = +16.4 pts (fut +38) R 0.26 lots 4 ₹+4264 · END OF RECORD · last seen quote · leg 152 z 2.15 W4A2 writers None sides REAL speed FAST flags ['0dte', 'partial_day']
+
+NIFTY 2026-10-16: 0 trades, 0 skipped
+
+SENSEX 2026-09-22: 1 trades, 3 skipped
+  B SELL PE 74800 ▲ 14:16→14:59 prem 328.0→353.75 = -25.8 pts (fut -20) R -0.39 lots 5 ₹-2575 · TIME 15:00 · leg 355 z -0.15 W4A0 writers None sides REAL speed FAST flags ['nifty_flow']
+  skip C 10:10: zone touch inside an unflipped TREND leg
+  skip C 10:32: §1d gate: defending front UNWINDING
+  skip C 13:54: §1d gate: defending front UNWINDING
+
+SENSEX 2026-09-23: 0 trades, 0 skipped
+
+SENSEX 2026-09-24: 1 trades, 0 skipped
+  A SELL CE 74100 ▼ 09:46→14:29 prem 214.5→33.45 = +181.1 pts (fut +561) R 4.92 lots 5 ₹+18105 · 0 DTE 14:30 (sold option, expiry unwind) · leg 159 z -1.67 W5A1 writers DOWN sides REAL speed FAST flags ['0dte', 'nifty_flow']
+
+SENSEX 2026-09-25: 0 trades, 6 skipped
+  skip B 11:05: afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE
+  skip B 12:42: afl gate: push against in 15 min
+  skip C 12:56: §1d gate: defending front UNWINDING
+  skip C 13:24: §1d gate: defending front STALLED
+  skip C 13:33: §1d gate: defending front STALLED
+  skip B 14:00: afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE
+
+SENSEX 2026-09-28: 0 trades, 1 skipped
+  skip C 14:18: zone touch inside an unflipped TREND leg
+
+SENSEX 2026-09-29: 1 trades, 0 skipped
+  B SELL PE 72500 ▲ 11:12→12:32 prem 398.9→437.3 = -38.4 pts (fut -60) R -0.35 lots 5 ₹-3840 · PALAT (opposite TREND leg) · leg 344 z 1.58 W4A0 writers None sides HOLLOW speed FAST flags ['roll', 'nifty_flow']
+
+SENSEX 2026-09-30: 0 trades, 11 skipped
+  skip C 10:09: §1d gate: defending front STALLED
+  skip C 10:18: §1d gate: defending front UNWINDING
+  skip C 10:27: §1d gate: defending front UNWINDING
+  skip C 11:15: §1d gate: defending front UNWINDING
+  skip C 11:23: §1d gate: defending front UNWINDING
+  skip B 11:38: afl gate: speed not FAST with, writers PAUSED
+  skip C 12:24: §1d gate: defending front STALLED
+  skip C 12:34: §1d gate: defending front UNWINDING
+  skip C 12:45: §1d gate: defending front UNWINDING
+  skip B 13:42: afl gate: writers PAUSED
+  skip C 14:26: §1d gate: defending front UNWINDING
+
+SENSEX 2026-10-01: 1 trades, 3 skipped
+  A SELL PE 72500 ▲ 09:32→09:34 prem 268.0→322.6 = -54.6 pts (fut -68) R -1.04 lots 5 ₹-5460 · STOP · leg 221 z 1.17 W2A1 writers UP sides CAPPED speed NORMAL flags ['0dte', 'nifty_flow']
+  skip B 11:44: afl gate: speed not FAST with, writers PAUSED
+  skip B 11:52: afl gate: speed not FAST with
+  skip B 12:05: afl gate: speed not FAST with, push against in 15 min
+
+SENSEX 2026-10-05: 0 trades, 9 skipped
+  skip C 10:24: §1d gate: defending front UNWINDING
+  skip C 10:39: §1d gate: defending front UNWINDING
+  skip C 11:16: §1d gate: defending front STALLED
+  skip C 11:23: §1d gate: defending front UNWINDING
+  skip C 11:39: §1d gate: defending front STALLED
+  skip C 11:45: §1d gate: defending front STALLED
+  skip C 11:50: §1d gate: defending front UNWINDING
+  skip C 11:59: §1d gate: defending front UNWINDING
+  skip B 14:21: afl gate: Sides SQUEEZE
+
+SENSEX 2026-10-06: 1 trades, 0 skipped
+  B SELL PE 72900 ▲ 11:06→14:59 prem 446.5→352.9 = +93.6 pts (fut +85) R 1.62 lots 5 ₹+9360 · TIME 15:00 · leg 180 z 1.52 W3A1 writers None sides CAPPED speed FAST flags ['nifty_flow']
+
+SENSEX 2026-10-07: 2 trades, 2 skipped
+  C SELL CE 72600 ▼ 13:29→13:58 prem 259.25→216.2 = +43.0 pts (fut +45) R 0.69 lots 5 ₹+4305 · TARGET VWAP · leg 98 z 1.06 W1A3 writers PAUSED sides CAPPED speed NORMAL flags ['late_start', 'nifty_flow', 'partial_day']
+  B SELL CE 72400 ▼ 13:59→14:21 prem 309.1→336.9 = -27.8 pts (fut -88) R -0.52 lots 5 ₹-2780 · STOP · leg 146 z -0.73 W3A0 writers BACK sides FAKE speed FAST flags ['late_start', 'nifty_flow', 'partial_day']
+  skip B 13:11: afl gate: speed not FAST with, push against in 15 min
+  skip B 13:18: afl gate: speed not FAST with, push against in 15 min, writers PAUSED
+
+SENSEX 2026-10-08: 1 trades, 0 skipped
+  A SELL CE 72200 ▼ 09:43→10:00 prem 203.0→207.6 = -4.6 pts (fut +44) R -0.08 lots 5 ₹-460 · PALAT (opposite TREND leg) · leg 170 z -2.63 W3A0 writers DOWN sides CAPPED speed NORMAL flags ['0dte', 'nifty_flow']
+
+SENSEX 2026-10-09: 1 trades, 13 skipped
+  B SELL PE 72600 ▲ 14:01→14:05 prem 496.65→489.85 = +6.8 pts (fut +18) R 0.51 lots 5 ₹+680 · END OF RECORD · last seen quote · leg 87 z 1.51 W4A1 writers None sides REAL speed FAST flags ['late_start', 'nifty_flow', 'partial_day']
+  skip C 10:13: §1d gate: defending front STALLED
+  skip C 10:59: zone touch inside an unflipped TREND leg
+  skip C 11:19: zone touch inside an unflipped TREND leg
+  skip B 11:37: afl gate: speed not FAST with
+  skip C 11:57: §1d gate: defending front STALLED
+  skip B 12:20: afl gate: speed not FAST with
+  skip B 12:50: afl gate: speed not FAST with, push against in 15 min, Sides SQUEEZE
+  skip C 12:55: §1d gate: defending front STALLED
+  skip C 12:59: §1d gate: defending front STALLED
+  skip B 13:42: afl gate: speed not FAST with, Sides SQUEEZE
+  skip C 13:44: §1d gate: defending front STALLED
+  skip C 13:48: §1d gate: defending front STALLED
+  skip C 13:59: §1d gate: defending front UNWINDING
+
+SENSEX 2026-10-12: 0 trades, 2 skipped
+  skip C 11:05: zone touch inside an unflipped TREND leg
+  skip C 11:13: zone touch inside an unflipped TREND leg
+
+SENSEX 2026-10-13: 0 trades, 0 skipped
+
+SENSEX 2026-10-16: 0 trades, 0 skipped
+
+== corrected_nofilter · in: 21 rows
+  set            IN                         n  21  W/L 12/9  prem 492.8  (wo best 311.8)  fut 1117.4  R 16.98 (mean 0.81)  ₹120089  n >= 15
+  set·idx        IN·NIFTY                   n  12  W/L 8/4  prem 319.4  (wo best 221.7)  fut 601.0  R 11.62 (mean 0.97)  ₹102754  INCONCLUSIVE (n < 15)
+  set·idx        IN·SENSEX                  n   9  W/L 4/5  prem 173.3  (wo best -7.7)  fut 516.4  R 5.36 (mean 0.6)  ₹17335  INCONCLUSIVE (n < 15)
+  set·side       IN·SELL                    n  21  W/L 12/9  prem 492.8  (wo best 311.8)  fut 1117.4  R 16.98 (mean 0.81)  ₹120089  n >= 15
+  set·structure  IN·short_call              n  10  W/L 8/2  prem 542.0  (wo best 361.0)  fut 1216.0  R 17.62 (mean 1.76)  ₹133033  INCONCLUSIVE (n < 15)
+  set·structure  IN·short_put               n  11  W/L 4/7  prem -49.3  (wo best -142.8)  fut -98.6  R -0.64 (mean -0.06)  ₹-12944  INCONCLUSIVE (n < 15)
+  set·setup      IN·A                       n   9  W/L 5/4  prem 332.4  (wo best 151.3)  fut 921.5  R 8.6 (mean 0.96)  ₹79532  INCONCLUSIVE (n < 15)
+  set·setup      IN·B                       n   6  W/L 3/3  prem 78.7  (wo best -14.9)  fut 67.1  R 3.26 (mean 0.54)  ₹23676  INCONCLUSIVE (n < 15)
+  set·setup      IN·C                       n   6  W/L 4/2  prem 81.8  (wo best 38.7)  fut 128.8  R 5.12 (mean 0.85)  ₹16881  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·NIFTY·A                 n   6  W/L 4/2  prem 210.5  (wo best 112.8)  fut 384.1  R 4.8 (mean 0.8)  ₹67347  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·NIFTY·B                 n   1  W/L 1/0  prem 70.2  (wo best 0.0)  fut 133.0  R 2.39 (mean 2.39)  ₹22831  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·NIFTY·C                 n   5  W/L 3/2  prem 38.7  (wo best 10.0)  fut 83.9  R 4.43 (mean 0.89)  ₹12576  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·SENSEX·A                n   3  W/L 1/2  prem 121.9  (wo best -59.2)  fut 537.4  R 3.8 (mean 1.27)  ₹12185  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·SENSEX·B                n   5  W/L 2/3  prem 8.4  (wo best -85.2)  fut -65.9  R 0.87 (mean 0.17)  ₹845  INCONCLUSIVE (n < 15)
+  set·idx·setup  IN·SENSEX·C                n   1  W/L 1/0  prem 43.0  (wo best 0.0)  fut 44.9  R 0.69 (mean 0.69)  ₹4305  INCONCLUSIVE (n < 15)
+  set·dte0       IN·0DTE                    n   5  W/L 2/3  prem 119.8  (wo best -61.3)  fut 542.1  R 3.58 (mean 0.72)  ₹10437  INCONCLUSIVE (n < 15)
+  set·dte0       IN·DTE>0                   n  16  W/L 10/6  prem 373.1  (wo best 275.3)  fut 575.3  R 13.4 (mean 0.84)  ₹109652  n >= 15
+
+rows -> C:\Users\kaam\Desktop\operator mode\algo-lab\out\trades_corrected_nofilter_in.jsonl / .csv · skipped -> C:\Users\kaam\Desktop\operator mode\algo-lab\out\trades_corrected_nofilter_in_skipped.jsonl · params {"fht_from": "09:27", "fht_to": "09:59", "afl_from": "11:00", "afl_to": "14:30", "afl_pts": [80, 120], "rzf_from": "10:00", "rzf_to": "14:30", "no_new_after": "15:00", "close_at": "15:00", "exit": "stop", "expr": "sell_itm", "filters": "none", "setups": "A,B,C", "stop_frac": 0.5, "stop_u": 1.0, "pause_u": 0.25, "trail_min_u": 1.0, "be_lock_r": 2.0, "risk_rs": 20000.0, "lots_min": 2, "lots_max": 5, "gamma_x": 1.25, "expiry_no_new_after": "14:00", "rzf_stop_u": 0.5, "rzf_hour_gap": 60, "sensex_ratio": 3.2}
