@@ -48,6 +48,10 @@ V = dict(
     fly_exit="14:30", fly_exit_0dte="14:00",
     zero_dte_naked_until="11:00",   # [I] 0 DTE: a naked short only before 11:00, a credit spread after
     on_share=None,            # [M] intraday share of daily variance, from 20 Aug-19 Sep only (set in rv_tables)
+    # ---- 5 Nov fixes (her word via the review; DESIGN.md §8). Frozen v2 = fallback_steps 0, lots_max None ------------
+    fallback_steps=2,         # an unquoted leg -> the whole structure moves to the nearest quoted strikes, <= 2 steps
+    lots_min=2, lots_max=5,   # her test size (v2 sized 5-34); with the clamp the day stop counts bets in R, not rupees
+    v3_0dte_buy=False,        # v3: B on 0 DTE buys instead of selling? decided on the 28 in-sample days (review §8)
 )
 ABL = set()                   # --ablate: F1, F2, F3, R, DEDUP, CAP (diagnostics; each one is a counted variant)
 
@@ -164,6 +168,32 @@ def price_legs(q, legs, opening):
         b, a = ba
         px.append(a if (sg > 0) == opening else b)
     return px
+
+
+def shift_legs(q, legs, step, steps):
+    """The planned legs if ONE snapshot quotes them all, else the whole structure moved to the nearest strikes that it
+    does quote: 1 step, then 2, OTM of the first leg first (a spread keeps its width). -> (legs, px, shift_pts)."""
+    px = price_legs(q, legs, opening=True)
+    otm = 1 if legs[0][1] == "CE" else -1
+    for j in range(1, steps + 1):
+        if px is not None:
+            break
+        for sh in (otm * j * step, -otm * j * step):
+            moved = [(k + sh, cp, sg) for k, cp, sg in legs]
+            px = price_legs(q, moved, opening=True)
+            if px is not None:
+                return moved, px, sh
+    return legs, px, 0
+
+
+def clamp_lots(lots):
+    """Her test size: 2-5 lots (5 Nov). lots_max None = the frozen v2 (1 lot up, no ceiling)."""
+    return lots if not V["lots_max"] else max(V["lots_min"], min(V["lots_max"], lots))
+
+
+def v3_choice(setup, dte):
+    """v3's fixed expression (review 5 Nov §8, in-sample): BUY the first-hour ride, SELL the afternoon leg (C always sells)."""
+    return "BUY" if setup == "A" or (setup == "B" and dte == 0 and V["v3_0dte_buy"]) else "SELL"
 
 
 def net(legs, px):
@@ -351,13 +381,14 @@ class Book:
         self.prior_rv = rv_prior(idx, o["day"])
 
 
-def run_pair(day, objs, rho, abl=frozenset()):
-    """objs {idx: cache dict}. Returns (rows, skipped)."""
+def run_pair(day, objs, rho, abl=frozenset(), line="v2"):
+    """objs {idx: cache dict}. Returns (rows, skipped). line "v3": v3_choice() instead of the vote, no fly (R)."""
     global ABL
     ABL = set(abl)
     books = {idx: Book(idx, o, rho) for idx, o in objs.items()}
     rows, skipped = [], []
     day_pnl_closed = 0.0
+    day_r_closed = 0.0                                           # the day stop in bets (R) when lots are clamped
     day_halt = False
     labels = sorted(set(m for o in objs.values() for m in o["mins"]))
     pos_i = {idx: {m: i for i, m in enumerate(o["mins"])} for idx, o in objs.items()}
@@ -375,8 +406,16 @@ def run_pair(day, objs, rho, abl=frozenset()):
                 tot += bk.pos["last_mark"] * bk.o["lot"] * bk.pos["lots"]
         return tot
 
+    def day_stopped():
+        """Realised + open <= -2 bets. Frozen: in rupees against 2 x Rs 20,000. Clamped lots: in R (each bet's own risk)."""
+        if not V["lots_max"]:
+            return (day_pnl_closed + open_risk_rs()) <= -V["day_stop_r"] * V["risk_rs"]
+        open_r = sum(bk.pos["last_mark"] * bk.o["lot"] * bk.pos["lots"] / bk.pos["risk_rs"] for bk in books.values()
+                     if bk.pos and bk.pos.get("last_mark") is not None and bk.pos["risk_rs"])
+        return day_r_closed + open_r <= -V["day_stop_r"]
+
     def close(bk, i, why):
-        nonlocal day_pnl_closed
+        nonlocal day_pnl_closed, day_r_closed
         o, P = bk.o, bk.pos
         j, q = snap_at(o, i + 1, 3)
         px = price_legs(q, P["legs"], opening=False) if q else None
@@ -397,9 +436,10 @@ def run_pair(day, objs, rho, abl=frozenset()):
             (p["fc"] - P["entry_fc"]) if p["fc"] is not None else None)
         rs = pts * o["lot"] * P["lots"]
         day_pnl_closed += rs
+        day_r_closed += rs / P["risk_rs"] if P["risk_rs"] else 0.0
         held = hm2m(o["mins"][i]) - hm2m(P["entry_t"])
         r = {
-            "idx": bk.idx, "day": o["day"], "fold": next(k + 1 for k, f in enumerate(FOLDS) if o["day"] in f),
+            "idx": bk.idx, "day": o["day"], "fold": next((k + 1 for k, f in enumerate(FOLDS) if o["day"] in f), None),
             "dte": o["dte"], "tdte": tdays_after(o["day"], o["expiry"]) if o["day"] != o["expiry"] else 0,
             "roll": o["day"] in D.ROLL_DAYS, "setup": P["setup"], "dir": {1: "▲", -1: "▼", 0: "◆"}[P["dir"]],
             "side": "BUY" if P["debit"] > 0 else "SELL", "structure": P["name"], "expiry": o["expiry"],
@@ -415,6 +455,8 @@ def run_pair(day, objs, rho, abl=frozenset()):
                 fut_pts is not None and P.get("m_impl_per_rt")) else None,
             "exit_why": why, "greeks": P["greeks"], "expr": P["expr"], "reads": P["reads"], "flags": P["flags"],
         }
+        if P.get("planned") and P["planned"] != P["legs"]:          # the strikes that traded, not the planned (5 Nov fix)
+            r["fallback"] = {"planned": [k for k, _, _ in P["planned"]], "used": [k for k, _, _ in P["legs"]]}
         rows.append(r)
         bk.pos = None
         return True
@@ -423,9 +465,11 @@ def run_pair(day, objs, rho, abl=frozenset()):
         o = bk.o
         p = o["per"][i]
         j, q = snap_at(o, i + 1, 3)
-        px = price_legs(q, legs, opening=True) if q else None
+        planned = legs
+        legs, px, _ = shift_legs(q, legs, o["step"], V["fallback_steps"]) if q else (legs, None, 0)
         if px is None:
-            skipped.append({"idx": bk.idx, "day": o["day"], "t": p["t"], "setup": setup, "why": f"not filled: {name} legs unquoted"})
+            skipped.append({"idx": bk.idx, "day": o["day"], "t": p["t"], "setup": setup, "why": f"not filled: {name} legs unquoted"
+                            + (f" (nor within {V['fallback_steps']} strikes)" if V["fallback_steps"] else "")})
             return
         debit = net(legs, px)
         _, q0 = snap_at(o, i, 0)
@@ -443,7 +487,7 @@ def run_pair(day, objs, rho, abl=frozenset()):
             if ml is not None:
                 risk_pts = min(risk_pts, ml)
         risk_rs_bet = V["risk_rs"] * alloc
-        lots = max(1, int(risk_rs_bet // (risk_pts * o["lot"])))
+        lots = clamp_lots(max(1, int(risk_rs_bet // (risk_pts * o["lot"]))))
         cap = cap_lots(bk.idx, o["day"], o["mins"][j], legs, o["lot"])
         if cap is not None and cap >= 1:
             lots = min(lots, cap)                                # never more than 10 % of what the strike traded
@@ -459,7 +503,7 @@ def run_pair(day, objs, rho, abl=frozenset()):
             gk.append(dict(g or {}, k=k, cp=cp, qty=sg, iv=round(s, 4) if s else None))
         net_g = {x: round(sum((g.get(x) or 0) * g["qty"] for g in gk), 4) for x in ("delta", "gamma", "theta", "vega")}
         ivA = atm_iv(q, F, K, T)
-        bk.pos = dict(setup=setup, dir=d, name=name, legs=legs, px=px, debit=debit, entry_t=p["t"], fill_ts=q["ts"],
+        bk.pos = dict(setup=setup, dir=d, name=name, legs=legs, planned=planned, px=px, debit=debit, entry_t=p["t"], fill_ts=q["ts"],
                       entry_fc=p["fc"], stop_fut=round(stop_fut, 1) if stop_fut is not None else None, risk_pts=risk_pts,
                       max_loss=round(ml, 2) if ml is not None else None, lots=lots, cap_lots=cap,
                       risk_rs=risk_pts * o["lot"] * lots, alloc=alloc, mfe=0.0, mae=0.0, last_mark=0.0,
@@ -478,7 +522,7 @@ def run_pair(day, objs, rho, abl=frozenset()):
     for t in labels:
         m = hm2m(t)
         # ---- portfolio day stop ------------------------------------------------------------------------------------
-        if not day_halt and (day_pnl_closed + open_risk_rs()) <= -V["day_stop_r"] * V["risk_rs"]:
+        if not day_halt and day_stopped():
             day_halt = True
             for bk in books.values():
                 if bk.pos and t in pos_i[bk.idx]:
@@ -563,7 +607,11 @@ def run_pair(day, objs, rho, abl=frozenset()):
                 if other:
                     skipped.append({"idx": idx, "day": o["day"], "t": t, "setup": setup, "why": f"same bet already on {other} (one market, one bet)"})
                     return
-                choice, facts = expression(o, i, setup, d, bk.rho, bk.prior_rv)
+                if line == "v3":
+                    choice = v3_choice(setup, o["dte"])
+                    facts = {"choice": choice, "count": f"v3 fixed: {choice} {setup}", "why": "v3: buy A, sell B (review 5 Nov)"}
+                else:
+                    choice, facts = expression(o, i, setup, d, bk.rho, bk.prior_rv)
                 if choice is None:
                     skipped.append({"idx": idx, "day": o["day"], "t": t, "setup": setup, "why": "expression: " + facts.get("why", "?")})
                     return
@@ -627,7 +675,7 @@ def run_pair(day, objs, rho, abl=frozenset()):
                                 open_(bk, i, "C", fd, name, legs, stop, rd, {"choice": "SELL", "why": "C sells the defended side"}, 1.0)
                                 continue
             # ---- R: the rotation-day iron fly (new; DESIGN.md §4.4) -----------------------------------------------------
-            if "R" not in ABL and not bk.fly_done and not bk.fht_fired and m >= hm2m(V["fly_at"]) and m <= hm2m("13:00") \
+            if line != "v3" and "R" not in ABL and not bk.fly_done and not bk.fht_fired and m >= hm2m(V["fly_at"]) and m <= hm2m("13:00") \
                     and (o.get("live_from") or "09:15") <= "09:20" and leg.get("quality") != "TREND":
                 bk.fly_done = True
                 _, q = snap_at(o, i, 0)

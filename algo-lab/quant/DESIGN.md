@@ -209,3 +209,12 @@ Cheapest next checks with data already on disk: (1) the straddle null and v2's R
 
 None to §4. Post-stamp work was measurement only: the ablations (RESULTS §3), the nulls (REVIEW §6, §10), and the demo's
 R restated on priced risk (RESULTS §1). Each is a counted variant (RESULTS §6).
+
+**5 Nov 2026, on her word (review `../review/ALGO-REVIEW-2026-11-05.md` §8).** Two defect fixes to v2, both switchable,
+both OFF = the stamped v2 field for field (`review/prove_5nov.py` §1, 51 of 51 rows):
+- `V["fallback_steps"] = 2`: a structure whose leg is unquoted moves whole to the nearest quoted strikes (1, then 2 steps;
+  OTM first), logged as `fallback` on the row. 5 Nov SENSEX B: the 79,000 PE was outside the recorded strike window.
+- `V["lots_min"], V["lots_max"] = 2, 5`: her test size (v2 sized 5–36). R and Rs/lot are lot-free; the day stop now
+  counts bets in R when lots are clamped (rupees against 2 × Rs 20,000 otherwise). On 25 + 3 days Rs/lot is unchanged.
+And a new shadow line **v3** = `run_pair(..., line="v3")`: the fixed expression BUY A / SELL B (`v3_choice`), C as v2,
+no fly, v2's risk layer, the fixes on. IN-SAMPLE on every day to 5 Nov; forward from 6 Nov (`shadow.V3_FROM`).

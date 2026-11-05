@@ -277,3 +277,8 @@ Rerun one day with the frozen rules: `python replay.py --day 2026-10-21 --idx NI
    every per-index / per-setup cell n < 15.
 4. **The record is bearish:** short calls on ▼ days did the work in both sets; short puts on ▲ days were flat or lost.
    Two-sided by construction, one-sided in evidence. Say so on the screen until the ▲ cells fill.
+5. **5 Nov 2026, on her word: the strike fallback** (`P["fallback_steps"] = 2`, `replay.nearest_quoted`). A decided trade
+   whose strike has no two-sided quote within 3 minutes now takes the nearest quoted strike on the same side (1, then 2
+   steps, OTM first), logged as `fallback` on the row; `--fallback_steps 0` is the frozen rule. It changes 0 of the 43
+   rows on 22 Sep – 4 Nov and adds the 5 Nov SENSEX B sale (+153.1 pts, 78,900 PE for the unrecorded 79,000 PE)
+   [M, `review/prove_5nov.py`].

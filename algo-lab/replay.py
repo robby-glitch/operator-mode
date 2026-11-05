@@ -64,6 +64,8 @@ P = dict(
     rzf_stop_u=0.5,                        # [I] the fade's stop: 0.5U beyond the touch's extreme (u3 is ~1U past u2)
     rzf_hour_gap=60,                       # [I] at most one fade an hour per index
     sensex_ratio=3.2,                      # [I] SENSEX / NIFTY price ratio on this record (B's young-leg cap in SENSEX points)
+    fallback_steps=2,                      # 5 Nov fix (her word via review): the planned strike unquoted -> the nearest quoted
+                                           #   strike on the same side, <= 2 steps, logged on the row; 0 = the frozen rule
 )
 
 
@@ -107,6 +109,22 @@ def quote(o, m, k, side, want, ahead=3):
         return {"px": px, "ts": q["ts"], "spread": round(a - b, 2), "ltp": l, "spot": q["spot"], "min": mins[jj],
                 "delta": row[10] if side == "CE" else row[11]}
     return None
+
+
+def nearest_quoted(o, m, k, side, want, step, steps):
+    """The planned strike if minute m (<= 3 min late) quotes it, else the nearest strike on the SAME side (CE / PE) that is
+    quoted: 1 step away, then 2, the OTM one first at equal distance (on 0 DTE the ITM strike is the one that goes thin).
+    5 Nov: SENSEX's 79,000 PE was outside the recorded strike window, so a decided B went unfilled. -> (strike, quote)."""
+    q = quote(o, m, k, side, want)
+    otm = 1 if side == "CE" else -1
+    for j in range(1, steps + 1):
+        if q is not None:
+            break
+        for kk in (k + otm * j * step, k - otm * j * step):
+            q = quote(o, m, kk, side, want)
+            if q is not None:
+                return kk, q
+    return k, q
 
 
 def piece(p, k):
@@ -177,6 +195,8 @@ def run_day(o, P, tag=""):
             "held_min": hm2m(mins[i]) - hm2m(pos.entry_t), "exit_why": why, "reads": pos.reads, "flags": pos.flags,
             "variant": tag,
         })
+        if pos.k != pos.k0:                    # the strike that traded, not the one planned (5 Nov fix)
+            rows[-1]["fallback"] = {"planned": pos.k0, "used": pos.k}
         pos = None
         return True
 
@@ -193,9 +213,12 @@ def run_day(o, P, tag=""):
     def open_pos(i, setup, d, k, side, short, stop, reads, flags, target=None):
         nonlocal pos
         p = per[i]
-        q = fill(i + 1, k, side, "sell" if short else "buy")
+        k0 = k
+        k, q = nearest_quoted(o, mins[i + 1], k, side, "bid" if short else "ask", step, P.get("fallback_steps", 0)) \
+            if i + 1 < N else (k, None)
         if q is None:
-            skipped.append({"idx": idx, "day": day, "t": mins[i], "setup": setup, "why": f"no quote for {k} {side} within 3 min"})
+            skipped.append({"idx": idx, "day": day, "t": mins[i], "setup": setup, "why": f"no quote for {k} {side} within 3 min"
+                            + (f" (nor within {P['fallback_steps']} strikes)" if P.get("fallback_steps") else "")})
             return
         fc = p["fc"]
         r_fut = (fc - stop) * d
@@ -208,7 +231,7 @@ def run_day(o, P, tag=""):
         pos = Pos(setup=setup, dir=d, k=k, side=side, short=short, entry_i=i, entry_t=mins[i], entry_ts=q["ts"],
                   entry_px=q["px"], entry_spread=q["spread"], entry_fc=fc, stop=stop, stop0=stop, r_fut=r_fut, r_prem=r_prem,
                   lots=lots, mfe=0.0, mae=0.0, pmfe=None, pmae=None, reads=reads, flags=flags, target=target,
-                  pull=None, last_ext=None, be_locked=False)
+                  pull=None, last_ext=None, be_locked=False, k0=k0)
 
     for i in range(N):
         p = per[i]

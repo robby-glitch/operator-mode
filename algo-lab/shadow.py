@@ -3,6 +3,10 @@ on it, once, after the close:
   demo_sell  the demo, corrected, no filter (RESULTS.md: the forward hypothesis)    replay.py --filters none
   demo_buy   the same triggers, buy the same-side ATM (the demo's K6 comparator)   replay.py --filters none --expr buy
   v2         the quant's v2, one walk-forward fold per forward day (rho learns from every earlier day)
+  v3         5 Nov review: v2's risk layer at her 2-5 lots, a fixed expression (buy A, sell B / C), no fly. Scored
+             from 6 Nov; its 28 earlier days are IN-SAMPLE (quant/out/v3_insample_trades.jsonl)
+Since 5 Nov every line fills the nearest quoted strike when the planned one is unquoted (logged as `fallback` on the row)
+and v2 / v3 size 2-5 lots (replay.P / replay2.V; DESIGN.md §8).
 Writes one line per day to shadow/ledger.jsonl and rewrites shadow/SCOREBOARD.md with the kill rules of RESULTS.md §8
 and quant/RESULTS.md §8. NO ORDER PATH, no network: reads tapemap/data, writes only algo-lab/{cache,out,quant/cache,
 shadow}. A missed evening is caught up on the next run (every unscored complete day is scored).
@@ -24,7 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "tapemap", "data")
 sys.path.insert(0, os.path.join(HERE, "quant"))
 IDXS = ("NIFTY", "SENSEX")
-LINES = ("demo_sell", "demo_buy", "v2")
+LINES = ("demo_sell", "demo_buy", "v2", "v3")
+V3_FROM = "2026-11-06"   # the first forward day of v3; every earlier day is in-sample
 CLOSED_AT = "15:50"      # F&O records to 15:40: a day is complete after this (or any earlier date)
 PY = os.path.join(os.path.dirname(sys.executable), "python.exe")    # pythonw (the scheduled run) -> its console twin
 
@@ -69,6 +74,18 @@ def v2(fwd, upto, after):
     folds = [[d for d in R2.DAYS[i:i + 5] if d <= after] for i in range(0, 25, 5)]
     R2.FOLDS = [f for f in folds if f] + [[d] for d in fwd if d <= upto]
     return R2.run_all(IDXS, frozenset(), upto_day=upto)[0]
+
+
+def v3(days):
+    """v3 on each day (no learned quantity, so no folds). After v2() in the same process (rv tables, FOLDS)."""
+    import replay2 as R2
+    if R2.V["on_share"] is None:
+        R2.rv_tables()
+    out = []
+    for d in days:
+        objs = {i: o for i in IDXS for o in [R2.D.load(i, d)] if o}
+        out += R2.run_pair(d, objs, {}, line="v3")[0]
+    return out
 
 
 # ---- the scoreboard ----------------------------------------------------------------------------------------------------
@@ -145,6 +162,12 @@ def kill_rules(rows):
     for setup in ("B", "C"):
         g = pick(v, setup)
         rule("F-K3", f"v2 {setup}: R sum ≤ 0 at 30 → KILL", len(g), 30, len(g) >= 30 and sum(r["R"] for r in g) <= 0)
+    cum = peak = dd3 = 0.0
+    for r in rows.get("v3", []):
+        cum += r["R"]
+        peak = max(peak, cum)
+        dd3 = min(dd3, cum - peak)
+    rule("V3-K6", f"v3: −6R from peak → stop, her review (now {dd3:+.1f}R)", round(-dd3, 1), 6, dd3 <= -6)
     big = sum(r["R"] < -1.5 for r in v[-20:])
     rule("F-K5", "v2: 3 of the last 20 lose > 1.5× planned → halt, re-price", big, 3, big >= 3)
     cum = peak = dd = 0.0
@@ -161,13 +184,14 @@ def kill_rules(rows):
 # The 25 research days (22 Sep - 30 Oct), every row already looked at: context for the tab, never proof.
 RESEARCH = {"demo_sell": ["out/trades_q_sell_itm_in_in.jsonl", "out/trades_q_sell_itm_hold_hold.jsonl"],
             "demo_buy": ["out/trades_q_buy_in_in.jsonl", "out/trades_q_buy_hold_hold.jsonl"],
-            "v2": ["quant/out/v2_core_trades.jsonl"]}
+            "v2": ["quant/out/v2_core_trades.jsonl"],
+            "v3": ["quant/out/v3_insample_trades.jsonl"]}          # 28 days, IN-SAMPLE (the split was chosen after looking)
 
 
 def panel(ledger):
     """Everything the TapeMap Algo tab (GET /api/algo) and SCOREBOARD.md show, as data."""
     days = sorted(ledger)
-    rows = {ln: sorted((r for d in days for r in ledger[d]["lines"][ln]), key=lambda r: (r["day"], r["entry_t"]))
+    rows = {ln: sorted((r for d in days for r in ledger[d]["lines"].get(ln, [])), key=lambda r: (r["day"], r["entry_t"]))
             for ln in LINES}
     research = {}
     for ln, ps in RESEARCH.items():
@@ -180,13 +204,13 @@ def panel(ledger):
         latest = {"day": days[-1], "idx": e["idx"],
                   "rows": [{"line": ln, "idx": r["idx"], "setup": r["setup"], "side": r["side"], "legs": legs(r),
                             "entry_t": r["entry_t"], "exit_t": r["exit_t"], "prem_pts": round(r["prem_pts"], 1), "R": r["R"],
-                            "exit": r["exit_why"]} for ln in LINES for r in e["lines"][ln]],
-                  "no_trade": [ln for ln in LINES if not e["lines"][ln]]}
+                            "exit": r["exit_why"]} for ln in LINES for r in e["lines"].get(ln, [])],
+                  "no_trade": [ln for ln in LINES if not e["lines"].get(ln)]}
     return {"ok": True, "built_at": f"{dt.datetime.now():%Y-%m-%d %H:%M}", "sessions": len(days),
             "first": days[0] if days else None, "last": days[-1] if days else None,
             "why_empty": None if days else "no forward session scored yet: each weekday is scored after the close (16:10)",
             "forward": cells(rows), "kills": kill_rules(rows), "latest": latest,
-            "research": cells(research, by_setup=False), "research_days": "22 Sep – 30 Oct (25 days, all seen)"}
+            "research": cells(research, by_setup=False), "research_days": "22 Sep – 30 Oct (25 days, all seen) · v3: 22 Sep – 5 Nov, IN-SAMPLE"}
 
 
 def scoreboard(p):
@@ -238,9 +262,12 @@ def main():
                 print(f"  {d}: cache build failed, retried next run: {e}", flush=True)
         if ok:
             v2rows = v2(fwd, max(ok), a.after)
+            v3rows = v3([d for d in ok if d >= V3_FROM])
             for d in ok:
                 lines = {"demo_sell": demo(d, "sell"), "demo_buy": demo(d, "buy", "--expr", "buy"),
                          "v2": [r for r in v2rows if r["day"] == d]}
+                if d >= V3_FROM:                                # v3's forward record starts 6 Nov (her review, 5 Nov)
+                    lines["v3"] = [r for r in v3rows if r["day"] == d]
                 ledger[d] = {"day": d, "scored_at": f"{dt.datetime.now():%Y-%m-%d %H:%M}",
                              "idx": [i for i in IDXS if recorded(d, i)], "lines": lines}
                 print(f"  {d}: " + " · ".join(f"{ln} {len(rs)} trade(s)" for ln, rs in lines.items()), flush=True)

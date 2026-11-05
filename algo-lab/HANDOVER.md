@@ -10,6 +10,10 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 
 ## 0. State in ten lines
 
+> **5 Nov 2026 evening:** a fourth line **v3** (buy A, sell B / C, v2's risk at 2–5 lots, forward from 6 Nov), the strike
+> fallback on every line, v2 clamped to 2–5 lots, and time-stamped `events` on live.json / the Algo tab. Read
+> `review/ALGO-REVIEW-2026-11-05.md` §8 first; proofs `review/prove_5nov.py`, tests `test_fixes_5nov.py`.
+
 1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
    the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
 2. Three "lines" are tracked forward: **demo_sell** (demo, corrected, no filter), **demo_buy** (same triggers, buy the

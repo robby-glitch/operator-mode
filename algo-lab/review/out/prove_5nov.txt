@@ -1,0 +1,136 @@
+# prove_5nov.py — the 5 Nov build, measured [M]
+
+## 1. Fixes OFF = the frozen lines, field for field
+demo_sell frozen: rows 45 vs recorded 45 · Rs/lot +47,752 vs +47,752 · only-new 0 · only-recorded 0
+demo_buy  frozen: rows 46 vs recorded 46 · Rs/lot +60,489 vs +60,489 · only-new 0 · only-recorded 0
+v2        frozen: rows 51 vs recorded 51 · Rs/lot +48,240 vs +48,240 · only-new 0 · only-recorded 0
+FROZEN REPRODUCES: YES
+
+## 2. Fixes ON (the lines as they run from 6 Nov)
+demo_sell fallback: rows 46 vs recorded 45 · Rs/lot +50,814 vs +47,752 · only-new 1 · only-recorded 0
+   new       ('2026-11-05', 'SENSEX', 'B', 78900, '11:35', '14:29', 153.1, 1.88, 5, '0 DTE 14:30 (sold option, expiry unwind)')
+demo_buy  fallback: rows 46 vs recorded 46 · Rs/lot +60,489 vs +60,489 · only-new 0 · only-recorded 0
+v2 fallback + 2-5 lots: rows 52 vs recorded 51 · Rs/lot +50,398 vs +48,240 · only-new 50 · only-recorded 49
+   new       ('2026-09-22', 'SENSEX', 'B', 'short_put', '14:16', '14:59', -25.75, -0.31, 5, -515, 'TIME 15:00')
+   new       ('2026-09-23', 'NIFTY', 'R', 'iron_fly', '10:30', '14:29', -3.15, -0.12, 5, -205, 'TIME (fly)')
+   new       ('2026-09-24', 'NIFTY', 'C', 'short_put', '10:17', '10:38', 10.5, 0.55, 5, 682, 'TARGET VWAP')
+   new       ('2026-09-24', 'NIFTY', 'R', 'iron_fly', '10:38', '13:26', -6.6, -0.22, 5, -429, 'ZONE d3 touched (outer wall)')
+   new       ('2026-09-24', 'SENSEX', 'A', 'short_call', '09:46', '14:29', 181.05, 3.89, 5, 3621, '0 DTE 14:30 (short premium)')
+   new       ('2026-09-25', 'NIFTY', 'R', 'iron_fly', '10:30', '14:05', -4.05, -0.14, 5, -263, 'ZONE u3 touched (outer wall)')
+   new       ('2026-09-28', 'NIFTY', 'A', 'short_call', '09:36', '14:59', 74.4, 1.99, 5, 4836, 'TIME 15:00')
+   new       ('2026-09-29', 'NIFTY', 'R', 'iron_fly', '11:10', '11:11', 0.8, 0.02, 5, 52, 'TREND leg (rotation gear broke)')
+   new       ('2026-09-29', 'SENSEX', 'B', 'short_put', '11:12', '12:32', -38.4, -0.29, 5, -768, 'PALAT (opposite TREND leg)')
+   new       ('2026-09-30', 'NIFTY', 'B', 'short_call', '13:42', '14:59', 70.25, 1.82, 5, 4566, 'TIME 15:00')
+   new       ('2026-09-30', 'NIFTY', 'R', 'iron_fly', '10:33', '10:44', -0.65, -0.03, 5, -42, 'TREND leg (rotation gear broke)')
+   new       ('2026-10-01', 'NIFTY', 'C', 'short_call', '10:01', '11:09', 28.7, 1.46, 5, 1865, 'TARGET VWAP')
+   new       ('2026-10-01', 'NIFTY', 'R', 'iron_fly', '11:09', '12:11', -0.2, -0.01, 5, -13, 'ZONE d3 touched (outer wall)')
+   new       ('2026-10-01', 'SENSEX', 'A', 'short_put', '09:32', '09:34', -54.6, -0.81, 5, -1092, 'STOP (PALAT line)')
+   new       ('2026-10-05', 'NIFTY', 'A', 'long_call', '09:46', '10:01', -25.85, -1.01, 5, -1680, 'STOP (PALAT line)')
+   new       ('2026-10-06', 'NIFTY', 'A', 'short_put', '09:56', '10:10', -18.5, -0.46, 5, -1202, 'STOP (PALAT line)')
+   new       ('2026-10-06', 'SENSEX', 'B', 'short_put', '11:06', '14:59', 93.6, 1.04, 5, 1872, 'TIME 15:00')
+   new       ('2026-10-06', 'SENSEX', 'R', 'iron_fly', '10:30', '11:06', -1.55, -0.05, 5, -31, 'TREND leg (rotation gear broke)')
+   new       ('2026-10-07', 'NIFTY', 'C', 'short_call', '13:18', '13:25', 7.2, 0.26, 5, 468, 'TARGET VWAP')
+   new       ('2026-10-07', 'SENSEX', 'B', 'short_call', '13:59', '14:21', -27.8, -0.4, 5, -556, 'STOP (PALAT line)')
+   new       ('2026-10-07', 'SENSEX', 'C', 'short_call', '13:29', '13:58', 43.05, 0.56, 5, 861, 'TARGET VWAP')
+   new       ('2026-10-08', 'NIFTY', 'A', 'long_put', '09:43', '14:59', 139.3, 5.75, 5, 9054, 'TIME 15:00')
+   new       ('2026-10-09', 'NIFTY', 'C', 'short_put', '10:14', '10:16', -3.8, -0.2, 5, -247, 'STOP (0.5U beyond the touch)')
+   new       ('2026-10-09', 'SENSEX', 'B', 'short_put', '14:01', '14:05', 6.8, 0.11, 5, 136, 'END OF RECORD · last seen quote')
+   new       ('2026-10-12', 'NIFTY', 'A', 'long_put', '09:53', '13:41', 73.0, 2.21, 5, 4745, 'END OF RECORD · last seen quote')
+   new       ('2026-10-19', 'NIFTY', 'A', 'short_call', '09:27', '09:33', -98.15, -1.97, 5, -6380, 'STOP (PALAT line)')
+   new       ('2026-10-19', 'NIFTY', 'B', 'credit_spread', '11:35', '14:29', 78.8, 5.61, 5, 5122, '0 DTE 14:30 (short premium)')
+   new       ('2026-10-21', 'NIFTY', 'A', 'long_put', '09:56', '14:59', 204.9, 9.03, 5, 13318, 'TIME 15:00')
+   new       ('2026-10-21', 'SENSEX', 'A', 'long_call', '09:35', '09:47', -55.0, -1.1, 5, -1100, 'STOP (PALAT line)')
+   new       ('2026-10-22', 'NIFTY', 'C', 'short_call', '10:12', '10:17', 1.4, 0.05, 5, 91, 'STOP (0.5U beyond the touch)')
+   new       ('2026-10-22', 'SENSEX', 'C', 'short_call', '10:33', '11:15', -9.5, -0.1, 5, -190, 'STOP (0.5U beyond the touch)')
+   new       ('2026-10-23', 'NIFTY', 'A', 'long_put', '09:55', '13:42', 0.55, 0.02, 5, 36, 'PALAT (opposite TREND leg)')
+   new       ('2026-10-26', 'NIFTY', 'A', 'long_call', '09:54', '11:14', 9.95, 0.32, 5, 647, 'PALAT (opposite TREND leg)')
+   new       ('2026-10-26', 'NIFTY', 'B', 'short_put', '12:41', '12:44', -3.5, -0.21, 5, -228, 'STOP (PALAT line)')
+   new       ('2026-10-27', 'NIFTY', 'C', 'short_call', '10:00', '10:03', -16.7, -0.94, 5, -1086, 'STOP (0.5U beyond the touch)')
+   new       ('2026-10-27', 'SENSEX', 'B', 'short_put', '12:40', '12:55', -20.15, -0.2, 5, -403, 'PALAT (opposite TREND leg)')
+   new       ('2026-10-27', 'SENSEX', 'R', 'iron_fly', '10:30', '10:40', -3.65, -0.13, 5, -73, 'TREND leg (rotation gear broke)')
+   new       ('2026-10-28', 'SENSEX', 'B', 'short_put', '11:26', '11:45', -66.35, -0.8, 5, -1327, 'STOP (PALAT line)')
+   new       ('2026-10-28', 'SENSEX', 'C', 'short_put', '11:14', '11:18', 39.9, 0.7, 5, 798, 'TARGET VWAP')
+   new       ('2026-10-29', 'NIFTY', 'A', 'long_call', '09:54', '14:59', 109.6, 3.4, 5, 7124, 'TIME 15:00')
+   new       ('2026-10-30', 'NIFTY', 'B', 'short_put', '11:08', '13:43', 26.35, 0.66, 5, 1713, 'PALAT (opposite TREND leg)')
+   new       ('2026-10-30', 'NIFTY', 'R', 'iron_fly', '10:55', '11:08', -2.55, -0.11, 5, -166, 'TREND leg (rotation gear broke)')
+   new       ('2026-10-30', 'SENSEX', 'C', 'short_call', '12:19', '14:59', 148.85, 1.43, 5, 2977, 'TIME 15:00')
+   new       ('2026-11-02', 'NIFTY', 'A', 'long_call', '09:39', '12:56', -24.1, -0.84, 5, -1566, 'PALAT (opposite TREND leg)')
+   new       ('2026-11-02', 'SENSEX', 'C', 'short_put', '13:38', '14:40', 170.3, 1.91, 5, 3406, 'TARGET VWAP')
+   new       ('2026-11-02', 'SENSEX', 'R', 'iron_fly', '10:59', '11:39', -1.0, -0.04, 5, -20, 'TREND leg (rotation gear broke)')
+   new       ('2026-11-04', 'NIFTY', 'B', 'short_call', '11:34', '12:28', -10.1, -0.27, 5, -656, 'STOP (PALAT line)')
+   new       ('2026-11-04', 'NIFTY', 'R', 'iron_fly', '10:50', '11:00', -2.85, -0.15, 5, -185, 'TREND leg (rotation gear broke)')
+   new       ('2026-11-05', 'SENSEX', 'A', 'short_put', '09:43', '10:07', -17.55, -0.17, 5, -351, 'PALAT (opposite TREND leg)')
+   new       ('2026-11-05', 'SENSEX', 'B', 'credit_spread', '11:35', '14:29', 107.9, 2.68, 5, 2158, '0 DTE 14:30 (short premium)')
+   recorded  ('2026-09-22', 'SENSEX', 'B', 'short_put', '14:16', '14:59', -25.75, -0.31, 11, -515, 'TIME 15:00')
+   recorded  ('2026-09-23', 'NIFTY', 'R', 'iron_fly', '10:30', '14:29', -3.15, -0.12, 11, -205, 'TIME (fly)')
+   recorded  ('2026-09-24', 'NIFTY', 'C', 'short_put', '10:17', '10:38', 10.5, 0.55, 16, 682, 'TARGET VWAP')
+   recorded  ('2026-09-24', 'NIFTY', 'R', 'iron_fly', '10:38', '13:26', -6.6, -0.22, 10, -429, 'ZONE d3 touched (outer wall)')
+   recorded  ('2026-09-24', 'SENSEX', 'A', 'short_call', '09:46', '14:29', 181.05, 3.89, 21, 3621, '0 DTE 14:30 (short premium)')
+   recorded  ('2026-09-25', 'NIFTY', 'R', 'iron_fly', '10:30', '14:05', -4.05, -0.14, 10, -263, 'ZONE u3 touched (outer wall)')
+   recorded  ('2026-09-28', 'NIFTY', 'A', 'short_call', '09:36', '14:59', 74.4, 1.99, 8, 4836, 'TIME 15:00')
+   recorded  ('2026-09-29', 'NIFTY', 'R', 'iron_fly', '11:10', '11:11', 0.8, 0.02, 6, 52, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-09-29', 'SENSEX', 'B', 'short_put', '11:12', '12:32', -38.4, -0.29, 7, -768, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-09-30', 'NIFTY', 'B', 'short_call', '13:42', '14:59', 70.25, 1.82, 7, 4566, 'TIME 15:00')
+   recorded  ('2026-09-30', 'NIFTY', 'R', 'iron_fly', '10:33', '10:44', -0.65, -0.03, 13, -42, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-10-01', 'NIFTY', 'C', 'short_call', '10:01', '11:09', 28.7, 1.46, 15, 1865, 'TARGET VWAP')
+   recorded  ('2026-10-01', 'NIFTY', 'R', 'iron_fly', '11:09', '12:11', -0.2, -0.01, 11, -13, 'ZONE d3 touched (outer wall)')
+   recorded  ('2026-10-01', 'SENSEX', 'A', 'short_put', '09:32', '09:34', -54.6, -0.81, 14, -1092, 'STOP (PALAT line)')
+   recorded  ('2026-10-05', 'NIFTY', 'A', 'long_call', '09:46', '10:01', -25.85, -1.01, 11, -1680, 'STOP (PALAT line)')
+   recorded  ('2026-10-06', 'NIFTY', 'A', 'short_put', '09:56', '10:10', -18.5, -0.46, 7, -1202, 'STOP (PALAT line)')
+   recorded  ('2026-10-06', 'SENSEX', 'B', 'short_put', '11:06', '14:59', 93.6, 1.04, 11, 1872, 'TIME 15:00')
+   recorded  ('2026-10-06', 'SENSEX', 'R', 'iron_fly', '10:30', '11:06', -1.55, -0.05, 30, -31, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-10-07', 'NIFTY', 'C', 'short_call', '13:18', '13:25', 7.2, 0.26, 11, 468, 'TARGET VWAP')
+   recorded  ('2026-10-07', 'SENSEX', 'B', 'short_call', '13:59', '14:21', -27.8, -0.4, 14, -556, 'STOP (PALAT line)')
+   recorded  ('2026-10-07', 'SENSEX', 'C', 'short_call', '13:29', '13:58', 43.05, 0.56, 13, 861, 'TARGET VWAP')
+   recorded  ('2026-10-08', 'NIFTY', 'A', 'long_put', '09:43', '14:59', 139.3, 5.75, 12, 9054, 'TIME 15:00')
+   recorded  ('2026-10-09', 'NIFTY', 'C', 'short_put', '10:14', '10:16', -3.8, -0.2, 16, -247, 'STOP (0.5U beyond the touch)')
+   recorded  ('2026-10-09', 'SENSEX', 'B', 'short_put', '14:01', '14:05', 6.8, 0.11, 16, 136, 'END OF RECORD · last seen quote')
+   recorded  ('2026-10-12', 'NIFTY', 'A', 'long_put', '09:53', '13:41', 73.0, 2.21, 9, 4745, 'END OF RECORD · last seen quote')
+   recorded  ('2026-10-19', 'NIFTY', 'A', 'short_call', '09:27', '09:33', -98.15, -1.97, 6, -6380, 'STOP (PALAT line)')
+   recorded  ('2026-10-19', 'NIFTY', 'B', 'credit_spread', '11:35', '14:29', 78.8, 5.61, 21, 5122, '0 DTE 14:30 (short premium)')
+   recorded  ('2026-10-21', 'NIFTY', 'A', 'long_put', '09:56', '14:59', 204.9, 9.03, 13, 13318, 'TIME 15:00')
+   recorded  ('2026-10-21', 'SENSEX', 'A', 'long_call', '09:35', '09:47', -55.0, -1.1, 20, -1100, 'STOP (PALAT line)')
+   recorded  ('2026-10-22', 'NIFTY', 'C', 'short_call', '10:12', '10:17', 1.4, 0.05, 11, 91, 'STOP (0.5U beyond the touch)')
+   recorded  ('2026-10-22', 'SENSEX', 'C', 'short_call', '10:33', '11:15', -9.5, -0.1, 10, -190, 'STOP (0.5U beyond the touch)')
+   recorded  ('2026-10-23', 'NIFTY', 'A', 'long_put', '09:55', '13:42', 0.55, 0.02, 13, 36, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-10-26', 'NIFTY', 'A', 'long_call', '09:54', '11:14', 9.95, 0.32, 9, 647, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-10-26', 'NIFTY', 'B', 'short_put', '12:41', '12:44', -3.5, -0.21, 18, -228, 'STOP (PALAT line)')
+   recorded  ('2026-10-27', 'NIFTY', 'C', 'short_call', '10:00', '10:03', -16.7, -0.94, 17, -1086, 'STOP (0.5U beyond the touch)')
+   recorded  ('2026-10-27', 'SENSEX', 'B', 'short_put', '12:40', '12:55', -20.15, -0.2, 10, -403, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-10-27', 'SENSEX', 'R', 'iron_fly', '10:30', '10:40', -3.65, -0.13, 34, -73, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-10-28', 'SENSEX', 'B', 'short_put', '11:26', '11:45', -66.35, -0.8, 12, -1327, 'STOP (PALAT line)')
+   recorded  ('2026-10-28', 'SENSEX', 'C', 'short_put', '11:14', '11:18', 39.9, 0.7, 17, 798, 'TARGET VWAP')
+   recorded  ('2026-10-29', 'NIFTY', 'A', 'long_call', '09:54', '14:59', 109.6, 3.4, 9, 7124, 'TIME 15:00')
+   recorded  ('2026-10-30', 'NIFTY', 'B', 'short_put', '11:08', '13:43', 26.35, 0.66, 7, 1713, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-10-30', 'NIFTY', 'R', 'iron_fly', '10:55', '11:08', -2.55, -0.11, 12, -166, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-10-30', 'SENSEX', 'C', 'short_call', '12:19', '14:59', 148.85, 1.43, 9, 2977, 'TIME 15:00')
+   recorded  ('2026-11-02', 'NIFTY', 'A', 'long_call', '09:39', '12:56', -24.1, -0.84, 10, -1566, 'PALAT (opposite TREND leg)')
+   recorded  ('2026-11-02', 'SENSEX', 'C', 'short_put', '13:38', '14:40', 170.3, 1.91, 11, 3406, 'TARGET VWAP')
+   recorded  ('2026-11-02', 'SENSEX', 'R', 'iron_fly', '10:59', '11:39', -1.0, -0.04, 36, -20, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-11-04', 'NIFTY', 'B', 'short_call', '11:34', '12:28', -10.1, -0.27, 8, -656, 'STOP (PALAT line)')
+   recorded  ('2026-11-04', 'NIFTY', 'R', 'iron_fly', '10:50', '11:00', -2.85, -0.15, 15, -185, 'TREND leg (rotation gear broke)')
+   recorded  ('2026-11-05', 'SENSEX', 'A', 'short_put', '09:43', '10:07', -17.55, -0.17, 9, -351, 'PALAT (opposite TREND leg)')
+v2 lots now: [5] (frozen: 5–36)
+v2 Rs/lot rows (lots ignored): rows 52 vs recorded 51 · Rs/lot +50,398 vs +48,240 · only-new 1 · only-recorded 0
+   new       ('2026-11-05', 'SENSEX', 'B', 'credit_spread', '11:35', '14:29', 107.9, '0 DTE 14:30 (short premium)')
+   demo_sell fallback row: 2026-11-05 SENSEX B {'planned': 79000, 'used': 78900} 11:35→14:29 +153.1 pts = +3,062 Rs/lot · 0 DTE 14:30 (sold option, expiry unwind)
+   v2 fallback row: 2026-11-05 SENSEX B {'planned': [79000, 78600], 'used': [78900, 78500]} 11:35→14:29 +107.9 pts = +2,158 Rs/lot · 0 DTE 14:30 (short premium)
+
+## 3. v3 (IN-SAMPLE; forward from 6 Nov)
+v3 0dte_buy=False: 28 days n 39 Rs/lot +45,128 · B on 0 DTE n 1 +5,122 · today n 2 +1,864
+v3 0dte_buy=True: 28 days n 39 Rs/lot +44,543 · B on 0 DTE n 1 +4,537 · today n 2 +6,992
+chosen on the 28 days only: v3_0dte_buy = False
+v3 without DEDUP: 28 days n 43 Rs/lot +53,989
+v3 without CAP: 28 days n 39 Rs/lot +51,718
+v3 without DEDUP+CAP: 28 days n 43 Rs/lot +60,579
+   v3 2026-11-05 SENSEX A long_call +CE78800 × 5 09:43→10:07 -14.7 pts = -294 Rs/lot · PALAT (opposite TREND leg)
+   v3 2026-11-05 SENSEX B credit_spread -PE78900 +PE78500 × 5 11:35→14:29 +107.9 pts = +2,158 Rs/lot · 0 DTE 14:30 (short premium) · fallback {'planned': [79000, 78600], 'used': [78900, 78500]}
+
+## 4. The table: 28 days (22 Sep – 4 Nov) + today, Rs/lot (n), fixes ON; v3 IN-SAMPLE
+day types (hindsight): TREND 13, ROTATION 10, RANGE 2, PARTIAL 4 · today TREND
+| line | 28 days | TREND | ROTATION | RANGE | PARTIAL | today 5 Nov | frozen 28 days |
+|---|---|---|---|---|---|---|---|
+| demo_sell | +49,433 (43) | +39,025 (21) | +3,940 (12) | -55 (5) | +6,522 (5) | +1,382 (3) | +49,433 (43) |
+| demo_buy | +54,530 (43) | +47,618 (21) | +1,382 (12) | -432 (5) | +5,963 (5) | +5,958 (3) | +54,530 (43) |
+| v2 | +48,591 (50) | +35,990 (20) | +5,759 (19) | +258 (6) | +6,584 (5) | +1,807 (2) | +48,591 (50) |
+| v3 (IN-SAMPLE) | +45,128 (39) | +31,981 (18) | +6,462 (12) | +351 (4) | +6,334 (5) | +1,864 (2) | — |
