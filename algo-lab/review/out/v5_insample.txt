@@ -1,0 +1,36 @@
+# v5 IN-SAMPLE run check 2026-09-22 -> 2026-11-06 (NIFTY) · run 2026-11-07 01:19 — NOT evidence; no number moves on it
+
+all (the control)  n 22 · W 12 / L 10 · fut +388 pts (without best +140) · bought Rs/lot +10,384 · sold alt Rs/lot +21,283 (n 22)
+HM+                n 10 · W 5 / L 5 · fut +310 pts (without best +62) · bought Rs/lot +12,503 · sold alt Rs/lot +11,954 (n 10) · INCONCLUSIVE (n < 15)
+HM                 n 12 · W 7 / L 5 · fut +78 pts (without best -20) · bought Rs/lot -2,119 · sold alt Rs/lot +9,329 (n 12) · INCONCLUSIVE (n < 15)
+
+SKIPs {'no': 40, 'unread': 6, 'v5': 15}  (unread = something could not be checked)
+   30 × closed back out without the trend side's aggression
+   10 × state RANGE
+    8 × in a trade until 14
+    6 × could not check — no futures volume on this frame
+    6 × in a trade until 13
+    1 × in a trade until 11
+
+  2026-09-30 HM  ▼ +PE22650 14:50→14:59 fut +10 · Rs/lot +748 (sold alt 709) · leg from 12:49 241 pts · session z -1.87 · TREND ▼ (leg, unconfirmed) · margin +1 · TIME 15:00
+  2026-10-05 HM+ ▲ +CE22600 09:56→10:00 fut -44 · Rs/lot -1,037 (sold alt -1313) · leg from 09:21 108 pts · session z 1.74 · TREND ▲ (leg, unconfirmed) · margin +3 · TRAIL (anchored VWAP)
+  2026-10-05 HM+ ▼ +PE22550 10:14→13:36 fut +41 · Rs/lot +1,059 (sold alt 1745) · leg from 09:50 88 pts · session z -1.0 · TREND ▼ (leg, unconfirmed) · margin +3 · TRAIL (anchored VWAP)
+  2026-10-05 HM+ ▲ +CE22550 13:50→14:04 fut -53 · Rs/lot -1,313 (sold alt -1482) · leg from 12:08 175 pts · session z 0.46 · TREND ▲ (leg, unconfirmed) · margin +2 · TRAIL (anchored VWAP)
+  2026-10-06 HM  ▲ +CE22700 11:14→14:59 fut +3 · Rs/lot -910 (sold alt 2577) · leg from 09:22 140 pts · session z 1.38 · TREND ▲ (leg, unconfirmed) · margin -2 · TIME 15:00
+  2026-10-08 HM  ▼ +PE22250 13:35→14:59 fut +65 · Rs/lot +1,176 (sold alt 2346) · leg from 09:17 312 pts · session z -1.16 · TREND ▼ · margin +0 · TIME 15:00
+  2026-10-09 HM  ▲ +CE22550 13:56→14:05 fut +19 · Rs/lot +111 (sold alt 354) · leg from 12:30 94 pts · session z 1.47 · TREND ▲ (leg, unconfirmed) · margin +0 · END OF RECORD
+  2026-10-19 HM  ▼ +PE23000 11:38→14:59 fut +98 · Rs/lot +2,844 (sold alt 4261) · leg from 11:10 99 pts · session z -1.54 · TREND ▼ · margin +1 · TIME 15:00
+  2026-10-21 HM+ ▼ +PE22950 10:17→14:59 fut +248 · Rs/lot +9,880 (sold alt 7524) · leg from 09:35 196 pts · session z -1.93 · TREND ▼ (leg, unconfirmed) · margin +2 · TIME 15:00
+  2026-10-22 HM  ▲ +CE22750 10:32→10:49 fut -75 · Rs/lot -2,408 (sold alt -2502) · leg from 10:04 181 pts · session z 2.06 · TREND ▲ · margin +1 · TRAIL (anchored VWAP)
+  2026-10-22 HM  ▲ +CE22800 11:17→11:42 fut -81 · Rs/lot -2,460 (sold alt -3266) · leg from 10:04 217 pts · session z 1.74 · TREND ▲ · margin +0 · TRAIL (anchored VWAP)
+  2026-10-22 HM+ ▲ +CE22700 12:56→13:19 fut -59 · Rs/lot -2,060 (sold alt -1758) · leg from 12:18 189 pts · session z 1.03 · TREND ▲ (leg, unconfirmed) · margin +4 · TRAIL (anchored VWAP)
+  2026-10-23 HM+ ▼ +PE22600 10:02→13:38 fut +68 · Rs/lot +1,508 (sold alt 3448) · leg from 09:43 152 pts · session z -2.47 · TREND ▼ · margin +4 · TRAIL (anchored VWAP)
+  2026-10-28 HM  ▲ +CE22600 11:44→14:59 fut +98 · Rs/lot +2,870 (sold alt 3848) · leg from 10:22 132 pts · session z 0.9 · TREND ▲ (leg, unconfirmed) · margin +1 · TIME 15:00
+  2026-10-30 HM+ ▲ +CE23050 11:20→13:29 fut +2 · Rs/lot -127 (sold alt 712) · leg from 10:19 135 pts · session z 2.38 · TREND ▲ (leg, unconfirmed) · margin +2 · TRAIL (anchored VWAP)
+  2026-11-02 HM  ▲ +CE23300 10:11→11:47 fut -30 · Rs/lot -1,553 (sold alt -926) · leg from 09:15 182 pts · session z 1.21 · TREND ▲ (leg, unconfirmed) · margin -1 · TRAIL (anchored VWAP)
+  2026-11-02 HM  ▼ +PE23250 13:47→14:31 fut -56 · Rs/lot -2,106 (sold alt -1469) · leg from 10:54 175 pts · session z -1.45 · TREND ▼ · margin +0 · PALAT (opposite TREND leg)
+  2026-11-02 HM+ ▲ +CE23300 14:50→14:59 fut -1 · Rs/lot +3 (sold alt 49) · leg from 13:40 139 pts · session z 0.52 · TREND ▲ (leg, unconfirmed) · margin +3 · TIME 15:00
+  2026-11-03 HM  ▲ +CE23650 10:47→14:59 fut +42 · Rs/lot +228 (sold alt 3530) · leg from 09:15 193 pts · session z 1.4 · TREND ▲ (leg, unconfirmed) · margin +1 · TIME 15:00 · last seen quote
+  2026-11-04 HM  ▼ +PE23800 11:44→12:25 fut -16 · Rs/lot -657 (sold alt -133) · leg from 11:20 96 pts · session z -1.61 · TREND ▼ · margin +1 · TRAIL (anchored VWAP)
+  2026-11-05 HM+ ▲ +CE24400 09:50→10:02 fut -32 · Rs/lot -851 (sold alt -718) · leg from 09:33 120 pts · session z 2.4 · TREND ▲ (leg, unconfirmed) · margin +4 · TRAIL (anchored VWAP)
+  2026-11-05 HM+ ▲ +CE24400 11:38→14:59 fut +140 · Rs/lot +5,441 (sold alt 3747) · leg from 10:44 87 pts · session z 1.63 · TREND ▲ (leg, unconfirmed) · margin +2 · TIME 15:00

@@ -1,0 +1,77 @@
+# BANKNIFTY once: 30 days 2026-09-22 -> 2026-11-06 · R 2.4 · run 2026-11-06 22:22
+# registered in the docstring before the run; futures points are BANKNIFTY's own; counts, never a rate
+
+writers state unread on 28 of 30 days (B's 'writers not PAUSED' gate passed unread there)
+
+## BOUGHT (same-side ATM) — the direction rows
+  A-price  n 11 · W 5 / L 6 · fut +1,013 pts (without best +219) · shared with NIFTY 5 of 11 · INCONCLUSIVE (n < 15) · Rs/lot +14,947
+  B        n 8 · W 1 / L 7 · fut -500 pts (without best -609) · shared with NIFTY 1 of 8 · INCONCLUSIVE (n < 15) · Rs/lot -8,162
+  C        n 8 · W 2 / L 6 · fut -103 pts (without best -185) · shared with NIFTY 1 of 8 · INCONCLUSIVE (n < 15) · Rs/lot -3,405
+    2026-09-24 A-price  ▼ BUY PE55600 09:43→14:59 fut +67 · prem +35.8 (Rs/lot +1,074) · leg 267 pts · dte 5 · TIME 15:00
+    2026-09-25 A-price  ▼ BUY PE55400 09:43→10:03 fut -68 · prem -33.8 (Rs/lot -1,014) · leg 242 pts · dte 4 · STOP
+    2026-09-28 A-price  ▼ BUY PE54800 09:33→14:59 fut +355 · prem +169.1 (Rs/lot +5,073) · leg 264 pts · dte 1 · TIME 15:00 · shared
+    2026-10-01 A-price  ▲ BUY CE54900 09:31→09:34 fut -97 · prem -64.4 (Rs/lot -1,932) · leg 273 pts · dte 26 · STOP
+    2026-10-01 B        ▼ BUY PE54900 11:03→11:37 fut -64 · prem -44.6 (Rs/lot -1,338) · leg 207 pts · dte 26 · STOP
+    2026-10-05 C        ▲ SELL PE54600 11:39→11:50 fut -90 · prem -47.2 (Rs/lot -1,416) · leg 528 pts · dte 22 · STOP
+    2026-10-06 B        ▲ BUY CE55200 12:43→13:28 fut -83 · prem -77.2 (Rs/lot -2,316) · leg 198 pts · dte 21 · STOP
+    2026-10-07 C        ▼ SELL CE55000 13:13→13:25 fut +65 · prem +7.8 (Rs/lot +234) · leg 148 pts · dte 20 · TARGET VWAP · shared
+    2026-10-08 C        ▼ SELL CE55000 10:06→10:12 fut -35 · prem -34.5 (Rs/lot -1,035) · leg 94 pts · dte 19 · STOP
+    2026-10-08 B        ▼ BUY PE54800 11:25→11:46 fut -121 · prem -56.1 (Rs/lot -1,684) · leg 220 pts · dte 19 · STOP
+    2026-10-08 C        ▲ SELL PE54600 13:44→13:45 fut -54 · prem -24.4 (Rs/lot -734) · leg 94 pts · dte 19 · STOP
+    2026-10-09 C        ▼ SELL CE55200 11:19→11:32 fut +82 · prem +38.0 (Rs/lot +1,140) · leg 135 pts · dte 18 · TARGET VWAP
+    2026-10-09 C        ▼ SELL CE55300 13:40→13:44 fut -30 · prem -23.1 (Rs/lot -693) · leg 80 pts · dte 18 · STOP
+    2026-10-13 A-price  ▲ BUY CE55300 09:40→10:01 fut +54 · prem +46.1 (Rs/lot +1,383) · leg 253 pts · dte 14 · END OF RECORD · last seen quote · shared
+    2026-10-19 B        ▲ BUY CE55700 11:10→11:25 fut -113 · prem -42.0 (Rs/lot -1,260) · leg 203 pts · dte 8 · STOP
+    2026-10-21 A-price  ▲ BUY CE55900 09:36→09:47 fut -119 · prem -48.8 (Rs/lot -1,462) · leg 244 pts · dte 6 · STOP
+    2026-10-22 A-price  ▼ BUY PE54500 09:35→09:40 fut -11 · prem -29.1 (Rs/lot -874) · leg 294 pts · dte 5 · STOP
+    2026-10-23 A-price  ▼ BUY PE54500 09:52→13:45 fut +221 · prem +87.0 (Rs/lot +2,612) · leg 268 pts · dte 4 · PALAT (opposite TREND leg) · shared
+    2026-10-26 A-price  ▲ BUY CE54200 09:56→10:38 fut -100 · prem -41.2 (Rs/lot -1,236) · leg 251 pts · dte 1 · STOP · shared
+    2026-10-27 A-price  ▲ BUY CE54500 09:27→11:10 fut -83 · prem -126.7 (Rs/lot -3,800) · leg 250 pts · dte 0 · PALAT (opposite TREND leg)
+    2026-10-28 C        ▲ SELL PE54000 11:09→11:14 fut -25 · prem -13.2 (Rs/lot -396) · leg None pts · dte 26 · STOP
+    2026-10-30 C        ▲ SELL PE54700 10:08→10:10 fut -15 · prem -16.9 (Rs/lot -506) · leg 228 pts · dte 24 · STOP
+    2026-10-30 B        ▲ BUY CE54800 11:10→13:38 fut -102 · prem -59.0 (Rs/lot -1,768) · leg 194 pts · dte 24 · STOP · shared
+    2026-11-02 B        ▼ BUY PE54800 11:43→12:03 fut -60 · prem -22.1 (Rs/lot -664) · leg 211 pts · dte 21 · STOP
+    2026-11-03 B        ▼ BUY PE55500 14:25→15:30 fut +109 · prem +71.5 (Rs/lot +2,146) · leg 196 pts · dte 20 · TIME 15:00 · last seen quote
+    2026-11-04 B        ▲ BUY CE55900 14:25→15:01 fut -65 · prem -42.5 (Rs/lot -1,276) · leg 215 pts · dte 19 · TIME 15:00
+    2026-11-05 A-price  ▲ BUY CE57000 09:52→14:59 fut +794 · prem +504.1 (Rs/lot +15,124) · leg 246 pts · dte 18 · TIME 15:00 · shared
+
+## SOLD (other side, 1 step ITM)
+  A-price  n 11 · W 5 / L 6 · fut +1,013 pts (without best +219) · shared with NIFTY 5 of 11 · INCONCLUSIVE (n < 15) · Rs/lot +14,736
+  B        n 8 · W 1 / L 7 · fut -500 pts (without best -609) · shared with NIFTY 1 of 8 · INCONCLUSIVE (n < 15) · Rs/lot -4,694
+  C        n 8 · W 2 / L 6 · fut -103 pts (without best -185) · shared with NIFTY 1 of 8 · INCONCLUSIVE (n < 15) · Rs/lot -3,405
+    2026-09-24 A-price  ▼ SELL CE55500 09:43→14:59 fut +67 · prem +6.0 (Rs/lot +180) · leg 267 pts · dte 5 · TIME 15:00
+    2026-09-25 A-price  ▼ SELL CE55300 09:43→10:03 fut -68 · prem -42.6 (Rs/lot -1,280) · leg 242 pts · dte 4 · STOP
+    2026-09-28 A-price  ▼ SELL CE54700 09:33→14:59 fut +355 · prem +226.5 (Rs/lot +6,795) · leg 264 pts · dte 1 · TIME 15:00 · shared
+    2026-10-01 A-price  ▲ SELL PE55000 09:31→09:34 fut -97 · prem -42.0 (Rs/lot -1,258) · leg 273 pts · dte 26 · STOP
+    2026-10-01 B        ▼ SELL CE54800 11:03→11:37 fut -64 · prem -49.5 (Rs/lot -1,485) · leg 207 pts · dte 26 · STOP
+    2026-10-05 C        ▲ SELL PE54600 11:39→11:50 fut -90 · prem -47.2 (Rs/lot -1,416) · leg 528 pts · dte 22 · STOP
+    2026-10-06 B        ▲ SELL PE55300 12:43→13:28 fut -83 · prem -42.0 (Rs/lot -1,262) · leg 198 pts · dte 21 · STOP
+    2026-10-07 C        ▼ SELL CE55000 13:13→13:25 fut +65 · prem +7.8 (Rs/lot +234) · leg 148 pts · dte 20 · TARGET VWAP · shared
+    2026-10-08 C        ▼ SELL CE55000 10:06→10:12 fut -35 · prem -34.5 (Rs/lot -1,035) · leg 94 pts · dte 19 · STOP
+    2026-10-08 B        ▼ SELL CE54700 11:25→11:46 fut -121 · prem -47.4 (Rs/lot -1,420) · leg 220 pts · dte 19 · STOP
+    2026-10-08 C        ▲ SELL PE54600 13:44→13:45 fut -54 · prem -24.4 (Rs/lot -734) · leg 94 pts · dte 19 · STOP
+    2026-10-09 C        ▼ SELL CE55200 11:19→11:32 fut +82 · prem +38.0 (Rs/lot +1,140) · leg 135 pts · dte 18 · TARGET VWAP
+    2026-10-09 C        ▼ SELL CE55300 13:40→13:44 fut -30 · prem -23.1 (Rs/lot -693) · leg 80 pts · dte 18 · STOP
+    2026-10-13 A-price  ▲ SELL PE55400 09:40→10:01 fut +54 · prem +45.0 (Rs/lot +1,352) · leg 253 pts · dte 14 · END OF RECORD · last seen quote · shared
+    2026-10-19 B        ▲ SELL PE55800 11:10→11:25 fut -113 · prem -42.7 (Rs/lot -1,281) · leg 203 pts · dte 8 · STOP
+    2026-10-21 A-price  ▲ SELL PE56000 09:36→09:47 fut -119 · prem -31.6 (Rs/lot -946) · leg 244 pts · dte 6 · STOP
+    2026-10-22 A-price  ▼ SELL CE54400 09:35→09:40 fut -11 · prem -16.7 (Rs/lot -501) · leg 294 pts · dte 5 · STOP
+    2026-10-23 A-price  ▼ SELL CE54400 09:52→13:45 fut +221 · prem +160.3 (Rs/lot +4,809) · leg 268 pts · dte 4 · PALAT (opposite TREND leg) · shared
+    2026-10-26 A-price  ▲ SELL PE54300 09:56→10:38 fut -100 · prem -54.2 (Rs/lot -1,628) · leg 251 pts · dte 1 · STOP · shared
+    2026-10-27 A-price  ▲ SELL PE54600 09:27→11:10 fut -83 · prem -17.2 (Rs/lot -518) · leg 250 pts · dte 0 · PALAT (opposite TREND leg)
+    2026-10-28 C        ▲ SELL PE54000 11:09→11:14 fut -25 · prem -13.2 (Rs/lot -396) · leg None pts · dte 26 · STOP
+    2026-10-30 C        ▲ SELL PE54700 10:08→10:10 fut -15 · prem -16.9 (Rs/lot -506) · leg 228 pts · dte 24 · STOP
+    2026-10-30 B        ▲ SELL PE54900 11:10→13:38 fut -102 · prem -53.0 (Rs/lot -1,592) · leg 194 pts · dte 24 · STOP · shared
+    2026-11-02 B        ▼ SELL CE54700 11:43→12:03 fut -60 · prem -28.4 (Rs/lot -850) · leg 211 pts · dte 21 · STOP
+    2026-11-03 B        ▼ SELL CE55400 14:25→15:30 fut +109 · prem +128.2 (Rs/lot +3,844) · leg 196 pts · dte 20 · TIME 15:00 · last seen quote
+    2026-11-04 B        ▲ SELL PE56000 14:25→15:01 fut -65 · prem -21.6 (Rs/lot -648) · leg 215 pts · dte 19 · TIME 15:00
+    2026-11-05 A-price  ▲ SELL PE57100 09:52→14:59 fut +794 · prem +257.7 (Rs/lot +7,731) · leg 246 pts · dte 18 · TIME 15:00 · shared
+
+## the predictions (direction rows; C always sells, so its rows are the same in both blocks)
+  P1 A-price fut > 0 and W >= L: fut +1,013, W 5 / L 6, n 11 -> FAILED · INCONCLUSIVE (n < 15)
+  P2 C fut <= 0: fut -103, n 8 -> HELD · INCONCLUSIVE (n < 15)
+
+## refusals (the bought run): 95
+   72 × C: §1d gate
+   16 × B: afl gate
+    7 × C: zone touch inside an unflipped TREND leg

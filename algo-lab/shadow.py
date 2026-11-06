@@ -30,9 +30,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "tapemap", "data")
 sys.path.insert(0, os.path.join(HERE, "quant"))
 IDXS = ("NIFTY", "SENSEX")
-LINES = ("demo_sell", "demo_buy", "v2", "v3", "v4")
+LINES = ("demo_sell", "demo_buy", "v2", "v3", "v4", "v5", "v6")
 V3_FROM = "2026-11-06"   # the first forward day of v3; every earlier day is in-sample
 from v4 import V4_FROM   # noqa: E402  the first forward day of v4
+from v5 import V5_FROM   # noqa: E402  the first forward day of v5 (7 Nov: the anchored-VWAP pullback, NIFTY only)
+from v6 import V6_FROM   # noqa: E402  the first forward day of v6 (7 Nov: SIGMA, her VWAP-sigma brainstorm corrected)
 CLOSED_AT = "15:50"      # F&O records to 15:40: a day is complete after this (or any earlier date)
 PY = os.path.join(os.path.dirname(sys.executable), "python.exe")    # pythonw (the scheduled run) -> its console twin
 
@@ -99,6 +101,34 @@ def v4day(day):
     for idx in IDXS:
         o = D.load(idx, day) if recorded(day, idx) else None
         r, s = v4.run_day(o) if o else ([], [])
+        rows, sk = rows + r, sk + s
+    return rows, sk
+
+
+def v5day(day):
+    """v5 on the day's NIFTY cache -> (rows, skip rows). A failure is said in the ledger, never a silent zero."""
+    import replay as D
+    import v5
+    try:
+        o = D.load(v5.IDX, day) if recorded(day, v5.IDX) else None
+        return v5.run_day(o) if o else ([], [{"idx": v5.IDX, "day": day, "t": None, "setup": "HM", "skip": "unread",
+                                             "why": f"could not check — no cache for {v5.IDX}"}])
+    except Exception as e:                                       # the other lines score; the reason is on the row
+        return [], [{"idx": v5.IDX, "day": day, "t": None, "setup": "HM", "skip": "unread", "why": f"could not check — v5 failed: {type(e).__name__}: {e}"}]
+
+
+def v6day(day):
+    """v6 SIGMA on the day's caches, both indices -> (rows, skip rows). A failure is said, never a silent zero."""
+    import replay as D
+    import v6
+    rows, sk = [], []
+    for idx in v6.IDXS:
+        try:
+            o = D.load(idx, day) if recorded(day, idx) else None
+            r, s = v6.run_day(o) if o else ([], [{"idx": idx, "day": day, "t": None, "setup": "FD", "skip": "unread",
+                                                 "why": f"could not check — no cache for {idx}"}])
+        except Exception as e:
+            r, s = [], [{"idx": idx, "day": day, "t": None, "setup": "FD", "skip": "unread", "why": f"could not check — v6 failed: {type(e).__name__}: {e}"}]
         rows, sk = rows + r, sk + s
     return rows, sk
 
@@ -193,6 +223,30 @@ def kill_rules(rows):
     rule("F-K6", f"v2: −6R from peak → stop, her review (now {dd:+.1f}R)", round(-dd, 1), 6, dd <= -6)
     bad = [r for r in v if r["side"] == "SELL" and r["dte"] == 0 and r["R"] <= -2]
     rule("F-K10", "v2: a sold 0-DTE structure ≤ −2R → no short premium on 0 DTE", len(bad), 1, bool(bad))
+    h = rows.get("v5", [])                                       # v5.py's docstring: KILL
+    rule("V5-K1", "v5: futures points without the best ≤ 0 at 20 rows → KILL", len(h), 20,
+         len(h) >= 20 and wo_best([r for r in h if r["fut_pts"] is not None], "fut_pts") <= 0)
+    hp, hm = [r for r in h if r["setup"] == "HM+"], [r for r in h if r["setup"] == "HM"]
+    per = lambda g: sum(per_lot(r) for r in g) / len(g) if g else 0.0   # noqa: E731
+    rule("V5-K2", "v5: HM+ ₹/lot per trade ≤ HM's at 15 each → the card is retired", min(len(hp), len(hm)), 15,
+         len(hp) >= 15 and len(hm) >= 15 and per(hp) <= per(hm))
+    cum = peak = dd5 = 0.0
+    for r in h:
+        cum += r["R"]
+        peak = max(peak, cum)
+        dd5 = min(dd5, cum - peak)
+    rule("V5-K3", f"v5: −6R from peak → stop, her review (now {dd5:+.1f}R)", round(-dd5, 1) or 0.0, 6, dd5 <= -6)
+    g6 = rows.get("v6", [])                                      # v6.py's docstring: KILL per playbook
+    for pb in ("FD", "PB", "GG"):
+        g = [r for r in g6 if r.get("pb") == pb and r["fut_pts"] is not None]
+        rule("V6-K1", f"v6 {pb}: futures points without the best ≤ 0 at 20 rows → that playbook is switched off", len(g), 20,
+             len(g) >= 20 and wo_best(g, "fut_pts") <= 0)
+    cum = peak = dd6 = 0.0
+    for r in g6:
+        cum += r["R"]
+        peak = max(peak, cum)
+        dd6 = min(dd6, cum - peak)
+    rule("V6-K3", f"v6: −6R from peak → stop, her review (now {dd6:+.1f}R)", round(-dd6, 1) or 0.0, 6, dd6 <= -6)
     return out
 
 
@@ -226,6 +280,8 @@ def panel(ledger):
             "why_empty": None if days else "no forward session scored yet: each weekday is scored after the close (16:10)",
             "forward": cells(rows), "kills": kill_rules(rows), "latest": latest,
             "v4_skips": {k: sum(s["skip"] == k for d in days for s in ledger[d].get("v4_skips") or ()) for k in ("no", "unread", "v4")},
+            "v5_skips": {k: sum(s["skip"] == k for d in days for s in ledger[d].get("v5_skips") or ()) for k in ("no", "unread", "v5")},
+            "v6_skips": {k: sum(s["skip"] == k for d in days for s in ledger[d].get("v6_skips") or ()) for k in ("no", "unread", "v6")},
             "research": cells(research, by_setup=False), "research_days": "22 Sep – 30 Oct (25 days, all seen) · v3: 22 Sep – 5 Nov, IN-SAMPLE"}
 
 
@@ -241,6 +297,12 @@ def scoreboard(p):
     sk = p.get("v4_skips") or {}
     out += ["", f"v4 cards not traded: SKIP on a read {sk.get('no', 0)} · SKIP could not check {sk.get('unread', 0)} · "
             f"v4's own refusal (in a trade, 15:00, no quote) {sk.get('v4', 0)}. Per row: ledger.jsonl `v4_skips`."]
+    sk = p.get("v5_skips") or {}
+    out += [f"v5 home-band pokes not traded: a read said no {sk.get('no', 0)} · could not check {sk.get('unread', 0)} · "
+            f"v5's own refusal (in a trade, 15:00, no quote) {sk.get('v5', 0)}. Per row: ledger.jsonl `v5_skips`."]
+    sk = p.get("v6_skips") or {}
+    out += [f"v6 SIGMA arms and triggers not traded: a read said no {sk.get('no', 0)} · could not check {sk.get('unread', 0)} · "
+            f"v6's own refusal (in a trade, 15:00, no quote) {sk.get('v6', 0)}. Per row: ledger.jsonl `v6_skips`."]
     out += ["", "K8 / F-K8 (live reads vs this replay) and K10 / F-K9 (blind minutes) need the live CARD: check by hand."]
     if p["latest"]:
         out += ["", f"## Latest session: {p['latest']['day']}", "",
@@ -294,6 +356,10 @@ def main():
                              "idx": [i for i in IDXS if recorded(d, i)], "lines": lines}
                 if sk4 is not None:
                     ledger[d]["v4_skips"] = sk4
+                if d >= V5_FROM:                                # v5's forward record (v5.py's docstring)
+                    lines["v5"], ledger[d]["v5_skips"] = v5day(d)
+                if d >= V6_FROM:                                # v6's forward record (v6.py's docstring)
+                    lines["v6"], ledger[d]["v6_skips"] = v6day(d)
                 print(f"  {d}: " + " · ".join(f"{ln} {len(rs)} trade(s)" for ln, rs in lines.items()), flush=True)
             with open(led_p + ".tmp", "w", encoding="utf-8") as f:
                 f.writelines(json.dumps(ledger[d], ensure_ascii=False) + "\n" for d in sorted(ledger))

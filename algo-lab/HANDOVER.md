@@ -22,6 +22,43 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 > `review/v4-explainer.html` (12 animated slides + a signal simulator). **Committed `f0188cf`** (§10). The tapemap market-state build is
 > committed too (`e0bac87` `6fc50a1` `6048d0f` `df60638`, feature/operator-objects); v4 goes live at her server restart
 > before 9 Nov's open, else it logs "could not check" (never zero trades).
+>
+> **6 Nov 2026, 22:25, BANKNIFTY once** (`review/banknifty_oos.py`; the rule and two predictions are in its docstring,
+> written before the run; her "Yes, run it"). The lab's triggers on the 30 recorded BANKNIFTY days, point thresholds
+> × 2.4 in that process only (`legs.py`, the thresholds file and `replay.py` untouched). **The lab's A cannot fire there**:
+> it needs a TOOT and every BANKNIFTY push answers NAHI, so a price-only "A-price" ran under its own name. Futures points
+> [M]: A-price n 11, 5 W / 6 L, +1,013 (without best +219) · B n 8, 1 W / 7 L, −500 · C n 8, 2 W / 6 L, −103. P1 (A-price
+> > 0 and W ≥ L) FAILED · P2 (C ≤ 0) HELD · every cell INCONCLUSIVE (n < 15). Not a clean port: 6 partial days, B's writers
+> gate unread on 28 of 30 days, monthly options. Seen after the run (a description, not a rule): A-price on days NIFTY's
+> own A fired the same way 4 W / 1 L (+1,324 pts), the other six 1 W / 5 L (−311). Rows: `review/out/banknifty_oos.txt`,
+> `_rows.jsonl`. **Variant ledger 92 → 94; do not re-run with changed numbers.** The same review logged tapemap NOTEPAD
+> **A260** (`legs.py`'s point thresholds are not scaled per index). Uncommitted.
+>
+> **7 Nov 2026 (Sat), v5 — the VWAP line** (`v5.py`, `test_v5.py`, `review/V5.md`; her "explore all possible way how
+> trader use vwap its standard deviation … create a algo … use confluence from the data"). The research map of ~15 VWAP
+> uses vs what is built or dead here is `review/V5.md` §1. v5 trades the one play nothing here had: a pullback to the
+> trend leg's OWN anchored-VWAP band (AVWAP from the leg's origin, its 1σ band; ARM at z ≥ 1.5, HOME trigger on a 3-min
+> bar back out with the trend's delta; legal only when Jarvis's state reads TREND the same way; BUY the trend side, her
+> sale logged as `alt`; stop AVWAP − 0.25σ trailing the anchored VWAP; exits line / opposite TREND leg / 15:00), NIFTY
+> only (no SENSEX futures volume on the frame). A ten-read card in four families is logged on every row and NEVER gates:
+> rows are `HM+` (margin ≥ 2) or `HM`. Registered in `v5.py`'s docstring before any row (P1, P2, V5-K1/K2/K3). Wired
+> into `shadow.py` (LINES, `v5day`, kill rules, `v5_skips`) from **`V5_FROM = 2026-11-09`**; NOT in `live_algo.py`,
+> Telegram or the Algo tab (hers). Run check (IN-SAMPLE, not evidence, `review/out/v5_insample.txt`): 22 rows, 12 W / 10 L,
+> +388 fut pts (without best +140); it entered 3 Nov 10:47 and 5 Nov 11:38, the trend days the lab sat out. Variant
+> ledger 94 → 95. Checks: `test_v5`, `test_v4`, `test_shadow` ok. Uncommitted.
+>
+> **7 Nov 2026 (Sat, 02:10), v6 — SIGMA** (`v6.py`, `test_v6.py`; her "create a best algo out of this and check it through
+> build it lets test it for couple of days", "this" = her brainstormed `Downloads/vwap_sigma_algo.py`). The brainstorm's
+> three playbooks (FADE at ±2σ on a balance day with a two-close reclaim · PULLBACK to VWAP…1σ on a trend day · GOLDEN
+> GOOSE: a coil then a close beyond ±3σ) and its HOLD extension (at the target, hold only if the trapped writers are
+> covering: stop to entry, one more σ) rebuilt to the lab's rules: regime = Jarvis's market state, coil = its vol state,
+> every distance in σ, flow = the bar's delta, OI = the §1d fronts, fades scored apart as FD▲ / FD▼, v5's card logged,
+> a mirror read (ATM CE / PE z) logged. The brainstorm's defects it fixes are listed in the docstring (its pullback could
+> never fire; its end-of-day exit never priced; fixed 25 / 15 points; a squeeze artefact; a memoryless regime). NIFTY +
+> SENSEX. Wired into `shadow.py` (LINES, `v6day`, V6-K1 per playbook, V6-K3, `v6_skips`) from **`V6_FROM = 2026-11-09`**;
+> NOT live / Telegram / the Algo tab. Run check (IN-SAMPLE, not evidence, `review/out/v6_insample.txt`): NIFTY PB 41 rows
+> 23 W / 18 L +213 fut (without best +123) · SENSEX PB 36 rows 18 / 18 +560 (+291) · FD 6 rows · GG 0 rows (no coil met a
+> 3σ close). Variant ledger 95 → 98. Checks: `test_v6`, `test_v5`, `test_v4`, `test_shadow` ok. Uncommitted.
 
 1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
    the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
@@ -296,6 +333,10 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 | `v4.py` | v4 (6 Nov): her zone as Jarvis's zone card judges it; `run_day(o)`, `skip_kind`, `expression`, `over_before`; `--insample FIRST LAST` (after 15:40 only) |
 | `test_v4.py` | v4's check: no vs unread SKIPs (the 5 Nov case), the expression, known-only cards, late rows, fills |
 | `review/V4.md` / `review/v4-explainer.html` | v4's design note + in-sample run check / her animated explainer and signal simulator |
+| `v5.py` / `test_v5.py` / `review/V5.md` | v5 (7 Nov): the anchored-VWAP pullback line, NIFTY only; its registration is the docstring; `--insample FIRST LAST` (after 15:40 only). The research map of VWAP uses vs this stack is V5.md §1 |
+| `review/banknifty_oos.py` / `review/out/banknifty_oos.txt` | 6 Nov: the lab's triggers on the 30 recorded BANKNIFTY days, once (A cannot fire there; A-price, B, C all INCONCLUSIVE) |
+| `v6.py` / `test_v6.py` / `review/out/v6_insample.txt` | v6 SIGMA (7 Nov): her VWAP-sigma brainstorm rebuilt to the lab's rules (FD / PB / GG playbooks, the HOLD extension, the mirror read); its registration is the docstring; `--insample FIRST LAST` (after 15:40 only) |
+| `review/VWAP-SD-RESEARCH.md` | 7 Nov: how traders use intraday VWAP and its σ bands — the seven uses, regime and time rules, what is measured vs claimed, where our record agrees |
 | `mockup/algo.html` | the demo's light-mode panel mockup (29 Oct NIFTY A) |
 | `out/` | every research trade row (`trades_*.jsonl/csv`), refusals (`*_skipped.jsonl`), run logs |
 | `quant/REVIEW.md` / `DESIGN.md` / `RESULTS.md` | the teardown, how a desk would build it + v2 frozen rules, v2 vs demo with kill rules F-K1–F-K10 |
