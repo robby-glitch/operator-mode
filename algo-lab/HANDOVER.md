@@ -13,6 +13,14 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 > **5 Nov 2026 evening:** a fourth line **v3** (buy A, sell B / C, v2's risk at 2–5 lots, forward from 6 Nov), the strike
 > fallback on every line, v2 clamped to 2–5 lots, and time-stamped `events` on live.json / the Algo tab. Read
 > `review/ALGO-REVIEW-2026-11-05.md` §8 first; proofs `review/prove_5nov.py`, tests `test_fixes_5nov.py`.
+>
+> **6 Nov 2026 evening:** a fifth line **v4** (`v4.py`): her §1b zone traded the way Jarvis's new market state + zone
+> card judge it (tapemap `mstate.py`, spec `tapemap/docs/superpowers/specs/2026-11-06-jarvis-market-state-design.md`
+> §5–§6a). Forward from **`V4_FROM = 2026-11-09`** in `shadow.py` and `live_algo.py`; demo_sell / demo_buy / v2 / v3
+> untouched. Read **`review/V4.md`** first (what it reads, how it maps to her rules, the SKIP kinds no / unread / v4,
+> the IN-SAMPLE run check: 13 trades, all SELL, −₹3,281/lot, not evidence). Test `test_v4.py`. Explainer for her:
+> `review/v4-explainer.html` (12 animated slides + a signal simulator). **UNCOMMITTED** (§10); it needs the tapemap
+> market-state build committed + the server restarted, else v4 logs "could not check" (never zero trades).
 
 1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
    the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
@@ -223,6 +231,9 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 - Whether to keep v2's R (fly) in shadow, and whether to register the 10:00 rotation straddle as its replacement
   (judged on 60 rotation days).
 - Whether any line ever graduates from paper — not before the kill-rule counts are reached (20 / 30 / 40 bets).
+- **v4 (6 Nov):** commit the algo-lab v4 work (§10) and the tapemap market-state build, then restart the server before
+  Monday 9 Nov. Whether v4 should take §6a's ADD (second lot) — not taken now. Whether v4 gets a kill rule — none is
+  set; if she wants one it must be written before the forward record is looked at.
 
 ---
 
@@ -262,6 +273,10 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
   `features.py --all` / `quant/chainx.py`), `__pycache__/`, runtime files (`shadow/live.json`, `shadow/panel.json`,
   `shadow/SCOREBOARD.md`, `shadow/*.log`, `*.tmp`), `shadow_test/`. `shadow/ledger.jsonl` IS tracked (the forward record).
 - `oi-lab/`, `paperdesk/`, `research/`, `stitch/` etc. in the outer folder stay untracked (not this session's).
+- **6 Nov, v4 — uncommitted, awaiting her word:** new `v4.py`, `test_v4.py`, `review/V4.md`, `review/v4-explainer.html`;
+  modified `features.py` (3 cache keys: `mstate`, `zone_cards`, `mstate_note`), `shadow.py` (LINES + v4, `v4day`,
+  `v4_skips` in the ledger, the SCOREBOARD skip line), `live_algo.py` (v4 from `V4_FROM`), `algo_tg.py` (ZW / ZF / ZR
+  names; the card line as the reason), and this `HANDOVER.md`. Commit exactly these files (other untracked files in `review/` are not v4's).
 
 ---
 
@@ -277,6 +292,9 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 | `shadow.py` | evening shadow, ledger, scoreboard, panel.json, kill rules, research record |
 | `live_algo.py` | live loop / one past moment |
 | `test_shadow.py` | the one runnable check for the shadow's logic |
+| `v4.py` | v4 (6 Nov): her zone as Jarvis's zone card judges it; `run_day(o)`, `skip_kind`, `expression`, `over_before`; `--insample FIRST LAST` (after 15:40 only) |
+| `test_v4.py` | v4's check: no vs unread SKIPs (the 5 Nov case), the expression, known-only cards, late rows, fills |
+| `review/V4.md` / `review/v4-explainer.html` | v4's design note + in-sample run check / her animated explainer and signal simulator |
 | `mockup/algo.html` | the demo's light-mode panel mockup (29 Oct NIFTY A) |
 | `out/` | every research trade row (`trades_*.jsonl/csv`), refusals (`*_skipped.jsonl`), run logs |
 | `quant/REVIEW.md` / `DESIGN.md` / `RESULTS.md` | the teardown, how a desk would build it + v2 frozen rules, v2 vs demo with kill rules F-K1–F-K10 |

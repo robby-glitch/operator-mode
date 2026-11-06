@@ -5,6 +5,8 @@ on it, once, after the close:
   v2         the quant's v2, one walk-forward fold per forward day (rho learns from every earlier day)
   v3         5 Nov review: v2's risk layer at her 2-5 lots, a fixed expression (buy A, sell B / C), no fly. Scored
              from 6 Nov; its 28 earlier days are IN-SAMPLE (quant/out/v3_insample_trades.jsonl)
+  v4         6 Nov: her zone as Jarvis's market state + zone card judge it (v4.py, review/V4.md). Scored from v4.V4_FROM;
+             its SKIP cards are counted apart: `no` (a read said no) vs `unread` (could not check)
 Since 5 Nov every line fills the nearest quoted strike when the planned one is unquoted (logged as `fallback` on the row)
 and v2 / v3 size 2-5 lots (replay.P / replay2.V; DESIGN.md §8).
 Writes one line per day to shadow/ledger.jsonl and rewrites shadow/SCOREBOARD.md with the kill rules of RESULTS.md §8
@@ -28,8 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "tapemap", "data")
 sys.path.insert(0, os.path.join(HERE, "quant"))
 IDXS = ("NIFTY", "SENSEX")
-LINES = ("demo_sell", "demo_buy", "v2", "v3")
+LINES = ("demo_sell", "demo_buy", "v2", "v3", "v4")
 V3_FROM = "2026-11-06"   # the first forward day of v3; every earlier day is in-sample
+from v4 import V4_FROM   # noqa: E402  the first forward day of v4
 CLOSED_AT = "15:50"      # F&O records to 15:40: a day is complete after this (or any earlier date)
 PY = os.path.join(os.path.dirname(sys.executable), "python.exe")    # pythonw (the scheduled run) -> its console twin
 
@@ -86,6 +89,18 @@ def v3(days):
         objs = {i: o for i in IDXS for o in [R2.D.load(i, d)] if o}
         out += R2.run_pair(d, objs, {}, line="v3")[0]
     return out
+
+
+def v4day(day):
+    """v4 on one day's caches (built by build()) -> (rows, skip rows)."""
+    import replay as D
+    import v4
+    rows, sk = [], []
+    for idx in IDXS:
+        o = D.load(idx, day) if recorded(day, idx) else None
+        r, s = v4.run_day(o) if o else ([], [])
+        rows, sk = rows + r, sk + s
+    return rows, sk
 
 
 # ---- the scoreboard ----------------------------------------------------------------------------------------------------
@@ -210,6 +225,7 @@ def panel(ledger):
             "first": days[0] if days else None, "last": days[-1] if days else None,
             "why_empty": None if days else "no forward session scored yet: each weekday is scored after the close (16:10)",
             "forward": cells(rows), "kills": kill_rules(rows), "latest": latest,
+            "v4_skips": {k: sum(s["skip"] == k for d in days for s in ledger[d].get("v4_skips") or ()) for k in ("no", "unread", "v4")},
             "research": cells(research, by_setup=False), "research_days": "22 Sep – 30 Oct (25 days, all seen) · v3: 22 Sep – 5 Nov, IN-SAMPLE"}
 
 
@@ -222,6 +238,9 @@ def scoreboard(p):
     out += ["", "## Kill rules (RESULTS.md §8, quant/RESULTS.md §8)", "", "| rule | what | progress | state |", "|---|---|---|---|"]
     out += [f"| {k['id']} | {k['what']} | {k['n']} of {k['need']} | {'**TRIGGERED**' if k['hit'] else 'watching'} |"
             for k in p["kills"]]
+    sk = p.get("v4_skips") or {}
+    out += ["", f"v4 cards not traded: SKIP on a read {sk.get('no', 0)} · SKIP could not check {sk.get('unread', 0)} · "
+            f"v4's own refusal (in a trade, 15:00, no quote) {sk.get('v4', 0)}. Per row: ledger.jsonl `v4_skips`."]
     out += ["", "K8 / F-K8 (live reads vs this replay) and K10 / F-K9 (blind minutes) need the live CARD: check by hand."]
     if p["latest"]:
         out += ["", f"## Latest session: {p['latest']['day']}", "",
@@ -268,8 +287,13 @@ def main():
                          "v2": [r for r in v2rows if r["day"] == d]}
                 if d >= V3_FROM:                                # v3's forward record starts 6 Nov (her review, 5 Nov)
                     lines["v3"] = [r for r in v3rows if r["day"] == d]
+                sk4 = None
+                if d >= V4_FROM:                                # v4's forward record (review/V4.md)
+                    lines["v4"], sk4 = v4day(d)
                 ledger[d] = {"day": d, "scored_at": f"{dt.datetime.now():%Y-%m-%d %H:%M}",
                              "idx": [i for i in IDXS if recorded(d, i)], "lines": lines}
+                if sk4 is not None:
+                    ledger[d]["v4_skips"] = sk4
                 print(f"  {d}: " + " · ".join(f"{ln} {len(rs)} trade(s)" for ln, rs in lines.items()), flush=True)
             with open(led_p + ".tmp", "w", encoding="utf-8") as f:
                 f.writelines(json.dumps(ledger[d], ensure_ascii=False) + "\n" for d in sorted(ledger))

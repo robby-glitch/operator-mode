@@ -170,6 +170,11 @@ def extract(idx, day, fill=True, upto=None, save=True):
         "signs": [{k: s.get(k) for k in ("t", "at", "isHigh", "n", "items", "driving", "px")} for s in (d.get("reads") or {}).get("signs") or ()],
         "zone": d.get("zone") or [],
         "notrade": (d.get("reads") or {}).get("notrade") or [],
+        # v4 (6 Nov): Jarvis's market state + zone cards, as built (mstate.py). Each card carries its own `known`.
+        "mstate": [{"t": r["t"], "word": r.get("word"), "dir": r.get("dir"), "conf": r.get("conf"),
+                    "vol": (r.get("vol") or {}).get("word"), "expiry": r.get("expiry")} for r in d.get("mstate") or ()],
+        "zone_cards": json.loads(json.dumps(d.get("zone_cards") or [], default=str)),
+        "mstate_note": next((n for n in d["health"]["notes"] if "market state failed" in n), None),
         "per": per,
         "q_first": {m: {"ts": v["ts"], "spot": v["spot"], "q": v["q"]} for m, v in first_q.items()},
         "q_last": {m: {"ts": v["ts"], "spot": v["spot"], "q": {k: x[:6] for k, x in v["q"].items()}} for m, v in last_q.items()},

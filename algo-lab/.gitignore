@@ -11,3 +11,4 @@ shadow/SCOREBOARD.md
 shadow/*.log
 shadow_test/
 out/trades_shadow_*
+shadow/tg_*.json

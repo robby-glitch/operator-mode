@@ -1,5 +1,5 @@
 """live_algo.py -- the Algo tab's LIVE half (her "Yes, add live", 1 Nov). Every minute in market hours, today's session
-so far goes through the same lines as the evening shadow (demo_sell, demo_buy, v2, v3), in memory, and lands in
+so far goes through the same lines as the evening shadow (demo_sell, demo_buy, v2, v3, v4 from v4.V4_FROM), in memory, and lands in
 shadow/live.json for GET /api/algo. Each line also carries `events` (5 Nov, her "make sure things get hightlighted when
 something big happens"): ENTRY / EXIT / BADA (open >= 2R or >= Rs 5,000 a lot) / REFUSED (a refused leg still running
 past the day's EM) / FAILED (a decided trade the chain could not fill), each stamped with the minute it happened. A position still open at the last recorded minute is OPEN, marked at its last quote.
@@ -31,6 +31,7 @@ import replay2 as R2   # noqa: E402
 import chainx          # noqa: E402
 import features        # noqa: E402  chdir to tapemap: jarvis reads data/ by relative path
 import algo_tg         # noqa: E402  her Telegram: each event once, with the reason (A254)
+import v4              # noqa: E402  the market-state line (6 Nov), from v4.V4_FROM
 
 OPEN_AT, CLOSE_AT = "09:16", "15:45"   # 09:15's minute is readable at 09:16; F&O trades to 15:40
 LAG_S = 25                             # seconds past the minute: the frame's 20 s grace, then the chain's last snapshot
@@ -171,6 +172,9 @@ def snapshot(day, rho, upto=None):
     if objs:
         put("v2", *R2.run_pair(day, objs, rho))
         put("v3", *R2.run_pair(day, objs, rho, line="v3"))     # 5 Nov: buy A, sell B / C, v2's risk layer at 2-5 lots
+    if day >= v4.V4_FROM:                                      # 6 Nov: Jarvis's zone cards, only once known (v4.py)
+        for o in objs.values():
+            put("v4", *v4.run_day(o))
     return out
 
 

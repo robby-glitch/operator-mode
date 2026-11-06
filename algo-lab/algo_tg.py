@@ -17,7 +17,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRESH_MIN, DAY_CAP, GAP_S = 15, 30, 1.1      # [I]; GAP_S: Telegram asks for about one message a second to one chat
 CHIP = {"ENTRY": "GHUSA", "EXIT": "NIKLA", "BADA": "BADA MOVE", "REFUSED": "CHHODA · LEG CHAL RAHA", "FAILED": "FILL NAHI"}
-SETUP = {"A": "first-hour trend ride", "B": "afternoon fresh leg", "C": "zone fade", "R": "premium fly"}
+SETUP = {"A": "first-hour trend ride", "B": "afternoon fresh leg", "C": "zone fade", "R": "premium fly",
+         "ZW": "v4 zone with-trend", "ZF": "v4 zone fade", "ZR": "v4 zone band to band"}
 
 
 def _m(t):
@@ -35,6 +36,8 @@ def why_of(r):
 
 def _why(r):
     rd, out = r.get("reads") or {}, []
+    if rd.get("card"):                               # v4: Jarvis's zone card is the whole reason
+        return rd["card"]
     leg = rd.get("leg") if isinstance(rd.get("leg"), dict) else {}
     arrow = "▲" if (leg.get("dir") or 0) > 0 else "▼" if leg.get("dir") else ""
     if r.get("setup") == "C" and rd.get("zone"):
