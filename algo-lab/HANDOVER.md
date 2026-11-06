@@ -19,8 +19,9 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 > §5–§6a). Forward from **`V4_FROM = 2026-11-09`** in `shadow.py` and `live_algo.py`; demo_sell / demo_buy / v2 / v3
 > untouched. Read **`review/V4.md`** first (what it reads, how it maps to her rules, the SKIP kinds no / unread / v4,
 > the IN-SAMPLE run check: 13 trades, all SELL, −₹3,281/lot, not evidence). Test `test_v4.py`. Explainer for her:
-> `review/v4-explainer.html` (12 animated slides + a signal simulator). **Committed `f0188cf`** (§10); it needs the tapemap
-> market-state build committed + the server restarted, else v4 logs "could not check" (never zero trades).
+> `review/v4-explainer.html` (12 animated slides + a signal simulator). **Committed `f0188cf`** (§10). The tapemap market-state build is
+> committed too (`e0bac87` `6fc50a1` `6048d0f` `df60638`, feature/operator-objects); v4 goes live at her server restart
+> before 9 Nov's open, else it logs "could not check" (never zero trades).
 
 1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
    the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
@@ -231,8 +232,8 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 - Whether to keep v2's R (fly) in shadow, and whether to register the 10:00 rotation straddle as its replacement
   (judged on 60 rotation days).
 - Whether any line ever graduates from paper — not before the kill-rule counts are reached (20 / 30 / 40 bets).
-- **v4 (6 Nov):** the algo-lab v4 work is committed (`f0188cf`); commit the tapemap market-state build, then restart the server before
-  Monday 9 Nov. Whether v4 should take §6a's ADD (second lot) — not taken now. Whether v4 gets a kill rule — none is
+- **v4 (6 Nov):** the algo-lab v4 work (`f0188cf`) and the tapemap market-state build (`df60638`) are committed; restart the server
+  before Monday 9 Nov's open. Whether v4 should take §6a's ADD (second lot) — not taken now. Whether v4 gets a kill rule — none is
   set; if she wants one it must be written before the forward record is looked at.
 
 ---
