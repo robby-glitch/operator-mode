@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Reader</title>
+<meta name="description" content="Open interest and order flow woven into one read at the highs and lows of NIFTY and BANKNIFTY, on one spot price axis, replayed minute by minute from recorded data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#15181e;--muted:#6b7280;--faint:#9aa3af;--line:#e2e5ea;--line2:#cfd4db;
+--ce:#1d5fd1;--ce-soft:#dbe6fb;--pe:#d9710f;--pe-soft:#fbe7d2;--buy:#15803d;--buy-soft:#dcf5e4;--sell:#b91c1c;--sell-soft:#fde3e3;--amber:#b45309;--amber-soft:#fdeccc;--slate:#475569;--slate-soft:#e2e8f0;--grey:#8b94a3;--grey-soft:#eef0f3;--violet:#7c3aed;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans",system-ui,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.3}body{padding:10px 16px 14px}.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:14px;height:44px;margin-bottom:8px}header h1{font-size:17px;font-weight:700;margin:0;white-space:nowrap}header .sub{color:var(--muted);font-size:12px}
+.seg{display:flex;gap:4px;background:var(--grey-soft);padding:3px;border-radius:8px}.seg button{border:0;background:transparent;padding:5px 10px;border-radius:6px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px;white-space:nowrap}.pill.sm{font-size:10px;padding:1px 6px}.pill.big{font-size:15px;padding:4px 12px}
+.rd-TOP,.rd-BOTTOM{background:var(--buy-soft);color:var(--buy)}.rd-TOP\?,.rd-BOTTOM\?{background:#e8f5ec;color:#2f7a4a}.rd-RUN{background:var(--sell-soft);color:var(--sell)}.rd-TEST{background:var(--amber-soft);color:var(--amber)}.rd-QUIET,.rd-NONE{background:var(--grey-soft);color:var(--grey)}
+.oi-DEFENDED{background:var(--buy-soft);color:var(--buy)}.oi-RANGE{background:var(--slate-soft);color:var(--slate)}.oi-ROLLING,.oi-FUEL{background:var(--amber-soft);color:var(--amber)}.oi-FRAGILE,.oi-COVERING,.oi-CHASING,.oi-PRESSING,.oi-CAPITULATE{background:var(--sell-soft);color:var(--sell)}.oi-QUIET{background:var(--grey-soft);color:var(--grey)}
+.fl-ABSORB,.fl-EXHAUST,.fl-SELL-INTO,.fl-BUY-INTO,.fl-DIVERGE{background:var(--amber-soft);color:var(--amber)}.fl-INITIATIVE,.fl-BUYING,.fl-SELLING,.fl-COVERING,.fl-LIQUIDATION{background:var(--slate-soft);color:var(--slate)}.fl-STACK{background:#e0e7ff;color:#3730a3}.fl-PULL{background:var(--sell-soft);color:var(--sell)}.fl-QUIET{background:var(--grey-soft);color:var(--grey)}
+.spot{color:#111;font-weight:700}.fut{color:var(--violet);font-weight:700}.ce{color:var(--ce)}.pe{color:var(--pe)}.b{color:var(--buy)}.s{color:var(--sell)}
+.grid{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr 222px;gap:10px;height:calc(100vh - 92px);min-height:880px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;min-height:0}.card h2{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#answer{grid-column:1/2}#side{grid-column:2/3;grid-row:1/3;display:flex;flex-direction:column;gap:10px;padding:0;background:transparent;border:0}#axis{grid-column:1/2;overflow:hidden}#strip{grid-column:1/3}
+#answer .big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#answer .big .kind{font-size:21px;font-weight:700}#answer .big .px{font-size:20px}#answer .big .t{font-size:13px;color:var(--muted)}
+#answer .line{display:flex;gap:10px;align-items:center;margin-top:7px;flex-wrap:wrap}#answer .line .lbl{color:var(--muted);min-width:56px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:#fff}.chip b{font-weight:600}.chip .hin{color:var(--muted);font-weight:500}
+.why{font-size:14px;font-weight:600;margin-top:8px}.refuse{color:var(--muted);font-size:12px;margin-top:4px}
+svg text{font-family:var(--sans)}svg .num{font-family:var(--mono)}
+#transcript{flex:1;overflow:auto;display:flex;flex-direction:column}#transcript .rows{overflow:auto;flex:1}
+.tr{display:grid;grid-template-columns:38px 14px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);align-items:start;font-size:11.5px}.tr .t{color:var(--muted)}.tr .k{font-weight:700}.tr .body{min-width:0}.tr .body .nums{color:var(--muted);margin-top:2px}.tr.cur{background:#fff8e6;margin:0 -6px;padding:5px 6px;border-radius:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+#controls{display:flex;align-items:center;gap:10px;margin-bottom:6px}#controls input[type=range]{flex:1}#controls button{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}#controls select{font:inherit;border:1px solid var(--line2);border-radius:6px;padding:3px 6px;background:#fff}
+.clock{font-size:16px;font-weight:700;min-width:54px}footer{color:var(--faint);font-size:10.5px;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap}
+#legs .row{display:grid;grid-template-columns:52px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px;align-items:start}#legs .row .h{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding-top:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Edge Reader</h1>
+  <div class="seg" id="idxSeg"></div>
+  <div class="seg" id="daySeg"></div>
+  <div class="sub" id="meta"></div>
+  <div style="flex:1"></div>
+  <div class="sub">OI (option writers) + tape (futures aggressors) on <b>one spot axis</b> · OI in lakh contracts · tape in lots · <span class="spot">SPOT</span> / <span class="fut">FUT</span> always both</div>
+</header>
+<div class="grid">
+  <section class="card" id="answer">
+    <h2>The one read <span style="font-weight:500;text-transform:none;letter-spacing:0">— tape says when, OI says who</span></h2>
+    <div id="answerBody"></div>
+  </section>
+  <aside id="side">
+    <section class="card" id="legs" style="flex:0 0 auto">
+      <h2>The two legs · do they agree?</h2>
+      <div id="legsBody"></div>
+    </section>
+    <section class="card" id="transcript">
+      <h2>What it said today · newest first · READ · OI · TAPE</h2>
+      <div class="rows" id="transcriptRows"></div>
+    </section>
+  </aside>
+  <section class="card" id="axis">
+    <h2>One axis · <span class="ce">calls OI change (10 min)</span> ← strikes (spot) → <span class="pe">puts OI change</span> · centre: futures footprint of the last 5 min, mapped to spot by the live basis · <span class="b">buy</span>|<span class="s">sell</span> lots</h2>
+    <div id="axisSvg"></div>
+    <div class="legend"><span><b>likh rahe</b> OI up · <b>bhaag rahe</b> OI down · <b>×</b> = times normal ATM pace</span><span><b>pach rahi</b> absorbed · <b>khatam</b> exhausted · <b>deewar</b> stack · <b>khaali</b> pulled</span><span>★ big volume at one price (p99, adaptive)</span><span>trapped = OI written while OTM, now ITM</span></div>
+  </section>
+  <section class="card" id="strip">
+    <div id="controls">
+      <button id="play">▶ play</button>
+      <select id="speed"><option value="400">1 min / 0.4 s</option><option value="150" selected>1 min / 0.15 s</option><option value="60">1 min / 0.06 s</option></select>
+      <span class="clock num" id="clock">09:17</span>
+      <input type="range" id="slider" min="0" max="10" value="0">
+      <span class="sub" id="cover"></span>
+    </div>
+    <div id="stripSvg"></div>
+  </section>
+</div>
+<footer>
+  <span>[M] OI from chain snapshots (~10 s, OI steps ~every 63 s); tape from the Upstox 1-second book stream; futures mapped to spot by the basis measured that minute.</span>
+  <span>States are causal. READ words: TOP / BOTTOM (both legs agree the extreme holds), RUN (no wall + real aggressors), TEST (wall under attack: undecided), QUIET (it refuses to say). Population tables: combined/WEAVE.md.</span>
+</footer>
+<script>
+const DATA = /*__DATA__*/null;
+const S = { day: Object.keys(DATA)[0], idx: "NIFTY", mi: 0, playing: false, timer: null };
+const IDXS = ["NIFTY","BANKNIFTY"];
+const RDHIN = {TOP:"top tikega", BOTTOM:"low tikega", "TOP?":"top? (tape only)", "BOTTOM?":"low? (tape only)", RUN:"aur chalega", TEST:"deewar test ho rahi", QUIET:"kuch nahi kehna"};
+const D = () => DATA[S.day].idx[S.idx];
+const fmtL = n => n==null ? "?" : (Math.abs(n) >= 1e5 ? (n>0?"+":"") + (n/1e5).toFixed(1) + "L" : (n>0?"+":"") + Math.round(n/1e3) + "k");
+const fmtOI = n => n==null ? "?" : (n/1e5).toFixed(1) + "L";
+const fmtPx = n => n==null ? "?" : Math.round(n).toLocaleString("en-IN");
+const fmtD = n => n==null ? "?" : (n>0?"+":"") + Math.round(n);
+const fmtX = x => x==null ? "" : x.toFixed(1) + "×";
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const rdCls = r => "rd-" + r.replace("?","\\?");
+
+function init(){
+  document.getElementById("idxSeg").innerHTML = IDXS.map(i => `<button data-idx="${i}" class="${i===S.idx?"on":""}">${i}<span class="pill sm rd-NONE" id="sync-${i}">—</span></button>`).join("");
+  document.getElementById("idxSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; if(!DATA[S.day].idx[b.dataset.idx] || DATA[S.day].idx[b.dataset.idx].error) return; S.idx = b.dataset.idx; S.mi = Math.min(S.mi, D().minutes.length-1); render(); };
+  document.getElementById("daySeg").innerHTML = Object.keys(DATA).map(d => `<button data-day="${d}" class="${d===S.day?"on":""}">${d}</button>`).join("");
+  document.getElementById("daySeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; S.day = b.dataset.day; if(!DATA[S.day].idx[S.idx] || DATA[S.day].idx[S.idx].error) S.idx = "NIFTY"; S.mi = 0; render(); };
+  document.getElementById("slider").oninput = e => { S.mi = +e.target.value; render(); };
+  document.getElementById("play").onclick = togglePlay;
+  const h = Object.fromEntries(location.hash.replace(/^#/, "").split("&").filter(Boolean).map(kv => kv.split("=")));
+  if(h.day && DATA[h.day]) S.day = h.day; if(h.idx && IDXS.includes(h.idx) && DATA[S.day].idx[h.idx] && !DATA[S.day].idx[h.idx].error) S.idx = h.idx;
+  const m0 = D().minutes.findIndex(m => m.t === (h.t || "11:14")); S.mi = m0 > 0 ? m0 : 0;
+  render();
+}
+function togglePlay(){ S.playing = !S.playing; document.getElementById("play").textContent = S.playing ? "❚❚ pause" : "▶ play"; clearInterval(S.timer);
+  if(S.playing) S.timer = setInterval(() => { if(S.mi >= D().minutes.length-1){ togglePlay(); return; } S.mi++; render(); }, +document.getElementById("speed").value); }
+
+// ---------- derived ----------
+function legAt(d, side, k, mi){ const si = d.strikes.indexOf(k); if(si<0) return null; return d.legs[side][si][mi]; }
+function legBack(d, side, k, mi, w){ const si = d.strikes.indexOf(k); if(si<0) return null; const col = d.legs[side][si]; for(let j=mi-w;j<mi;j++){ if(j>=0 && col[j]) return {v:col[j], j}; } return null; }
+function ledger(d, mi, span){
+  const m = d.minutes[mi]; const atm = m.atm || d.strikes[0]; const step = d.step; const rows = [];
+  for(let i=-span;i<=span;i++){ const k = atm + i*step; const row = {k};
+    for(const side of ["ce","pe"]){ const now = legAt(d, side, k, mi); if(!now){ row[side]=null; continue; }
+      const back = legBack(d, side, k, mi, 10); const d10 = back ? now[0]-back.v[0] : null; const base = d.oi_base[side+":"+k]; const dday = base!=null ? now[0]-base : null;
+      let resid = null; if(back && back.v[1]!=null && now[1]!=null && back.v[3]!=null){ resid = (now[1]-back.v[1]) - back.v[3]*(m.spot - d.minutes[back.j].spot); }
+      const b = m.base ? m.base[side] : null; const x = (d10!=null && b) ? d10/b : null; let hin="?";
+      if(d10!=null && resid!=null){ if(x!=null && Math.abs(x)<0.3) hin="kuch nahi"; else if(d10>0) hin = resid<=0 ? "likh rahe" : "kharid rahe"; else hin = resid>0 ? "bhaag rahe" : "chhod rahe"; }
+      row[side] = {oi:now[0], ltp:now[1], d10, dday, hin, x}; }
+    rows.push(row); }
+  return {atm, rows};
+}
+function episodes(d, upto){ const eps=[]; let cur=null; for(let i=0;i<=upto;i++){ const m=d.minutes[i]; for(const r of m.weave){ const key=r.kind+"|"+r.read+"|"+r.oi+"|"+r.flow; if(cur&&cur.key===key&&m.m-cur.lastM<=2){cur.lastM=m.m;cur.n++;cur.lastT=m.t;continue;} cur={key,kind:r.kind,read:r.read,oi:r.oi,flow:r.flow,why:r.why,oi_phrase:r.oi_phrase,flow_phrase:r.flow_phrase,t:m.t,m:m.m,lastM:m.m,lastT:m.t,n:1,spot:m.spot,fut:m.fut}; eps.push(cur);} } return eps; }
+function lastRead(d, mi){ for(let i=mi;i>=0;i--){ const m=d.minutes[i]; if(m.weave.length) return {m, r:m.weave[0], i}; } return null; }
+
+// ---------- render ----------
+function render(){
+  const d = D(); const n = d.minutes.length; S.mi = Math.max(0, Math.min(S.mi, n-1)); const m = d.minutes[S.mi];
+  document.querySelectorAll("#idxSeg button").forEach(b => b.classList.toggle("on", b.dataset.idx===S.idx));
+  document.querySelectorAll("#daySeg button").forEach(b => b.classList.toggle("on", b.dataset.day===S.day));
+  const sl = document.getElementById("slider"); sl.max = n-1; sl.value = S.mi; document.getElementById("clock").textContent = m.t;
+  const dteTxt = d.dte===0 ? "expiry day" : d.dte + (d.dte===1?" day":" days") + " to expiry";
+  document.getElementById("meta").innerHTML = `${S.idx} · ${S.day} · expiry ${d.expiry} (${dteTxt}) · fut expiry ${d.fut_expiry||"?"} · step ${d.step}`;
+  document.getElementById("cover").textContent = `recorded ${d.coverage.first}–${d.coverage.last}`;
+  for(const i of IDXS){ const dd = DATA[S.day].idx[i]; const el = document.getElementById("sync-"+i); if(!dd||dd.error){ el.textContent="no data"; el.className="pill sm rd-NONE"; continue; }
+    const lr = lastRead(dd, Math.min(S.mi, dd.minutes.length-1)); if(lr && S.mi-lr.i<=15){ el.textContent=(lr.r.kind==="H"?"▲ ":"▼ ")+lr.r.read; el.className="pill sm "+rdCls(lr.r.read); } else { el.textContent="between"; el.className="pill sm rd-NONE"; } }
+  renderAnswer(d, m); renderLegs(d, m); renderAxis(d, m); renderStrip(d); renderTranscript(d);
+}
+function renderAnswer(d, m){
+  const el = document.getElementById("answerBody"); const w = m.weave[0]; const o = m.reads[0]; const t = m.tape; const f = t && t.reads && t.reads[0];
+  const basis = m.fut!=null ? m.fut - m.spot : null;
+  const px = `<span class="px"><span class="spot">${fmtPx(m.spot)} spot</span> <span class="fut" style="font-size:15px">· ${fmtPx(m.fut)} fut (${basis==null?"?":(basis>=0?"+":"")+Math.round(basis)})</span></span>`;
+  if(w){
+    el.innerHTML = `<div class="big"><span class="kind">${w.kind==="H"?"▲ AT THE HIGH":"▼ AT THE LOW"}</span> ${px} <span class="pill big ${rdCls(w.read)}">${w.read}</span> <span class="t">${RDHIN[w.read]||""} · ${m.t}</span></div>
+      <div class="why">${esc(w.why)}</div>
+      <div class="line"><span class="lbl">OI</span> <span class="pill oi-${w.oi}">${w.oi}</span> <span class="chip"><b>${esc(w.oi_phrase)}</b> ${o&&o.ce?`<span class="hin ce num">CE ${fmtL(o.ce.doi)} ${fmtX(o.ce.x)}</span>`:""} ${o&&o.pe?`<span class="hin pe num">PE ${fmtL(o.pe.doi)} ${fmtX(o.pe.x)}</span>`:""}</span></div>
+      <div class="line"><span class="lbl">tape</span> <span class="pill fl-${w.flow}">${w.flow}</span> <span class="chip"><b>${esc(w.flow_phrase)}</b> ${f?`<span class="hin num">3 min ${Math.round(f.vol3)} lots Δ ${fmtD(f.delta3)} · this min ${Math.round(f.v1)} Δ ${fmtD(f.d1)} · book ${Math.round(f.aq5)}/${Math.round(f.bq5)} · ${esc(f.quad)}</span>`:""}</span></div>`;
+  } else {
+    const lr = lastRead(d, S.mi); let since = "";
+    if(lr){ const dp = m.spot - lr.m.spot; since = `last read <b>${lr.m.t}</b> ${lr.r.kind==="H"?"▲ high":"▼ low"} <span class="pill ${rdCls(lr.r.read)}">${lr.r.read}</span> <span class="pill sm oi-${lr.r.oi}">${lr.r.oi}</span> <span class="pill sm fl-${lr.r.flow}">${lr.r.flow}</span> · spot since <b class="num">${fmtD(dp)}</b>`; }
+    el.innerHTML = `<div class="big"><span class="kind" style="color:var(--muted)">BETWEEN EXTREMES</span> ${px} <span class="pill big rd-QUIET">QUIET</span> <span class="t">kuch nahi kehna · ${m.t}</span></div>
+      <div class="refuse">It refuses to call a direction between extremes. ${since||""}</div>
+      <div class="line"><span class="lbl">tape</span> <span class="chip">this minute <b class="num">${t?Math.round(t.vol):"?"}</b> lots · Δ <b class="num ${t&&t.delta>=0?"b":"s"}">${t?fmtD(t.delta):"?"}</b> · CVD <b class="num">${t?fmtD(t.cvd):"?"}</b> · book ${t&&t.aq5!=null?Math.round(t.aq5):"?"}/${t&&t.bq5!=null?Math.round(t.bq5):"?"}</span>
+        <span class="lbl" style="margin-left:8px">OI</span> <span class="chip">fut ${m.futq?esc(m.futq.word):"?"} · walls <span class="ce">${m.walls&&m.walls.ce?m.walls.ce.k:"?"} CE</span> / <span class="pe">${m.walls&&m.walls.pe?m.walls.pe.k:"?"} PE</span> · EM ${m.straddle?"±"+Math.round(m.straddle.em/Math.sqrt(Math.max(1,d.dte)))+" today":"?"}</span></div>`;
+  }
+}
+function renderLegs(d, m){
+  const w = m.weave[0]; const el = document.getElementById("legsBody");
+  const agree = w ? (w.read==="TOP"||w.read==="BOTTOM" ? "AGREE — extreme holds" : w.read==="RUN" ? "AGREE — continuation" : w.read==="TEST" ? "DISAGREE — wall vs aggressors" : /\?/.test(w.read) ? "TAPE ONLY — OI silent" : "NO READ") : "no extreme";
+  const tr = m.trapped || {ce:[],pe:[]};
+  el.innerHTML = `<div class="row"><span class="h">verdict</span><div><b>${agree}</b></div></div>
+    <div class="row"><span class="h">who</span><div>${w?`<span class="pill oi-${w.oi}">${w.oi}</span> ${esc(w.oi_phrase)}`:"<span style='color:var(--faint)'>—</span>"}</div></div>
+    <div class="row"><span class="h">when</span><div>${w?`<span class="pill fl-${w.flow}">${w.flow}</span> ${esc(w.flow_phrase)}`:"<span style='color:var(--faint)'>—</span>"}</div></div>
+    <div class="row" style="border:0"><span class="h">trapped</span><div><span class="ce">${tr.ce.length?tr.ce.slice(0,2).map(t=>`<b class="num">${t.k}</b> ${fmtOI(t.trapped)}·${t.itm}ITM`).join(", "):"—"}</span> · <span class="pe">${tr.pe.length?tr.pe.slice(0,2).map(t=>`<b class="num">${t.k}</b> ${fmtOI(t.trapped)}·${t.itm}ITM`).join(", "):"—"}</span></div></div>`;
+}
+function renderAxis(d, m){
+  const span = 3; const L = ledger(d, S.mi, span); const rows = L.rows; const step = d.step;
+  const W = 1150, H = 520, top = 18, bot = 10; const pxTop = L.atm + span*step + step/2, pxBot = L.atm - span*step - step/2; const yOf = p => top + (H-top-bot)*(pxTop-p)/(pxTop-pxBot);
+  const cx = W/2, kW = 86, fpW = 150, barW = 150, oiW = 90; const xCE = cx - kW/2 - fpW, xPE = cx + kW/2 + fpW;
+  const basis = m.fut!=null ? m.fut - m.spot : 0;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  s += `<text x="${xCE-barW-oiW-10}" y="12" font-size="10" fill="#1d5fd1" font-weight="700" text-anchor="end">CALLS · who · ×</text><text x="${xCE-6}" y="12" font-size="10" fill="#1d5fd1" text-anchor="end">ΔOI 10m ◂</text><text x="${cx}" y="12" font-size="10" fill="#374151" text-anchor="middle" font-weight="700">strike (spot) · fut footprint 5 min</text><text x="${xPE+6}" y="12" font-size="10" fill="#d9710f">▸ ΔOI 10m</text><text x="${xPE+barW+oiW+10}" y="12" font-size="10" fill="#d9710f" font-weight="700">× · who · PUTS</text>`;
+  // strike rows
+  const maxD = Math.max(1, ...rows.flatMap(r => [r.ce?Math.abs(r.ce.d10||0):0, r.pe?Math.abs(r.pe.d10||0):0])); const maxOI = Math.max(1, ...rows.flatMap(r => [r.ce?r.ce.oi:0, r.pe?r.pe.oi:0]));
+  const g = m.gamma || []; const gmax = Math.max(0.0001, ...g);
+  for(const r of rows){ const y = yOf(r.k); const gi = g.length===7 ? g[Math.round((r.k-L.atm)/step)+3] : undefined; const shade = gi!=null ? 0.08+0.5*gi/gmax : 0.05;
+    s += `<line x1="${xCE-barW-oiW-20}" x2="${xPE+barW+oiW+20}" y1="${y}" y2="${y}" stroke="#eef0f3"/>`;
+    s += `<rect x="${cx-kW/2}" y="${y-11}" width="${kW}" height="22" rx="5" fill="rgba(71,85,105,${shade.toFixed(2)})"/><text x="${cx}" y="${y+4}" text-anchor="middle" class="num" font-size="12.5" font-weight="700" fill="#1f2937">${r.k}</text>`;
+    const wall = m.walls && ((m.walls.ce && m.walls.ce.k===r.k && "ce") || (m.walls.pe && m.walls.pe.k===r.k && "pe"));
+    for(const side of ["ce","pe"]){ const v = r[side]; const sign = side==="ce"?-1:1; const col = side==="ce"?"#1d5fd1":"#d9710f"; const soft = side==="ce"?"#dbe6fb":"#fbe7d2"; const x0 = side==="ce"?xCE:xPE;
+      if(!v){ s += `<text x="${x0+sign*8}" y="${y+4}" font-size="9.5" fill="#9aa3af" text-anchor="${side==="ce"?"end":"start"}">outside window</text>`; continue; }
+      const oiL = oiW*v.oi/maxOI; s += `<rect x="${side==="ce"?x0-barW-oiL:x0+barW}" y="${y-8}" width="${oiL}" height="16" fill="${soft}" rx="2"/>`;
+      const quiet = v.x==null || Math.abs(v.x)<0.3; const dl = barW*Math.min(1, Math.abs(v.d10||0)/maxD); const xd = side==="ce"?x0-dl:x0;
+      if(!quiet){ if(v.d10>0) s += `<rect x="${xd}" y="${y-6}" width="${dl}" height="12" fill="${col}" rx="2"/>`; else s += `<rect x="${xd}" y="${y-6}" width="${dl}" height="12" fill="none" stroke="#b91c1c" stroke-width="1.5" rx="2"/>`; }
+      s += `<text x="${x0-sign*4}" y="${y+4}" class="num" font-size="10.5" font-weight="${quiet?"400":"600"}" fill="${quiet?"#9aa3af":(v.d10>0?col:"#b91c1c")}" text-anchor="${side==="ce"?"end":"start"}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${fmtL(v.d10)}</text>`;
+      const xw = side==="ce" ? x0-barW-oiW-12 : x0+barW+oiW+12;
+      const tr = (m.trapped && m.trapped[side]||[]).find(t=>t.k===r.k);
+      s += `<text x="${xw}" y="${y-1}" font-size="10.5" fill="#1f2937" text-anchor="${side==="ce"?"end":"start"}"><tspan class="num" font-weight="600">${v.x!=null?fmtX(v.x):""}</tspan> <tspan fill="#6b7280">${v.hin}</tspan></text>`;
+      s += `<text x="${xw}" y="${y+10}" font-size="9" fill="#9aa3af" text-anchor="${side==="ce"?"end":"start"}" class="num">OI ${fmtOI(v.oi)}${tr?` <tspan fill="#b45309" font-weight="600">· trapped ${fmtOI(tr.trapped)} (${tr.itm} ITM)</tspan>`:` · day ${fmtL(v.dday)}`}</text>`;
+      if(wall===side){ const xl = side==="ce" ? x0-barW-oiW-2 : x0+barW+oiW+2-56; s += `<rect x="${xl}" y="${y-19}" width="56" height="11" rx="5" fill="${col}"/><text x="${xl+28}" y="${y-11}" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">${side==="ce"?"CALL WALL":"PUT WALL"}</text>`; }
+    }
+  }
+  // footprint of the last 5 minutes, mapped to spot by the basis of each minute
+  const mins = d.minutes.slice(Math.max(0, S.mi-4), S.mi+1).filter(x => x.tape); const lad = {}; const bucket = step/25; // 2 pts NIFTY, 4 pts BANKNIFTY
+  for(const x of mins){ const b = x.fut!=null ? x.fut - x.spot : basis; for(const [p,bq,sq] of x.tape.ladder){ const ps = Math.round((p - b)/bucket)*bucket; const r = lad[ps] || (lad[ps]=[0,0,false]); r[0]+=bq; r[1]+=sq; } for(const bp of x.tape.bigpx){ const ps = Math.round((bp.p-b)/bucket)*bucket; if(lad[ps]) lad[ps][2]=true; } }
+  const keys = Object.keys(lad).map(Number).filter(p => p<=pxTop && p>=pxBot); const vmax = Math.max(1, ...keys.map(p => lad[p][0]+lad[p][1])); const rowH = Math.max(3, (H-top-bot)*bucket/(pxTop-pxBot));
+  for(const p of keys){ const y = yOf(p); const [bq,sq,big] = lad[p]; const bw = (fpW-14)*bq/vmax, sw = (fpW-14)*sq/vmax;
+    s += `<rect x="${cx-kW/2-bw-2}" y="${y-rowH/2+0.5}" width="${bw}" height="${rowH-1}" fill="#15803d" opacity="0.85"/><rect x="${cx+kW/2+2}" y="${y-rowH/2+0.5}" width="${sw}" height="${rowH-1}" fill="#b91c1c" opacity="0.85"/>`;
+    if(bq+sq >= 0.25*vmax){ s += `<text x="${cx-kW/2-bw-5}" y="${y+3}" font-size="8.5" class="num" fill="#0f5132" text-anchor="end">${Math.round(bq)}</text><text x="${cx+kW/2+sw+5}" y="${y+3}" font-size="8.5" class="num" fill="#7f1d1d">${Math.round(sq)}</text>`; }
+    if(big) s += `<text x="${cx+kW/2+sw+28}" y="${y+3}" font-size="9" fill="#b45309" font-weight="700">★</text>`; }
+  // spot and fut lines + extreme band
+  const ys = yOf(m.spot); s += `<line x1="${xCE-barW-oiW-6}" x2="${xPE+barW+oiW+6}" y1="${ys}" y2="${ys}" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="${xCE-barW-oiW-6}" y="${ys-9}" width="172" height="16" rx="4" fill="#111"/><text x="${xCE-barW-oiW-6+86}" y="${ys+3}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" class="num">SPOT ${fmtPx(m.spot)} · FUT ${fmtPx(m.fut)}</text>`;
+  const w = m.weave[0]; const o = m.reads[0];
+  if(o){ const yb0 = yOf(Math.max(...o.band))-11, yb1 = yOf(Math.min(...o.band))+11; const col = w && /TOP|BOTTOM/.test(w.read) ? "#15803d" : w && w.read==="RUN" ? "#b91c1c" : w && w.read==="TEST" ? "#b45309" : "#64748b"; s += `<rect x="${cx-kW/2-3}" y="${Math.min(yb0,yb1)}" width="${kW+6}" height="${Math.abs(yb1-yb0)}" rx="7" fill="none" stroke="${col}" stroke-width="2"/>`; }
+  s += `<text x="${W-4}" y="${H-2}" font-size="8.5" fill="#9aa3af" text-anchor="end">footprint rows = ${bucket}-pt buckets of futures price minus that minute's basis (fut − spot = ${basis>=0?"+":""}${Math.round(basis)})</text></svg>`;
+  document.getElementById("axisSvg").innerHTML = s;
+}
+function renderStrip(d){
+  const W = 1540, H = 140, padL = 50, padR = 70, top = 8, hPx = 86, hBar = 30; const ms = d.minutes; const n = ms.length;
+  const x = i => padL + (W-padL-padR)*i/(n-1); const lo = Math.min(...ms.map(m=>m.spot)), hi = Math.max(...ms.map(m=>m.spot)); const y = p => top + hPx - hPx*(p-lo)/(hi-lo||1);
+  const cv = ms.map(m => m.tape ? m.tape.cvd : null).filter(v=>v!=null); const cmin = Math.min(...cv), cmax = Math.max(...cv); const yc = c => top + hPx - hPx*(c-cmin)/(cmax-cmin||1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  for(let hh=10; hh<=15; hh++){ const i = ms.findIndex(m => m.m >= hh*60); if(i>=0) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${top}" y2="${top+hPx+hBar+4}" stroke="#eef0f3"/><text x="${x(i)}" y="${H-2}" font-size="9" fill="#9aa3af" text-anchor="middle">${hh}:00</text>`; }
+  s += `<text x="${padL-6}" y="${y(hi)+4}" font-size="9" fill="#6b7280" text-anchor="end" class="num">${fmtPx(hi)}</text><text x="${padL-6}" y="${y(lo)+4}" font-size="9" fill="#6b7280" text-anchor="end" class="num">${fmtPx(lo)}</text>`;
+  const path = (a,b,f) => { let out=""; let pen=false; for(let i=a;i<=b;i++){ const v=f(ms[i]); if(v==null){pen=false;continue;} out += `${pen?"L":"M"}${x(i).toFixed(1)},${v.toFixed(1)}`; pen=true; } return out; };
+  s += `<path d="${path(0,n-1,m=>y(m.spot))}" fill="none" stroke="#d1d5db" stroke-width="1.2"/><path d="${path(0,S.mi,m=>y(m.spot))}" fill="none" stroke="#111" stroke-width="1.6"/>`;
+  s += `<path d="${path(0,n-1,m=>m.tape?yc(m.tape.cvd):null)}" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.5"/><path d="${path(0,S.mi,m=>m.tape?yc(m.tape.cvd):null)}" fill="none" stroke="#d97706" stroke-width="1.3"/>`;
+  const cur = ms[S.mi]; if(cur.tape) s += `<text x="${W-padR+4}" y="${yc(cur.tape.cvd)+3}" font-size="9" fill="#d97706">CVD ${fmtD(cur.tape.cvd)}</text>`;
+  const eps = episodes(d, S.mi);
+  for(const e of eps){ if(e.read==="QUIET") continue; const i = ms.findIndex(m => m.m===e.m); const col = /TOP|BOTTOM/.test(e.read)?"#15803d":e.read==="RUN"?"#b91c1c":"#b45309";
+    const yy = e.kind==="H" ? y(e.spot)-14 : y(e.spot)+14; s += `<rect x="${x(i)-3}" y="${yy-3}" width="6" height="6" fill="${col}" rx="1"><title>${e.t} ${e.kind} ${e.read} (${e.oi} / ${e.flow})</title></rect>`;
+    if(e === eps[eps.length-1]) s += `<text x="${x(i)}" y="${e.kind==="H"?yy-6:yy+13}" font-size="8.5" fill="${col}" text-anchor="middle" font-weight="700">${e.read}</text>`; }
+  const yb = top + hPx + 6; const dmax = Math.max(1, ...ms.map(m=>m.tape?Math.abs(m.tape.delta):0));
+  ms.forEach((m,i) => { if(!m.tape) return; const h = hBar/2*Math.abs(m.tape.delta)/dmax; const w = Math.max(1,(W-padL-padR)/n-0.5); s += `<rect x="${x(i)-w/2}" y="${m.tape.delta>=0 ? yb+hBar/2-h : yb+hBar/2}" width="${w}" height="${h}" fill="${m.tape.delta>=0?"#15803d":"#b91c1c"}" opacity="${i>S.mi?0.2:0.8}"/>`; });
+  s += `<text x="${padL-6}" y="${yb+hBar/2+3}" font-size="8.5" fill="#6b7280" text-anchor="end">Δ 1m</text><line x1="${x(S.mi)}" x2="${x(S.mi)}" y1="${top-4}" y2="${top+hPx+hBar+8}" stroke="#f59e0b" stroke-width="1.5"/></svg>`;
+  document.getElementById("stripSvg").innerHTML = s;
+}
+function renderTranscript(d){
+  const eps = episodes(d, S.mi).filter(e => e.read!=="QUIET").reverse();
+  document.getElementById("transcriptRows").innerHTML = eps.map((e,i) => `<div class="tr ${i===0?"cur":""}"><span class="t num">${e.t}${e.n>1?"–"+e.lastT:""}</span><span class="k">${e.kind==="H"?"▲":"▼"}</span>
+    <div class="body"><div><span class="pill ${rdCls(e.read)}">${e.read}</span> <span class="pill sm oi-${e.oi}">${e.oi}</span> <span class="pill sm fl-${e.flow}">${e.flow}</span> <span style="color:var(--muted)">· <span class="spot">${fmtPx(e.spot)}</span> / <span class="fut">${fmtPx(e.fut)}</span></span></div>
+    <div class="nums">${esc(e.why)}</div></div></div>`).join("") || "<div class='sub'>no reads yet</div>";
+}
+init();
+</script>
+</body>
+</html>

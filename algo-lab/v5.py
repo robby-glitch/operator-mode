@@ -26,18 +26,22 @@ REGISTERED BEFORE ANY ROW WAS COMPUTED (7 Nov; the frames seen were one NIFTY da
            AVWAP disarms. After a trigger the leg must be accepted outside again before another.
            (1.5 = legs.TREND_Z · 1.0 = legs.Z_INSIDE, "the band is the trend's home" · the bar shape is READ-V2 §E's.)
   LEGAL    Jarvis's market state at that minute reads TREND the same way (spec 2026-11-06 §5: a with-trend pullback is
-           legal in TREND at any volatility). 09:45 <= t < 15:00 (her practice). One trade at a time.
+           legal in TREND at any volatility). 10:00 <= t < 15:00 (her 7 Nov 04:00 rule "after 10 am, once the bands are
+           formed"; was 09:45 until then, before any forward row). One trade at a time.
   EXPRESS  BUY the trend side at ATM (spec §5: TREND -> buy the pullback). Her with-trend SALE (the other side, one step
            ITM) is priced on the same minutes and logged on the row as `alt`: recorded, never traded (both ways, §1h).
   STOP     On the future, intrabar on 1-min bars: AVWAP - d * 0.25 sigma at entry, sigma frozen (RIDE §2's poke).
   TRAIL    The line follows the anchored VWAP (AVWAP now - d * 0.25 sigma at entry) and only moves toward price.
   EXITS    The line · an opposite TREND leg (the demo's PALAT exit) · 15:00.
-  CARD     Ten reads at the decision minute, each with / against / none / unread for the trade's direction, in four
-           families that vote by the majority of their reads (one family, one vote: five of the ten are option OI):
+  CARD     Fourteen reads at the decision minute (ten on 7 Nov 01:00; four micro reads and BANKNIFTY added 7 Nov 03:30 on
+           her "can we add that", before the first forward day), each with / against / none / unread for the trade's
+           direction, in five families that vote by the majority of their reads (one family, one vote):
              options OI    Sides · writers +-7 · trapped writers · wall ahead · the §1d fronts (RIDE's OI check)
              futures flow  speed · effort per point (lam_x >= 2, legs.FAST's x2 convention) · the fut-OI story
              handshake     the last answer
-             cross-index   all three
+             cross-index   all three · BANKNIFTY's 5-min move
+             micro         the book's top-5 depth lean · option sweeps (senses, 5 min) · the surface's skew change (15
+                           min) · India VIX's change (15 min)   -- signs in BOOK_LEAN's note; features.micro_rows
            The card NEVER gates. A row is "HM+" when (families with) - (families against) >= 2, else "HM".
   PREDICTIONS  P1 all rows (HM and HM+): futures points summed > 0 at n >= 20.
                P2 HM+ rows make more Rs per lot per trade than HM rows, judged at >= 15 rows each.
@@ -65,11 +69,23 @@ import v4 as V4      # _quote_after: the exit fill, the same one v4 uses
 
 V5_FROM = "2026-11-09"
 IDX = "NIFTY"
-ARM_Z, HOME_Z, POKE, ANCHOR_MIN, OPEN_AT = 1.5, 1.0, 0.25, 9, "09:45"
+ARM_Z, HOME_Z, POKE, ANCHOR_MIN, OPEN_AT = 1.5, 1.0, 0.25, 9, "10:00"     # 7 Nov 04:00, her "after 10 am": was 09:45
 EFFORT_X, STRONG_BY = 2.0, 2
 FAMILY = {"options OI": ("sides", "wf7", "trapped", "wall_ahead", "front"), "futures flow": ("speed", "effort", "fut_oi"),
-          "handshake": ("answer",), "cross-index": ("all3",)}
+          "handshake": ("answer",), "cross-index": ("all3", "bnf"), "micro": ("book", "sweeps", "skew", "vix")}
 FLIP = {"with": "against", "against": "with"}
+BOOK_LEAN, SWEEP_WIN = 0.2, 5     # 7 Nov (her "can we add that"): the fifth family, from features.micro_rows. Signs, registered
+                                  # before any forward row: book  top-5 depth leaning the trade's way by >= 0.2 of itself (oi-lab's
+                                  # "a stacked bid at a low is a warning" says the sign may be the other way: forward decides) ·
+                                  # sweeps  net option sweeps over 5 min, buyers of the trade-side option minus the other side ·
+                                  # skew  the surface's b over 15 min: puts richer (b falling) is with a down trade ·
+                                  # vix  over 15 min: falling is with an up trade · bnf  BANKNIFTY's 5-min move with the trade.
+
+
+def _sign(v, d, dead=0.0):
+    if v is None:
+        return "unread"
+    return "with" if d * v > dead else "against" if d * v < -dead else "none"
 
 
 def anchored(per, i0, i):
@@ -86,9 +102,18 @@ def anchored(per, i0, i):
     return av, math.sqrt(max(0.0, svpp / sv - av * av))
 
 
-def card(p, d):
-    """The ten reads at minute row p for a trade in direction d. Jarvis's count is signed for the leg's lean (jarvis.count)."""
+def card(p, d, per=None, i=None):
+    """The reads at minute row p for a trade in direction d (fourteen, in five families; per + i give the sweeps their
+    5-min window). Jarvis's count is signed for the leg's lean (jarvis.count)."""
     lean, out = p.get("lean"), {}
+    mc = p.get("micro") or {}
+    out["book"] = _sign((mc.get("book") or {}).get("top5"), d, BOOK_LEAN)
+    win = [x.get("micro") or {} for x in (per[max(0, i - SWEEP_WIN + 1):i + 1] if per is not None and i is not None else [p])]
+    sw = [m["sweeps"] for m in win if m.get("sweeps")]
+    out["sweeps"] = "unread" if not sw else _sign(sum((s[0] - s[1]) - (s[2] - s[3]) for s in sw), d)
+    out["skew"] = _sign(mc.get("skew15"), d)          # b falling = puts richer = with a down trade (d = -1)
+    out["vix"] = _sign(mc.get("vix15"), -d)
+    out["bnf"] = _sign(mc.get("bnf5"), d)
     got = {k: (s, tx) for k, s, tx in (p.get("pieces") or ())}
     for k in ("sides", "wf7", "trapped", "wall_ahead", "speed", "fut_oi", "answer", "all3"):
         s, tx = got.get(k, (None, ""))
@@ -213,7 +238,7 @@ def run_day(o, P=None):
             ka0, aopt, _ = D.pick_strike("sell_itm", d, atm, step)
             ka, qa = D.nearest_quoted(o, mins[i + 1], ka0, aopt, "bid", step, P.get("fallback_steps", 0))
             qb = V4._quote_after(o, jx, ka, aopt, "ask")[0] if qa else None
-            c = card(p, d)
+            c = card(p, d, per, i)
             fam = families(c)
             margin = sum(v == "with" for v in fam.values()) - sum(v == "against" for v in fam.values())
             r_fut = d * (p["fc"] - stop0)
@@ -293,6 +318,8 @@ def insample(first, last):
         L.append(f"  {r['day']} {r['setup']:3s} {r['dir']} +{r['opt']}{r['strike']} {r['entry_t']}→{r['exit_t']} fut {r['fut_pts']:+,.0f} · "
                  f"Rs/lot {r['rs'] / r['lots']:+,.0f} (sold alt {r['alt']['rs_lot'] if r['alt'] else '—'}) · leg from {r['anchor']['t0']} "
                  f"{r['anchor']['leg_pts']} pts · session z {r['anchor']['session_z']} · {r['state']} · margin {r['margin']:+d} · {r['exit_why']}")
+    with open(os.path.join(out_dir, "v5_insample_rows.jsonl"), "w", encoding="utf-8") as f:     # the Algo tab's seen rows
+        f.writelines(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows)
     with open(os.path.join(out_dir, "v5_insample.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n" + "\n".join(L))

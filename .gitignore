@@ -1,0 +1,33 @@
+# Nested repos with their own GitHub remotes (tapemap/ -> robby-glitch/tapemap);
+# adding them here would store only a gitlink, not their contents.
+tapemap/
+.claude/
+.claude-flow/
+.superpowers/
+
+# Generated output
+graphify-out/
+
+# Logs / tooling state
+*.log
+ngrok*.log
+
+# Secrets — never commit broker/bot credentials
+.upstox_token
+.upstox_token.bak
+.upstox_app.json
+.dhan_token
+.dhan_client
+.env
+.env.*
+!.env.example
+telegr/
+keys/*
+!keys/README.md
+
+# Rebuildable caches
+cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp

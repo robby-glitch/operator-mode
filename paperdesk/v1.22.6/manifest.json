@@ -1,0 +1,84 @@
+{
+  "manifest_version": 3,
+  "name": "PaperDesk \u2014 Paper Trading for Kite",
+  "version": "1.22.6",
+  "description": "Risk-free paper trading practice on Zerodha Kite. Simulated orders only \u2014 never places a real trade. All data stays in your browser.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://kite.zerodha.com/*",
+    "https://api.kite.trade/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://kite.zerodha.com/*"
+      ],
+      "js": [
+        "src/ws-tap.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://kite.zerodha.com/*"
+      ],
+      "js": [
+        "src/core.js",
+        "src/charges.js",
+        "src/quotes.js",
+        "src/engine.js",
+        "src/bands.js",
+        "src/flow.js",
+        "src/chain.js",
+        "src/tape.js",
+        "src/replay.js",
+        "src/hold.js",
+        "src/auto.js",
+        "src/diag.js",
+        "src/panel-css.js",
+        "src/stats.js",
+        "src/strategy.js",
+        "src/ui.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://kite.zerodha.com/*"
+      ],
+      "js": [
+        "src/chart-draw.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://kite.zerodha.com/*"
+      ],
+      "js": [
+        "src/chart-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "PaperDesk"
+  }
+}

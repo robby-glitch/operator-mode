@@ -1,0 +1,617 @@
+/* PaperDesk panel — scoped inside a shadow root, so nothing here can leak
+   into Kite's own styles and Kite's CSS can't reach in. Deliberately dark and
+   amber-badged so it never reads as a real Kite order window. */
+
+:host {
+  position: fixed !important;
+  top: 0; left: 0; width: 0; height: 0;
+  margin: 0; padding: 0; border: 0;
+  z-index: 2147483000;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* PALETTE (revised 1.18.0)
+ *
+ * Two problems were measured in the 1.17.0 palette and fixed here.
+ *
+ * 1. CONTRAST. --fg3 was #6b7a8d: 4.06:1 on --bg and 3.69:1 on --bg2, below the
+ *    4.5:1 minimum — and it carried .pd-sub, .dim and every 9px label, i.e. the
+ *    smallest text in a tool used for six hours a day. Now #8593a5, which
+ *    measures 5.69 / 5.17 / 4.56 on bg / bg2 / bg3.
+ *    White on the old --buy #4184f3 was 3.61:1 and on --sell #ff5b5b was
+ *    3.04:1, making the BUY and SELL captions the LEAST readable text in the
+ *    panel. Deepened to #3068c9 (5.32) and #c9302c (5.33) — same blue/red
+ *    convention, now legible.
+ *
+ * 2. OVERLOADED MEANING. Green meant three different things at once: price up,
+ *    signal favourable, and OI increased. On one row you could see a green LTP
+ *    beside a red "SELL zone" beside a green "OI +2.1%" and have to decode each
+ *    one separately. Green and red are now reserved for P&L direction ONLY.
+ *    Signal state gets its own channel: --sig-go / --sig-wait / --sig-no, which
+ *    are deliberately NOT the P&L greens and reds.
+ */
+.pd-root {
+  --bg: #14181f;
+  --bg2: #1b212b;
+  --bg3: #232b37;
+  --line: #2e3846;
+  --fg: #e6edf5;
+  --fg2: #9aa8ba;
+  --fg3: #8593a5;          /* was #6b7a8d — failed contrast at 9px */
+  --fg4: #6b7a8d;          /* decorative only: separators, disabled glyphs */
+  --buy: #3068c9;          /* button fill, white text passes at 5.32:1 */
+  --sell: #c9302c;         /* button fill, white text passes at 5.33:1 */
+  --buy-ink: #6ba3ff;      /* the same idea as text on a dark surface */
+  --sell-ink: #ff8a85;
+  --up: #26a69a;           /* P&L POSITIVE — and nothing else */
+  --down: #ef5350;         /* P&L NEGATIVE — and nothing else */
+  --accent: #f0a500;
+
+  /* Signal channel — never used for money. */
+  --sig-go: #7cc4ff;       /* setup valid / in pocket */
+  --sig-wait: #d0a24c;     /* warming, unknown, needs confirmation */
+  --sig-no: #b06ad6;       /* refusal — distinct from a losing-money red */
+
+  position: fixed;
+  z-index: 2147483000;
+  top: 80px;
+  right: 24px;
+  width: 420px;
+  height: 560px;
+  min-width: 340px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+  resize: both;
+}
+
+.pd-root.pd-collapsed { height: auto !important; min-height: 0; resize: none; }
+.pd-root.pd-collapsed .pd-tabs,
+.pd-root.pd-collapsed .pd-body,
+.pd-root.pd-collapsed .pd-foot { display: none; }
+/* Collapsing the panel is what she does to SEE THE CHART — which is exactly
+ * when a zone touch matters most. Before 1.18.0 the toasts were absolutely
+ * positioned inside the panel at bottom:34px, so collapsing it to ~40px tall
+ * stacked them on top of the header, and there was no persistent read of
+ * market state at all. The state bar and the toasts both survive collapse now;
+ * only the tabs and the tables go. */
+.pd-root.pd-collapsed .pd-state { display: flex; border-bottom: none; }
+.pd-root.pd-collapsed .pd-toasts {
+  position: static; margin: 0; padding: 4px 8px 8px; bottom: auto;
+}
+
+/* ---------- header ---------- */
+
+.pd-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  user-select: none;
+  flex: 0 0 auto;
+}
+.pd-head:active { cursor: grabbing; }
+
+.pd-brand { font-weight: 700; letter-spacing: .2px; font-size: 12px; }
+.pd-badge {
+  background: var(--accent); color: #1a1200;
+  font-size: 9px; font-weight: 800; letter-spacing: .8px;
+  padding: 2px 5px; border-radius: 3px;
+}
+/* VIEW ONLY is a BUTTON: click hands the engine to this tab (1.21.0). */
+.pd-badge.claim { cursor: pointer; text-decoration: underline dotted; }
+.pd-badge.claim:hover { filter: brightness(1.25); }
+
+.pd-spacer { flex: 1; }
+
+.pd-equity { text-align: right; line-height: 1.2; }
+.pd-equity b { font-size: 13px; font-weight: 650; display: block; }
+.pd-equity span { font-size: 10px; color: var(--fg2); }
+
+.pd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); flex: 0 0 auto; }
+.pd-dot.ok { background: var(--up); }
+.pd-dot.warn { background: var(--accent); }
+.pd-dot.bad { background: var(--down); }
+
+.pd-iconbtn {
+  background: none; border: 1px solid transparent; color: var(--fg2);
+  width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+  font-size: 13px; line-height: 1; display: grid; place-items: center;
+  font-family: inherit;
+}
+.pd-iconbtn:hover { background: var(--bg3); color: var(--fg); }
+.pd-iconbtn.on { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- tabs ---------- */
+
+/* TAB BAR — rebuilt in 1.18.0.
+ *
+ * Measured failure: at the default 420px width, 9 tabs with `flex:1` got
+ * 44.9px each (36.9px of content box after padding). "Positions 2" needs
+ * 52.6px, so the count badge wrapped to a second line on Orders, Positions and
+ * Holdings — the bar rendered 41px tall with single-word tabs vertically
+ * centred and multi-word tabs sitting high. It looked broken because it was.
+ *
+ * Fix: tabs size to their CONTENT (flex none) and the strip scrolls
+ * horizontally if it overflows, so a narrow panel degrades to a scroll instead
+ * of a wrap. white-space:nowrap makes wrapping impossible by construction.
+ */
+.pd-tabs {
+  display: flex; gap: 0; background: var(--bg2);
+  border-bottom: 1px solid var(--line); flex: 0 0 auto;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;                  /* the row is short; a bar would eat it */
+}
+.pd-tabs::-webkit-scrollbar { height: 0; }
+.pd-tab {
+  flex: 0 0 auto; padding: 7px 9px; background: none; border: none;
+  color: var(--fg2); font-size: 11px; font-weight: 500; cursor: pointer;
+  border-bottom: 2px solid transparent; font-family: inherit;
+  white-space: nowrap;                    /* never wrap a label under its badge */
+  display: inline-flex; align-items: center; gap: 4px; line-height: 1.4;
+}
+.pd-tab:hover { color: var(--fg); }
+.pd-tab.active { color: var(--fg); border-bottom-color: var(--buy-ink); }
+.pd-tab:focus-visible { outline: 2px solid var(--buy-ink); outline-offset: -2px; }
+.pd-tab .n {
+  display: inline-block; background: var(--bg3); color: var(--fg2);
+  border-radius: 8px; padding: 0 5px; font-size: 9px; margin-left: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* A count of zero is noise — dim it rather than shout it. */
+.pd-tab .n.zero { opacity: .45; }
+
+/* ---------- body ---------- */
+
+.pd-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+.pd-body::-webkit-scrollbar { width: 8px; }
+.pd-body::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 4px; }
+
+.pd-pane { display: none; padding: 8px; }
+.pd-pane.active { display: block; }
+
+.pd-empty { color: var(--fg3); text-align: center; padding: 28px 12px; font-size: 11px; }
+
+/* ---------- search ---------- */
+
+.pd-searchwrap { position: relative; margin-bottom: 8px; }
+.pd-input, .pd-select {
+  width: 100%; background: var(--bg2); border: 1px solid var(--line);
+  color: var(--fg); border-radius: 5px; padding: 6px 8px;
+  font-size: 12px; font-family: inherit; outline: none;
+}
+.pd-input:focus, .pd-select:focus { border-color: var(--buy); }
+.pd-input::placeholder { color: var(--fg3); }
+
+.pd-results {
+  position: absolute; left: 0; right: 0; top: 100%; margin-top: 3px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 5px;
+  max-height: 230px; overflow: auto; z-index: 20;
+  box-shadow: 0 10px 26px rgba(0,0,0,.5);
+}
+.pd-results:empty { display: none; }
+.pd-res {
+  padding: 6px 8px; cursor: pointer; display: flex; gap: 8px; align-items: baseline;
+  border-bottom: 1px solid var(--bg);
+}
+.pd-res:hover, .pd-res.sel { background: var(--bg3); }
+.pd-res .sym { font-weight: 600; font-size: 11px; }
+.pd-res .meta { color: var(--fg3); font-size: 10px; margin-left: auto; }
+
+/* ---------- rows ---------- */
+
+.pd-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-bottom: 1px solid var(--bg2);
+  position: relative;
+}
+.pd-row:hover { background: var(--bg2); }
+.pd-row .col { min-width: 0; }
+.pd-row .grow { flex: 1; min-width: 0; }
+.pd-sym {
+  font-weight: 600; font-size: 11.5px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pd-sub { color: var(--fg3); font-size: 9.5px; }
+.pd-right { text-align: right; white-space: nowrap; }
+.pd-ltp { font-variant-numeric: tabular-nums; font-size: 12px; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.muted { color: var(--fg2); }
+.dim { color: var(--fg3); }
+
+/* Row actions were `display:none` until hover — invisible until you had already
+ * committed to moving the mouse there, and they shifted the row's layout when
+ * they appeared. Now always present, just quiet until the row is hovered or
+ * something inside it has keyboard focus. */
+.pd-actions { display: flex; gap: 4px; opacity: .55; transition: opacity .12s; }
+.pd-row:hover .pd-actions,
+.pd-actions:focus-within { opacity: 1; }
+
+.pd-btn {
+  border: none; border-radius: 3px; padding: 3px 8px; cursor: pointer;
+  font-size: 10px; font-weight: 700; font-family: inherit; color: #fff;
+}
+.pd-btn.buy { background: var(--buy); }
+.pd-btn.sell { background: var(--sell); }
+.pd-btn.ghost { background: var(--bg3); color: var(--fg2); font-weight: 500; }
+.pd-btn.ghost:hover { color: var(--fg); }
+.pd-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pd-btn:focus-visible, .pd-iconbtn:focus-visible {
+  outline: 2px solid var(--buy-ink); outline-offset: 1px;
+}
+
+/* Hold-to-confirm: entry friction that scales with how far outside the plan the
+ * trade is. The fill is driven by a CSS custom property the UI animates. */
+.pd-btn.holding { position: relative; overflow: hidden; }
+.pd-btn.holding::after {
+  content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.28);
+  width: var(--hold, 0%); transition: width .08s linear; pointer-events: none;
+}
+
+.pd-tag {
+  font-size: 8.5px; font-weight: 700; letter-spacing: .3px;
+  padding: 1px 4px; border-radius: 3px; text-transform: uppercase;
+}
+.pd-tag.OPEN { background: #2a3f5f; color: #8fb8ff; }
+.pd-tag.COMPLETE { background: #1e3a34; color: #5fd0bd; }
+.pd-tag.CANCELLED { background: #33333a; color: #9a9aa8; }
+.pd-tag.REJECTED { background: #45242a; color: #ff8f8f; }
+.pd-tag.BUY { background: #1c3560; color: #7fb0ff; }
+.pd-tag.SELL { background: #4a2020; color: #ff9b9b; }
+.pd-tag.CNC, .pd-tag.MIS, .pd-tag.NRML { background: var(--bg3); color: var(--fg2); }
+
+/* ---------- summary strip ---------- */
+
+.pd-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+  border-radius: 6px; overflow: hidden; margin-bottom: 8px;
+}
+.pd-cell { background: var(--bg2); padding: 6px 7px; }
+.pd-cell .k { color: var(--fg3); font-size: 9px; text-transform: uppercase; letter-spacing: .4px; }
+.pd-cell .v { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- order pad ---------- */
+
+.pd-modal {
+  position: absolute; inset: 0; background: rgba(8, 11, 15, .72);
+  display: none; align-items: center; justify-content: center; padding: 14px;
+  z-index: 40; backdrop-filter: blur(2px);
+}
+.pd-modal.open { display: flex; }
+.pd-card {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+  width: 100%; max-height: 100%; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.6);
+}
+.pd-card-head {
+  padding: 9px 11px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px;
+}
+.pd-card-body { padding: 11px; }
+.pd-card-foot {
+  padding: 10px 11px; border-top: 1px solid var(--line);
+  display: flex; gap: 8px; align-items: center;
+}
+.pd-card-foot .pd-btn { padding: 7px 14px; font-size: 11px; flex: 1; }
+
+.pd-seg { display: flex; background: var(--bg); border-radius: 5px; padding: 2px; gap: 2px; }
+.pd-seg button {
+  flex: 1; background: none; border: none; color: var(--fg2); cursor: pointer;
+  padding: 5px 4px; border-radius: 4px; font-size: 10.5px; font-weight: 600;
+  font-family: inherit;
+}
+.pd-seg button:hover { color: var(--fg); }
+.pd-seg button.active { background: var(--bg3); color: var(--fg); }
+.pd-seg.side button.active[data-v="BUY"] { background: var(--buy); color: #fff; }
+.pd-seg.side button.active[data-v="SELL"] { background: var(--sell); color: #fff; }
+
+.pd-field { margin-bottom: 9px; }
+.pd-field > label {
+  display: block; color: var(--fg3); font-size: 9.5px;
+  text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px;
+}
+.pd-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.pd-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+
+.pd-note {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+  padding: 7px 8px; font-size: 10.5px; color: var(--fg2); line-height: 1.5;
+}
+.pd-note b { color: var(--fg); font-weight: 600; }
+.pd-note .r { float: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+.pd-err { color: var(--down); font-size: 10.5px; min-height: 14px; }
+
+/* ---------- settings ---------- */
+
+.pd-sec { margin-bottom: 12px; }
+.pd-sec > h4 {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .6px;
+  color: var(--fg3); margin-bottom: 6px; font-weight: 700;
+}
+/* UPPERCASE LEAK (fixed 1.18.0). text-transform inherits, so a .pd-sub written
+ * inside a section heading was rendered in caps — the Market Reads subtitle
+ * came out as two lines of shouting Hinglish across the widest part of the
+ * panel. Headings stay uppercase; anything nested inside them does not. */
+.pd-sec > h4 .pd-sub,
+.pd-sec > h4 span:not(.pd-tag) {
+  text-transform: none; letter-spacing: 0; font-size: 10px; color: var(--fg4);
+}
+.pd-line {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0;
+  border-bottom: 1px solid var(--bg2);
+}
+.pd-line label { flex: 1; color: var(--fg2); font-size: 11px; }
+.pd-line input[type="number"], .pd-line input[type="time"], .pd-line select {
+  width: 92px; background: var(--bg2); border: 1px solid var(--line);
+  color: var(--fg); border-radius: 4px; padding: 3px 6px;
+  font-size: 11px; font-family: inherit; text-align: right;
+}
+.pd-line input[type="checkbox"] { accent-color: var(--buy); width: 14px; height: 14px; }
+
+.pd-warn {
+  background: #2b2213; border: 1px solid #4a3a18; color: #f0c674;
+  border-radius: 5px; padding: 7px 8px; font-size: 10.5px; line-height: 1.5;
+}
+
+table.pd-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+table.pd-tbl th {
+  text-align: right; color: var(--fg3); font-weight: 600; padding: 3px 4px;
+  font-size: 9px; text-transform: uppercase;
+}
+table.pd-tbl th:first-child { text-align: left; }
+table.pd-tbl td { padding: 2px 4px; text-align: right; }
+table.pd-tbl td:first-child { text-align: left; color: var(--fg2); }
+table.pd-tbl input {
+  width: 62px; background: var(--bg2); border: 1px solid var(--line);
+  color: var(--fg); border-radius: 3px; padding: 2px 4px;
+  font-size: 10px; text-align: right; font-family: inherit;
+}
+
+/* ---------- foot ---------- */
+
+.pd-foot {
+  flex: 0 0 auto; padding: 5px 9px; border-top: 1px solid var(--line);
+  background: var(--bg2); display: flex; align-items: center; gap: 8px;
+  font-size: 9.5px; color: var(--fg3);
+}
+
+/* ---------- toast ---------- */
+
+.pd-toasts {
+  position: absolute; left: 9px; right: 9px; bottom: 34px;
+  display: flex; flex-direction: column; gap: 5px; pointer-events: none; z-index: 50;
+}
+.pd-toast {
+  background: var(--bg3); border: 1px solid var(--line); border-left: 3px solid var(--buy);
+  border-radius: 4px; padding: 6px 9px; font-size: 10.5px; color: var(--fg);
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  animation: pdin .16s ease-out;
+}
+.pd-toast.err { border-left-color: var(--down); }
+.pd-toast.good { border-left-color: var(--up); }
+@keyframes pdin { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- reopen bubble ---------- */
+
+.pd-bubble {
+  position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
+  background: var(--accent, #f0a500); color: #1a1200;
+  border: none; border-radius: 20px; padding: 8px 14px;
+  font: 700 11px/1 "Inter", system-ui, sans-serif; letter-spacing: .3px;
+  cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+
+/* ============================================================
+   STATE BAR (new in 1.18.0)
+   ============================================================
+   The 1.17.0 header made equity the single largest, boldest element in the
+   panel, with today's P&L right under it. For a trader whose stated goals are
+   "trade my plan without fear" and "hold winners calmly", that put the fear
+   number in the position of greatest visual weight and left the questions that
+   actually drive a decision — what sigma, how deep, what DTE, how late, how
+   many trades already — either buried in 9px grey text or absent entirely.
+
+   This strip inverts that. It is always on screen (it survives collapse), it
+   is the widest thing in the panel, and it answers: can I trade right now?
+   ============================================================ */
+
+.pd-state {
+  display: flex; align-items: stretch; gap: 0;
+  background: var(--bg2); border-bottom: 1px solid var(--line);
+  flex: 0 0 auto; font-variant-numeric: tabular-nums;
+}
+.pd-state .cell {
+  padding: 5px 8px; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; min-width: 0;
+}
+.pd-state .cell:last-child { border-right: none; }
+.pd-state .k {
+  font-size: 8.5px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--fg4); line-height: 1.3;
+}
+.pd-state .v { font-size: 12px; font-weight: 650; line-height: 1.25; white-space: nowrap; }
+.pd-state .v.sm { font-size: 11px; font-weight: 600; }
+
+/* The verdict cell is the hero — it gets the space the equity number used to. */
+.pd-state .verdict { flex: 1; min-width: 0; }
+.pd-state .verdict .v {
+  font-size: 13px; font-weight: 700; letter-spacing: .2px;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pd-state .verdict .why {
+  font-size: 9.5px; color: var(--fg3); line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.sig-go { color: var(--sig-go); }
+.sig-wait { color: var(--sig-wait); }
+.sig-no { color: var(--sig-no); }
+
+.pd-state.go { box-shadow: inset 3px 0 0 var(--sig-go); }
+.pd-state.wait { box-shadow: inset 3px 0 0 var(--sig-wait); }
+.pd-state.no { box-shadow: inset 3px 0 0 var(--sig-no); }
+
+/* Expiry day and the post-cutoff window are the two strongest refusals in the
+   backtest, so they colour the whole strip rather than hiding in one cell. */
+.pd-state.danger { background: #2b2213; }
+.pd-state.danger .k { color: #b08b4a; }
+
+/* Trade counter: the number that matters when the failure mode is overtrading. */
+.pd-count { display: flex; gap: 3px; align-items: center; }
+.pd-pip {
+  width: 7px; height: 7px; border-radius: 2px; background: var(--bg3);
+  border: 1px solid var(--line);
+}
+.pd-pip.used { background: var(--fg3); border-color: var(--fg3); }
+.pd-pip.over { background: var(--down); border-color: var(--down); }
+
+/* ---------- footer health chip ---------- */
+
+.pd-health {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  background: none; border: 1px solid transparent; border-radius: 3px;
+  padding: 1px 5px; font: inherit; font-size: 9.5px; color: var(--fg3);
+  font-family: inherit;
+}
+.pd-health:hover { background: var(--bg3); color: var(--fg); }
+.pd-health:focus-visible { outline: 2px solid var(--buy-ink); outline-offset: 1px; }
+.pd-health .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
+.pd-health.warn .dot { background: var(--accent); }
+.pd-health.bad .dot { background: var(--down); }
+.pd-health.bad { color: var(--down); font-weight: 600; }
+
+/* ---------- diagnostics pane ---------- */
+
+.pd-diag { display: flex; flex-direction: column; gap: 6px; }
+.pd-check {
+  display: flex; gap: 7px; align-items: flex-start;
+  padding: 7px 8px; border-radius: 5px; background: var(--bg);
+  border: 1px solid var(--line); border-left-width: 3px;
+}
+.pd-check.ok { border-left-color: var(--up); opacity: .72; }
+.pd-check.warn { border-left-color: var(--accent); }
+.pd-check.bad { border-left-color: var(--down); }
+.pd-check .body { flex: 1; min-width: 0; }
+.pd-check .t { font-weight: 650; font-size: 11px; }
+.pd-check .d { color: var(--fg2); font-size: 10.5px; line-height: 1.5; margin-top: 2px; }
+.pd-check .f {
+  color: var(--accent); font-size: 10.5px; line-height: 1.5; margin-top: 3px;
+}
+.pd-check .f b { color: var(--accent); font-weight: 700; }
+.pd-diagsum {
+  display: flex; gap: 10px; align-items: center; padding: 2px 0 6px;
+  font-size: 10.5px; color: var(--fg3);
+}
+
+/* ---------- refusal ledger ---------- */
+
+.pd-ledger { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.pd-refusal {
+  font-size: 9.5px; padding: 2px 6px; border-radius: 3px;
+  background: #2a2135; color: #cf9ff0; border: 1px solid #3d2f4d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- inline journal editor (replaces window.prompt) ---------- */
+
+.pd-jrnl textarea {
+  width: 100%; min-height: 58px; resize: vertical;
+  background: var(--bg); border: 1px solid var(--line); color: var(--fg);
+  border-radius: 5px; padding: 6px 8px; font: inherit; font-size: 11.5px;
+  outline: none;
+}
+.pd-jrnl textarea:focus { border-color: var(--buy-ink); }
+
+/* ==========================================================================
+   RECOVERED 1.20.0 — these were dropped when panel-css.js was extracted into
+   panel.css in 1.18.0. Nothing referenced them in CSS, so nothing failed at
+   build time; the markup simply rendered unstyled. Three features looked
+   broken and nobody noticed until the user ran a replay and found the control
+   strip stacked vertically down the left edge of Kite:
+
+     .pd-rstrip / .pd-rs-*   the replay control strip
+     .pd-oimeter*            the Trending OI needle
+     .pd-ch-*                the option-chain table
+
+   A test now asserts every pd- class the UI emits has a rule here.
+   ========================================================================== */
+
+/* ---------- option chain ---------- */
+
+.pd-ch-tbl { table-layout: fixed; }
+.pd-ch-tbl th, .pd-ch-tbl td {
+  font-size: 9.5px; padding: 2px 3px; text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.pd-ch-tbl th:first-child, .pd-ch-tbl td:first-child { text-align: right; color: var(--fg2); }
+.pd-ch-k {
+  text-align: center !important; font-weight: 700; color: var(--fg);
+  background: var(--bg2); border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+}
+.pd-ch-atm td { border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.pd-ch-atm .pd-ch-k { color: var(--accent); }
+.pd-ch-px { cursor: pointer; color: var(--fg); }
+.pd-ch-px:hover { background: var(--bg3); color: var(--buy); text-decoration: underline; }
+/* ---------- session replay control strip ---------- */
+
+.pd-rstrip {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+  z-index: 2147483001;
+  display: flex; align-items: center; gap: 8px;
+  background: #14181f; color: #e6edf5;
+  border: 1px solid #2e3846; border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 10px 34px rgba(0,0,0,.4);
+  font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+}
+.pd-rs-play {
+  width: 30px; height: 30px; border: none; border-radius: 6px;
+  background: #f0a500; color: #1a1200; font-size: 12px; font-weight: 800;
+  cursor: pointer; display: grid; place-items: center; font-family: inherit;
+}
+.pd-rs-speeds { display: flex; gap: 3px; }
+.pd-rs-speeds button {
+  border: none; border-radius: 4px; background: #232b37; color: #9aa8ba;
+  font: 700 10px/1 inherit; font-family: inherit; padding: 6px 7px; cursor: pointer;
+}
+.pd-rs-speeds button.on { background: #4184f3; color: #fff; }
+.pd-rs-bm {
+  border: none; background: none; color: #9aa8ba; cursor: pointer;
+  font-size: 13px; padding: 2px 3px; font-family: inherit;
+}
+.pd-rs-bm:hover { color: #fff; }
+.pd-rstrip input[type="range"] { width: 170px; accent-color: #f0a500; }
+.pd-rs-clock { text-align: right; line-height: 1.25; min-width: 66px; }
+.pd-rs-clock b { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+.pd-rs-clock span { font-size: 10px; font-variant-numeric: tabular-nums; }
+.pd-rs-clock .up { color: #26a69a; }
+.pd-rs-clock .down { color: #ef5350; }
+.pd-rs-exit {
+  border: none; background: none; color: #6b7a8d; cursor: pointer;
+  font-size: 10.5px; font-family: inherit; padding: 2px 4px;
+}
+.pd-rs-exit:hover { color: #ef5350; }
+.pd-rstrip { cursor: grab; user-select: none; }
+.pd-rstrip button, .pd-rstrip input { cursor: pointer; }
+.pd-rstrip input[type="range"] { cursor: ew-resize; }
+/* trending OI meter */
+.pd-oimeter { position: relative; height: 10px; border-radius: 5px; margin: 2px 0 3px;
+  background: linear-gradient(to right, #ef5350 0%, #3a2a2d 42%, #2a3a35 58%, #26a69a 100%); }
+.pd-oimeter-mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #6b7a8d; }
+.pd-oimeter-needle { position: absolute; top: -3px; width: 4px; height: 16px; border-radius: 2px;
+  background: #f0a500; box-shadow: 0 0 6px rgba(240,165,0,.8); }

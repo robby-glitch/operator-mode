@@ -1,0 +1,13 @@
+{
+  "name": "paperdesk",
+  "version": "1.20.0",
+  "private": true,
+  "description": "PaperDesk — Chrome MV3 paper trading + market reading overlay for Zerodha Kite. Dev tooling only; the extension itself has no dependencies and no build step.",
+  "scripts": {
+    "test": "./run-tests.sh",
+    "css": "node tools/build-css.js"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  }
+}

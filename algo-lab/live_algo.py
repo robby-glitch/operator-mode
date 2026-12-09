@@ -32,6 +32,9 @@ import chainx          # noqa: E402
 import features        # noqa: E402  chdir to tapemap: jarvis reads data/ by relative path
 import algo_tg         # noqa: E402  her Telegram: each event once, with the reason (A254)
 import v4              # noqa: E402  the market-state line (6 Nov), from v4.V4_FROM
+import v5              # noqa: E402  the anchored-VWAP line (7 Nov), from v5.V5_FROM
+import v6              # noqa: E402  SIGMA (7 Nov), from v6.V6_FROM
+import v7              # noqa: E402  ONE (17 Nov), from v7.V7_FROM
 
 OPEN_AT, CLOSE_AT = "09:16", "15:45"   # 09:15's minute is readable at 09:16; F&O trades to 15:40
 LAG_S = 25                             # seconds past the minute: the frame's 20 s grace, then the chain's last snapshot
@@ -139,7 +142,9 @@ def slim(r):
     return {"idx": r["idx"], "setup": r["setup"], "side": r["side"], "legs": shadow.legs(r), "entry_t": r["entry_t"],
             "exit_t": r["exit_t"], "entry": round(entry, 2), "now": round(now, 2), "prem_pts": round(r["prem_pts"], 1),
             "rs_lot": round(shadow.per_lot(r)), "R": r["R"], "stop": r.get("stop_last", r.get("stop_fut")), "lots": r["lots"],
-            "exit": r["exit_why"], "fallback": r.get("fallback")}
+            "exit": r["exit_why"], "fallback": r.get("fallback"),
+            "dir": r.get("dir"), "entry_fc": r.get("entry_fc"), "exit_fc": r.get("exit_fc"), "stop0": r.get("stop_fut"),
+            "target": r.get("target_fut"), "fut_pts": r.get("fut_pts")}            # 7 Nov: the tab's chart markers
 
 
 def snapshot(day, rho, upto=None):
@@ -175,6 +180,14 @@ def snapshot(day, rho, upto=None):
     if day >= v4.V4_FROM:                                      # 6 Nov: Jarvis's zone cards, only once known (v4.py)
         for o in objs.values():
             put("v4", *v4.run_day(o))
+    if day >= v5.V5_FROM and "NIFTY" in objs:                  # 7 Nov: the anchored-VWAP pullback, NIFTY only (v5.py)
+        put("v5", *v5.run_day(objs["NIFTY"]))
+    if day >= v6.V6_FROM:                                      # 7 Nov: SIGMA, her VWAP-sigma engine (v6.py)
+        for o in objs.values():
+            put("v6", *v6.run_day(o))
+    if day >= v7.V7_FROM and v7.IDX in objs:                   # 17 Nov: ONE, v4's fade + v6's pullback behind gates (v7.py)
+        put("v7", *v7.run_day(objs[v7.IDX]))
+    out["chart"] = {i: shadow.chart(o) for i, o in objs.items()}   # 7 Nov: today's 3-min bars + VWAP / sigma for the tab
     return out
 
 

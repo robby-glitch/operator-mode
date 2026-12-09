@@ -16,6 +16,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRESH_MIN, DAY_CAP, GAP_S = 15, 30, 1.1      # [I]; GAP_S: Telegram asks for about one message a second to one chat
+TG_LINES = ("demo_sell", "demo_buy", "v2", "v3", "v4")     # 7 Nov: the lines Telegram speaks for (v5 / v6: the tab only)
 CHIP = {"ENTRY": "GHUSA", "EXIT": "NIKLA", "BADA": "BADA MOVE", "REFUSED": "CHHODA · LEG CHAL RAHA", "FAILED": "FILL NAHI"}
 SETUP = {"A": "first-hour trend ride", "B": "afternoon fresh leg", "C": "zone fade", "R": "premium fly",
          "ZW": "v4 zone with-trend", "ZF": "v4 zone fade", "ZR": "v4 zone band to band"}
@@ -76,6 +77,8 @@ def notes(snap, seen=frozenset()):
     """[(keys, minute, text)]: one message per (minute, kind, index, setup), from the events not yet in `seen`."""
     g = {}
     for ln, s in (snap.get("lines") or {}).items():
+        if ln not in TG_LINES:
+            continue                                  # 7 Nov: v5 / v6 show on the Algo tab only; Telegram unchanged (her call)
         for e in s.get("events") or []:
             key = f"{ln}|{e['kind']}|{e['idx']}|{e['setup']}|{e['t']}"
             if key not in seen and e["kind"] in CHIP:

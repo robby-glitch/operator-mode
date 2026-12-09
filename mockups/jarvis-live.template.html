@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS · Live Desk · Mon 07 Dec 2026</title>
+<style>
+:root{
+  --ground:#0b0d0f;
+  --panel:#0f1215;
+  --panel2:#13171b;
+  --rule:#20262c;
+  --rule2:#2c343c;
+  --ink:#e8ebee;
+  --muted:#9aa3ad;
+  --dim:#828b95;
+  --up:#3ddc97;
+  --down:#fb7d8e;
+  --range:#7d8894;
+  --warn:#e0a63f;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{padding:0 0 18px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);font-weight:600}
+
+/* ── rail ── */
+.rail{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--panel);position:sticky;top:0;z-index:40}
+.mark{font-size:11px;letter-spacing:.26em;font-weight:700;white-space:nowrap}
+.mark i{color:var(--warn);font-style:normal}
+.rail .when{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+.chips{display:flex;gap:5px;margin-left:auto;justify-content:flex-end;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule2);border-radius:2px;padding:3px 7px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.chip b{font-family:var(--mono);font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:var(--range);flex:0 0 auto}
+.chip.ok .dot{background:var(--up)}
+.chip.bad{border-color:#4a3220;background:#191209}
+.chip.bad .dot{background:var(--warn)}
+
+/* ── hero ── */
+.hero{display:grid;grid-template-columns:216px minmax(0,1fr) 286px;border-bottom:1px solid var(--rule)}
+.hero>section{padding:12px 14px}
+.hero>section+section{border-left:1px solid var(--rule)}
+
+/* board */
+.board-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.board-list{display:flex;flex-direction:column}
+.inst{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:1px 8px;padding:6px 8px 7px;text-align:left;width:100%;border:1px solid transparent;border-radius:1px}
+.inst+.inst{margin-top:1px}
+.inst:hover{background:#14181c}
+.inst[aria-pressed="true"]{background:#151a1f;border-color:var(--rule2)}
+.inst .nm{grid-area:1/1;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-self:center}
+.inst[aria-pressed="true"] .nm{color:var(--ink)}
+.inst .st{grid-area:2/1;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.inst .st.u{color:var(--up)}.inst .st.d{color:var(--down)}.inst .st.c{color:var(--warn)}
+.inst .px{grid-area:1/2;font-family:var(--mono);font-size:13.5px;text-align:right;align-self:center}
+.inst .chg{grid-area:2/2;font-family:var(--mono);font-size:10px;text-align:right;align-self:center}
+.inst .sub{grid-area:3/1/4/3;display:flex;align-items:center;gap:6px;margin-top:5px}
+.rng{position:relative;flex:1;height:2px;background:#242b32}
+.rng i{position:absolute;left:0;top:0;bottom:0;background:#3a444e}
+.rng b{position:absolute;top:-3px;width:2px;height:8px;background:var(--ink)}
+.rng-lbl{font-family:var(--mono);font-size:8.5px;color:var(--dim);white-space:nowrap;min-width:38px;text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}
+
+/* now */
+.now{display:flex;flex-direction:column;gap:9px;min-width:0}
+.now-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.eyebrow{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:4px}
+.action{font-size:46px;line-height:.92;font-weight:600;letter-spacing:-.03em;display:flex;align-items:center;gap:9px}
+.action .arrow{font-size:26px;line-height:1}
+.action .sml{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--dim)}
+.px-big{text-align:right}
+.px-big .n{font-family:var(--mono);font-size:32px;line-height:1;letter-spacing:-.03em}
+.px-big .d{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:4px}
+.px-big .basis{font-family:var(--mono);font-size:9.5px;color:var(--dim);margin-top:1px}
+.now-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule2);padding:1px 6px;border-radius:2px;font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+.tag b{color:var(--ink);font-weight:500}
+.tag.w{border-color:#4a3220;color:var(--warn);background:#191209}
+
+.trig{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.trig>div{background:var(--panel2);padding:7px 9px 8px}
+.trig>div:first-child{grid-column:1/-1}
+.trig .k{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.trig .v{font-family:var(--mono);font-size:11px;margin-top:3px;line-height:1.4;color:var(--ink)}
+.trig .v.sm{font-size:10.5px;line-height:1.5;color:var(--muted)}
+.trig .v em{font-style:normal;color:var(--warn)}
+.gauge{margin-top:7px}
+.gbar{position:relative;height:4px;background:#242b32}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--warn);opacity:.9}
+.gbar u{position:absolute;top:-3px;width:1px;height:10px;background:#6a747e}
+.glab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-top:3px;gap:8px}
+
+/* gate */
+.gate{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gate-h{display:flex;align-items:center;gap:8px}
+.gate-word{font-size:15px;letter-spacing:.04em;font-weight:600}
+.gate-word.un{color:var(--warn)}
+.gate-word.cf{color:var(--up)}
+.gate-word.nt{color:var(--range)}
+.gate-why{font-size:10.5px;color:var(--muted);line-height:1.45}
+.ev{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.ev .p{border:1px solid var(--rule2);padding:3px 4px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.ev .p span{font-size:7.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .p b{font-family:var(--mono);font-size:8.5px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.p.with{border-color:#1d4a3a}.p.with b{color:var(--up)}
+.p.against{border-color:#4c2a33}.p.against b{color:var(--down)}
+.p.blind{border-color:#4a3a1f;background:repeating-linear-gradient(45deg,#171310 0 3px,#1a120d 3px 6px)}.p.blind b{color:var(--warn)}
+.p.flat b{color:var(--dim)}
+.tally{display:flex;align-items:baseline;gap:11px;font-family:var(--mono);font-size:9.5px;color:var(--dim)}
+.tally b{color:var(--ink);font-weight:500;font-size:11.5px}
+.wordcap{font-size:9.5px;color:var(--dim);border-top:1px solid var(--rule);padding-top:7px;margin-top:auto}
+.wordcap b{color:var(--muted);font-weight:500}
+
+/* ── tape ── */
+.tape-wrap{padding:10px 16px 4px;border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#0d1013,#0b0d0f)}
+.tape-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.tape-head .r{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.jump{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px dotted var(--rule2)}
+.jump:hover{color:var(--ink);border-color:var(--ink)}
+.jump[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tape{position:relative;height:212px;cursor:crosshair;touch-action:none;outline:none}
+.tape:focus-visible{box-shadow:inset 0 0 0 1px var(--rule2)}
+.tape svg{position:absolute;left:0;right:0;top:0;height:calc(100% - 16px);width:100%;display:block}
+.ribbon{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;border-top:1px solid var(--rule);background:#0e1114}
+.ribbon i{flex:1 1 0;min-width:0}
+.axis{position:relative;height:15px;margin-top:1px}
+.axis span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:9px;color:var(--dim)}
+.legend{display:flex;gap:13px;align-items:center;margin-top:5px;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:6px;margin-right:4px;vertical-align:middle}
+
+/* ── lower ── */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 318px}
+.lower>section{padding:12px 16px}
+.lower>section+section{border-left:1px solid var(--rule)}
+.log-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:5px}
+.log{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:46px 104px minmax(0,1fr) 108px;gap:10px;padding:6px 6px 6px 0;border-top:1px solid #171d23;align-items:baseline;position:relative}
+.row:first-child{border-top:0}
+.row .t{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.row .w{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .w.u{color:var(--up)}.row .w.d{color:var(--down)}.row .w.r{color:var(--range)}
+.row .w.uu{color:var(--up)}.row .w.dd{color:var(--down)}
+.row .w.c{color:var(--warn)}
+.row .why{font-size:10.5px;color:var(--muted);line-height:1.42;min-width:0}
+.row .out{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:right;white-space:nowrap}
+.row.cur{background:#13181d;box-shadow:inset 2px 0 0 var(--ink)}
+.row.past{opacity:.74}
+.note{grid-column:3/-1;font-size:10.5px;color:var(--ink);line-height:1.45;border-left:1px solid var(--rule2);padding-left:9px;margin-top:4px}
+.note em{color:var(--warn);font-style:normal}
+
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.block h4{margin:0 0 6px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.miss{display:flex;flex-direction:column;gap:6px}
+.miss div{font-size:10px;line-height:1.45;color:var(--muted);padding-left:9px;position:relative}
+.miss div:before{content:"";position:absolute;left:0;top:4px;width:4px;height:4px;background:var(--warn)}
+.miss b{color:var(--ink);font-weight:500}
+.levels{width:100%;border-collapse:collapse;table-layout:fixed}
+.levels td{padding:4px 0;border-top:1px solid #171d23;font-size:10.5px;color:var(--muted);vertical-align:baseline}
+.levels tr:first-child td{border-top:0}
+.levels td:first-child{padding-right:8px}
+.levels td:last-child{text-align:right;font-family:var(--mono);color:var(--ink);font-size:11px;white-space:nowrap}
+.levels td small{display:block;font-size:8.5px;color:var(--dim);letter-spacing:.04em;font-family:var(--mono)}
+.levels td.lv{color:var(--warn)}
+
+/* footer */
+.foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border-top:1px solid var(--rule);margin-top:0}
+.foot div{background:var(--panel);padding:10px 14px 12px}
+.foot h5{margin:0 0 4px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.foot p{margin:0;font-size:10px;line-height:1.5;color:var(--muted)}
+.foot p b{color:var(--ink);font-weight:500}
+
+/* responsive */
+@media(max-width:1080px){
+  .hero{grid-template-columns:190px minmax(0,1fr)}
+  .hero>section:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule)}
+  .lower{grid-template-columns:1fr}
+  .lower>section+section{border-left:0;border-top:1px solid var(--rule)}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media(min-width:821px) and (max-width:1080px){
+  .gate{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:7px 18px;align-items:start}
+  .gate-h,.gate-why,.gate .tally{grid-column:1}
+  .gate .ev{grid-column:2;grid-row:1/4;align-self:center}
+  .gate .wordcap{grid-column:1/-1}
+}
+@media(max-width:820px){
+  .rail .when{display:none}
+  .chip.vix{display:none}
+  .hero{grid-template-columns:1fr}
+  .hero>section+section{border-left:0;border-top:1px solid var(--rule)}
+  .board-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+  .inst+.inst{margin-top:0}
+  .action{font-size:38px}.px-big .n{font-size:28px}
+  .gate{display:flex;flex-direction:column;align-items:stretch}
+  .gate .ev{grid-column:auto;grid-row:auto;grid-template-columns:repeat(8,1fr)}
+  .row{grid-template-columns:44px 92px minmax(0,1fr)}
+  .row .out{display:none}
+  .tape{height:170px}
+  .foot{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .board-list{display:flex;flex-direction:column}
+  .inst+.inst{margin-top:1px}
+  .trig{grid-template-columns:1fr}
+  .gate .ev{grid-template-columns:repeat(4,1fr)}
+  .rail{flex-wrap:wrap;gap:8px}
+  .mark{font-size:10px;letter-spacing:.2em}
+  .chips{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .now-top{grid-template-columns:1fr;gap:8px}
+  .px-big{text-align:left;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .px-big .n{font-size:26px}
+  .px-big .d,.px-big .basis{margin-top:0}
+  .action{font-size:40px}
+}
+</style>
+</head>
+<body>
+<!--
+THESIS — A shift log with one decision pinned to it. Not a dashboard of indicators.
+Category default (candles, a TREND/RANGE badge in a corner, a legend of toggles) makes a stale
+label and a live position look equally official. Here the LEAN you hold is the largest object on
+screen; the day-type word is demoted to a caption; and the minutes the machine could not see are
+drawn as holes in the tape, proportional to their length.
+OWN-WORLD — Composite-desk instrument: graphite ground, hairline rules, no shadow, no glow.
+Direction carries green/rose. Damage carries amber hatch. Everything else stays neutral.
+One sans for labels, mono for every number. Confirmed = solid, unconfirmed = washed out.
+-->
+
+<header class="rail">
+  <span class="mark">JARVIS <i>//</i> LIVE DESK</span>
+  <span class="when">MON 07 DEC 2026 · NSE/BSE</span>
+  <div class="chips">
+    <span class="chip"><i class="dot"></i>live from <b>10:17</b></span>
+    <span class="chip ok"><i class="dot"></i>feed back <b>14:40</b></span>
+    <span class="chip bad"><i class="dot"></i>blind <b>46 min</b></span>
+    <span class="chip bad"><i class="dot"></i>vix <b>14.97</b> −0.52</span>
+  </div>
+</header>
+
+<div class="hero">
+  <section>
+    <div class="board-h"><span class="lbl">Instrument</span><span class="lbl num" style="letter-spacing:0">chg fr 10:19</span></div>
+    <div class="board-list" id="board"></div>
+  </section>
+
+  <section class="now">
+    <div class="now-top">
+      <div style="min-width:0">
+        <div class="eyebrow">Lean you hold · <span class="num" id="nowclock">14:57</span><span id="livenote" style="color:var(--dim)"> · live</span></div>
+        <div class="action" id="action">LONG <span class="arrow up">▲</span></div>
+        <div class="now-sub" id="actionsub"></div>
+      </div>
+      <div class="px-big">
+        <div class="n" id="px">—</div>
+        <div class="d" id="chg">—</div>
+        <div class="basis" id="basis">—</div>
+      </div>
+    </div>
+
+    <div class="trig">
+      <div>
+        <div class="k">What kills it · its own line</div>
+        <div class="v sm" id="kill">—</div>
+      </div>
+      <div>
+        <div class="k">What would confirm it</div>
+        <div class="v" id="confirm">—</div>
+      </div>
+      <div>
+        <div class="k">Cost of waiting</div>
+        <div class="v" id="cost">—</div>
+        <div class="gauge" id="gauge" hidden>
+          <div class="gbar"><i id="gfill"></i><u id="gtick"></u></div>
+          <div class="glab"><span id="gleft">—</span><span id="gright">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gate">
+    <div class="gate-h">
+      <span class="gate-word un" id="gateword">UNCONFIRMED</span>
+      <span class="tag" id="gategrade" style="margin-left:auto">—</span>
+    </div>
+    <div class="gate-why" id="gatewhy">—</div>
+    <div class="tally" id="tally"></div>
+    <div class="ev" id="ev"></div>
+    <div class="wordcap">the word it prints tonight: <b id="wordnow">—</b></div>
+  </section>
+</div>
+
+<div class="tape-wrap">
+  <div class="tape-head">
+    <span class="lbl">The tape · drag to scrub</span>
+    <span class="lbl num" id="taperange" style="letter-spacing:0;color:var(--dim)">—</span>
+    <div class="r" id="jumps"></div>
+  </div>
+  <div class="tape" id="tape" tabindex="0" role="slider" aria-label="session time" aria-valuemin="0" aria-valuemax="389">
+    <svg id="svg" aria-hidden="true">
+      <defs>
+        <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="#0e1114"/><line x1="0" y1="0" x2="0" y2="6" stroke="#2a2114" stroke-width="2"/>
+        </pattern>
+      </defs>
+      <g id="g-blind"></g><g id="g-grid"></g><g id="g-level"></g><g id="g-price"></g><g id="g-marks"></g><g id="g-head"></g>
+    </svg>
+    <div class="ribbon" id="ribbon"></div>
+  </div>
+  <div class="axis" id="axis"></div>
+  <div class="legend">
+    <span><i style="background:#3a434d"></i>range</span>
+    <span><i style="background:rgba(61,220,151,.92)"></i>trend ▲ confirmed</span>
+    <span><i style="background:rgba(61,220,151,.3)"></i>▲ unconfirmed</span>
+    <span><i style="background:rgba(251,125,142,.92)"></i>trend ▼ confirmed</span>
+    <span><i style="background:rgba(251,125,142,.3)"></i>▼ unconfirmed</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#171310 0 3px,#2a2114 3px 6px)"></i>no book</span>
+    <span><i style="background:#2a323a"></i>rebuilt</span>
+  </div>
+</div>
+
+<div class="lower">
+  <section>
+    <div class="log-h">
+      <span class="lbl">What it said, and what the tape did</span>
+      <span class="lbl num" style="letter-spacing:0;color:var(--dim)">30m = move 30 min after the line</span>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section class="side">
+    <div class="block">
+      <h4><span>What it could not see</span><span class="num" style="letter-spacing:0;color:var(--dim)" id="misscount">—</span></h4>
+      <div class="miss" id="miss"></div>
+    </div>
+    <div class="block">
+      <h4><span>Levels that matter</span><span class="num" style="letter-spacing:0;color:var(--dim)">spot · fut</span></h4>
+      <table class="levels" id="levels"></table>
+    </div>
+  </section>
+</div>
+
+<div class="foot">
+  <div><h5>Why the lean leads</h5><p>The <b>word</b> lags by design — it needs a pullback to hold before it will name a trend. The <b>lean</b> is what you actually hold. Today the lean went long at <b>12:28</b>; the word never did.</p></div>
+  <div><h5>Why the holes are drawn</h5><p>A blind minute is not a gap in a chart, it is <b>the machine not knowing</b>. The bands are scaled to the real outage: <b>46 min</b> at 13:54, and the whole <b>09:15–10:17</b> morning rebuilt from the chain.</p></div>
+  <div><h5>Why the line is amber</h5><p>The level the read rests on changes colour when price is on the wrong side of it — <b>held</b>, <b>reclaimed</b>, <b>lost</b>. A level with no state is a number, not a decision.</p></div>
+  <div><h5>What this is not</h5><p>No hit rate, no win rate, no confidence score. It prints <b>rows and levels</b>. The verdict belongs to the operator on the desk, not to the panel.</p></div>
+</div>
+
+<script>
+const D = __DATA__;
+const MIN = t => (+t.slice(0,2))*60 + (+t.slice(3,5));
+const T0 = MIN("09:15"), T1 = MIN("15:44");
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt = (n,d=2)=> n==null||isNaN(n) ? "—" : Number(n).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const intf = n => n==null||isNaN(n) ? "—" : Math.round(n).toLocaleString("en-IN");
+const sgn = n => (n>0?"+":"") + Math.round(n).toLocaleString("en-IN");
+
+const WLABEL = {OPEN:"opening",RANGE:"range",U:"trend ▲ cf",D:"trend ▼ cf",UQ:"trend ▲ unconf",DQ:"trend ▼ unconf",CANT:"can't see"};
+const WCLS  = {OPEN:"r",RANGE:"r",U:"u",D:"d",UQ:"uu",DQ:"dd",CANT:"c"};
+function wcode(w){ return w==="U?"?"UQ":w==="D?"?"DQ":w; }
+
+let idx = "NIFTY";
+let now = MIN("14:57");
+
+const rows = () => D.rows[idx].map(r=>({t:r[0],min:MIN(r[0]),w:wcode(r[1]),action:r[2],lean:r[3],spot:r[4],fut:r[5],
+  cw:r[6],ca:r[7],cn:r[8],pieces:r[9],leg:r[10],wrong:r[11],grade:r[12],plan:r[13],since:r[14],line:r[15],why:r[16],miss:r[17],i:r[18]}));
+const at = t => { const rs=rows(); let r=rs[0]; for(const x of rs){ if(x.min<=t) r=x; else break; } return r; };
+const tape = () => D.tape[idx].map(k=>({t:k[0],min:MIN(k[0]),o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]}));
+
+function parseLeg(s){
+  if(!s) return null;
+  const pts=/(\d+)\s*pts/.exec(s), em=/([\d.]+)\s*of EM/.exec(s), sig=/([\d.]+)σ/.exec(s),
+        org=/origin\s+([\d,]+)f\s+([\d:]+)/.exec(s), ext=/extreme\s+([\d,]+)f\s+([\d:]+)/.exec(s),
+        dir=/(▲|▼)/.exec(s);
+  return {pts:pts?+pts[1]:null, em:em?+em[1]:null, sig:sig?+sig[1]:null,
+    origin:org?+org[1].replace(/,/g,""):null, originT:org?org[2]:null,
+    extreme:ext?+ext[1].replace(/,/g,""):null, extremeT:ext?ext[2]:null, dir:dir?dir[1]:null};
+}
+
+/* lean is durable; walk back to where it started */
+function leanSince(rs, t){
+  const r = rs.filter(x=>x.min<=t).pop();
+  let s = r;
+  for(let i=rs.indexOf(s); i>=0; i--){ if(rs[i].lean!==r.lean) break; s=rs[i]; }
+  return s;
+}
+
+/* ── board ── */
+function board(){
+  const list = ["NIFTY","SENSEX","BANKNIFTY"].map(k=>{
+    const rs=D.rows[k], a=rs[0], b=at2(k,now);
+    const chg=(b.spot-a[4])/a[4]*100;
+    const hi=Math.max(...rs.map(r=>r[4])), lo=Math.min(...rs.map(r=>r[4]));
+    const pos=(b.spot-lo)/(hi-lo)*100;
+    return {k,chg,pos,last:b.spot,w:WLABEL[b.w]||"",cls:WCLS[b.w]||"r",
+      flow:k==="BANKNIFTY"};
+  }).sort((x,y)=>y.chg-x.chg);
+  document.getElementById("board").innerHTML = list.map(x=>`
+    <button class="inst" data-k="${x.k}" aria-pressed="${x.k===idx}">
+      <span class="nm">${x.k}</span>
+      <span class="st ${x.cls}">${x.w}${x.flow?" · no flow":""}</span>
+      <span class="px">${fmt(x.last)}</span>
+      <span class="chg ${x.chg>=0?"up":"down"}">${x.chg>=0?"+":""}${x.chg.toFixed(2)}%</span>
+      <span class="sub"><span class="rng"><i style="width:100%"></i><b style="left:${clamp(x.pos,0,100)}%"></b></span><span class="rng-lbl">${x.pos>94?"high":x.pos<6?"low":Math.round(x.pos)+"%"}</span></span>
+    </button>`).join("");
+  document.querySelectorAll(".inst").forEach(b=>b.onclick=()=>{idx=b.dataset.k;draw();});
+}
+function at2(k,t){ const rs=D.rows[k]; let r=rs[0]; for(const x of rs){ if(MIN(x[0])<=t) r=x; else break; } return {spot:r[4],w:wcode(r[1])}; }
+
+/* ── tape ── */
+const tapeEl = document.getElementById("tape");
+const svgEl  = document.getElementById("svg");
+let W = 900, H = 190;
+function extent(){
+  const rs=rows(); let hi=-1e9,lo=1e9;
+  for(const r of rs){ if(r.spot){hi=Math.max(hi,r.spot);lo=Math.min(lo,r.spot);} }
+  const pad=(hi-lo)*0.12; return [lo-pad,hi+pad];
+}
+const X = m => (m-T0)/(T1-T0)*W;
+const Y = p => { const [lo,hi]=extent(); return H - 8 - (p-lo)/(hi-lo)*(H-18); };
+
+function drawTape(){
+  W = tapeEl.clientWidth || 900; H = tapeEl.clientHeight - 16 || 180;
+  svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const rs=rows(), [lo,hi]=extent();
+  const narrow = W < 560;
+
+  let g="";
+  for(let m=T0;m<=T1;m+=30){ g+=`<line x1="${X(m).toFixed(1)}" y1="0" x2="${X(m).toFixed(1)}" y2="${H}" stroke="#171d23" stroke-width="1"/>`; }
+  for(let i=0;i<=4;i++){
+    const p=lo+(hi-lo)*i/4, y=Y(p);
+    g+=`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="#161c22" stroke-width="1"/>`;
+    if(!narrow) g+=`<text x="${W-3}" y="${(y+3).toFixed(1)}" text-anchor="end" fill="#525c66" font-size="8" font-family="ui-monospace,monospace">${intf(p)}</text>`;
+  }
+  document.getElementById("g-grid").innerHTML=g;
+
+  // blind bands: morning rebuilt, and the 46-min book hole
+  const first = MIN(rs[0].t);
+  const fit = (long,short,w)=> w < long.length*5.1+16 ? short : long;
+  const bands = [
+    [T0, first, narrow?"REBUILT":"no live read · rebuilt from chain + dext", "REBUILT"],
+    [MIN("13:54"), MIN("14:40"), narrow?"46M BLIND":"46 min · no book", "46M BLIND"]
+  ];
+  document.getElementById("g-blind").innerHTML = bands.map(([a,b,label,short])=>{
+    const x0=X(a), x1=X(b), w=Math.max(x1-x0,2), txt=fit(label,short,w);
+    return `<rect x="${x0.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}" fill="url(#hatch)" opacity=".55"/>
+      <line x1="${x0.toFixed(1)}" y1="0" x2="${x0.toFixed(1)}" y2="${H}" stroke="#4a3a20" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="${(x0+w).toFixed(1)}" y1="0" x2="${(x0+w).toFixed(1)}" y2="${H}" stroke="#4a3a20" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="${(x0+w/2).toFixed(1)}" y="${(H/2).toFixed(1)}" text-anchor="middle" fill="#b98a3c" font-size="9" letter-spacing=".1em" font-family="ui-monospace,monospace">${txt.toUpperCase()}</text>`;
+  }).join("");
+
+  // the line the word rests on
+  const cur=at(now);
+  let lvl="";
+  const lv = cur.line && /line\s+([\d,]+)/.exec(cur.line);
+  if(lv){
+    const p=+lv[1].replace(/,/g,""), y=Y(p);
+    const side = cur.lean>0 ? (cur.spot>p?1:-1) : (cur.spot<p?-1:1);
+    const col = side>0 ? "#8a6a2e" : "#54606b";
+    lvl=`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="4 4"/>`;
+    if(!narrow){
+      const txt=`LINE ${intf(p)} · ${cur.spot>p?"price above":"price below"}`;
+      lvl+=`<rect x="4" y="${(y-12).toFixed(1)}" width="${txt.length*5.2+8}" height="12" fill="#0b0d0f" opacity=".82"/>
+        <text x="8" y="${(y-2.5).toFixed(1)}" fill="${col}" font-size="8.5" font-family="ui-monospace,monospace">${txt.toUpperCase()}</text>`;
+    }
+  }
+  document.getElementById("g-level").innerHTML=lvl;
+
+  // price path
+  let d="", prev=null;
+  for(const r of rs){
+    if(!r.spot) continue;
+    const x=X(r.min), y=Y(r.spot);
+    d += (prev===null || r.min-prev>1) ? `M${x.toFixed(1)} ${y.toFixed(1)}` : `L${x.toFixed(1)} ${y.toFixed(1)}`;
+    prev=r.min;
+  }
+  document.getElementById("g-price").innerHTML=`<path d="${d}" fill="none" stroke="#cbd3da" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  // day low / high
+  const lowR=rs.reduce((a,b)=>b.spot<a.spot?b:a), highR=rs.reduce((a,b)=>b.spot>a.spot?b:a);
+  const mk=(r,label,dy)=>{
+    const x=X(r.min), right = x>W-90, yy=clamp(Y(r.spot)+dy, 9, H-1);
+    return `<circle cx="${x.toFixed(1)}" cy="${Y(r.spot).toFixed(1)}" r="2.8" fill="#0b0d0f" stroke="#e8ebee" stroke-width="1.3"/>
+      <text x="${(x+(right?-7:7)).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${right?"end":"start"}" fill="#8b949e" font-size="9" font-family="ui-monospace,monospace">${label}</text>`;
+  };
+  document.getElementById("g-marks").innerHTML =
+    mk(lowR,narrow?`low ${intf(lowR.spot)}`:`low ${fmt(lowR.spot)} · ${lowR.t}`,13) +
+    mk(highR,narrow?`high ${intf(highR.spot)}`:`high ${fmt(highR.spot)} · ${highR.t}`,-6);
+
+  // playhead
+  const px=X(now), py=cur.spot?Y(cur.spot):H/2;
+  document.getElementById("g-head").innerHTML =
+    `<line x1="${px.toFixed(1)}" y1="0" x2="${px.toFixed(1)}" y2="${H}" stroke="#e8ebee" stroke-width="1" opacity=".5"/>
+     <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="#0b0d0f" stroke="#e8ebee" stroke-width="1.4"/>`;
+
+  // where the lean actually flipped for the last time
+  const ls=leanSince(rs,now);
+  if(ls.lean!==0 && ls.min>MIN(rs[0].t)+2){
+    const lx=X(ls.min), ly=ls.spot?Y(ls.spot):H-10, up=ls.lean>0;
+    const lbl=`${up?"LONG":"SHORT"} ${ls.t}`;
+    document.getElementById("g-head").innerHTML +=
+      `<line x1="${lx.toFixed(1)}" y1="${(up?ly-4:ly+4).toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(up?ly-16:ly+16).toFixed(1)}" stroke="${up?"#3ddc97":"#fb7d8e"}" stroke-width="1"/>
+       <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="${up?"#3ddc97":"#fb7d8e"}"/>
+       ${narrow?"":`<rect x="${(lx+5).toFixed(1)}" y="${(up?ly-25:ly+15).toFixed(1)}" width="${lbl.length*5.9+7}" height="11" fill="#0b0d0f" opacity=".82"/>
+       <text x="${(lx+8).toFixed(1)}" y="${(up?ly-17:ly+24).toFixed(1)}" fill="${up?"#3ddc97":"#fb7d8e"}" font-size="8.5" letter-spacing=".08em" font-family="ui-monospace,monospace">${lbl}</text>`}`;
+  }
+
+  // ribbon = the day's state track, drawn to the same x scale
+  const rib=[...Array(T1-T0+1)].map((_,i)=>{
+    const m=T0+i, r=rs.find(x=>x.min===m);
+    let c;
+    if(m<MIN(rs[0].t)) c="#2a323a";
+    else if(!r) c="#3a2c18";
+    else if(r.w==="U") c="rgba(61,220,151,.92)";
+    else if(r.w==="UQ") c="rgba(61,220,151,.3)";
+    else if(r.w==="D") c="rgba(251,125,142,.92)";
+    else if(r.w==="DQ") c="rgba(251,125,142,.3)";
+    else if(r.w==="CANT") c="#3a2c18";
+    else if(r.w==="OPEN") c="#2f373f";
+    else c="#3a434d";
+    return `<i style="background:${c}"></i>`;
+  }).join("");
+  document.getElementById("ribbon").innerHTML=rib;
+
+  const ticks = narrow ? ["09:15","11:00","13:00","15:00"] : ["09:15","10:00","11:00","12:00","13:00","14:00","15:00","15:30"];
+  document.getElementById("axis").innerHTML = ticks.map(t=>`<span style="left:${(MIN(t)-T0)/(T1-T0)*100}%">${t}</span>`).join("");
+
+  const tLo=Math.min(...D.tape[idx].map(k=>k[3])), tHi=Math.max(...D.tape[idx].map(k=>k[2]));
+  const sLo=Math.min(...rs.map(r=>r.spot)), sHi=Math.max(...rs.map(r=>r.spot));
+  document.getElementById("taperange").textContent = `spot ${intf(sLo)}–${intf(sHi)} · fut ${intf(tLo)}–${intf(tHi)}`;
+}
+
+/* ── now / gate ── */
+function drawNow(){
+  const rs=rows(), r=at(now), first=rs[0], L=parseLeg(r.leg);
+  const chg=r.spot-first.spot, pct=chg/first.spot*100;
+  const ls=leanSince(rs,now), held=now-ls.min;
+
+  document.getElementById("nowclock").textContent=r.t;
+  document.getElementById("livenote").textContent = now>=T1-2 ? " · closed" : now<=MIN("14:56")?" · scrubbed":" · live";
+
+  const dir = r.lean>0?"LONG":r.lean<0?"SHORT":"FLAT";
+  document.getElementById("action").innerHTML =
+    `${dir} <span class="arrow ${r.lean>0?"up":r.lean<0?"down":"flat"}">${r.lean>0?"▲":r.lean<0?"▼":"·"}</span>`;
+
+  document.getElementById("actionsub").innerHTML =
+    `<span class="tag">since <b>${ls.t}</b> · ${held>=60?Math.floor(held/60)+"h "+(held%60)+"m":held+"m"}</span>
+     <span class="tag">read <b>${r.action.replace(/[▲▼]/g,"").trim()}</b></span>
+     ${r.plan?`<span class="tag">${r.plan}</span>`:""}
+     ${r.miss>0?`<span class="tag w">${r.miss} inputs unreadable</span>`:""}`;
+
+  document.getElementById("px").textContent=fmt(r.spot);
+  document.getElementById("chg").innerHTML=`<span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${fmt(chg)} (${pct>=0?"+":""}${pct.toFixed(2)}%)</span> <span style="color:var(--dim)">fr 10:19</span>`;
+  document.getElementById("basis").textContent=`fut ${intf(r.fut)}f · basis ${sgn(r.fut-r.spot)}`;
+
+  document.getElementById("kill").textContent=r.wrong||"—";
+  const confirmed = r.w==="U"||r.w==="D";
+  const trend = confirmed || r.w==="UQ" || r.w==="DQ";
+  const fresh = L && L.extremeT===r.t;
+  document.getElementById("confirm").innerHTML = trend
+    ? `a pullback must hold, then a new extreme past <span class="num">${L&&L.extreme?intf(L.extreme)+"f":"—"}</span>${fresh?`<br><span style="color:var(--warn);font-size:10px">printed ${L.extremeT}, still not confirmed</span>`:`<br><span style="color:var(--dim);font-size:10px">held so far: none</span>`}`
+    : `nothing to confirm — no qualified leg.<br><span style="color:var(--dim);font-size:10px">the word needs a pullback that holds first</span>`;
+
+  const g=document.getElementById("gauge");
+  if(trend && L && L.em!=null){
+    g.hidden=false;
+    const SC=1.5, fill=clamp(L.em/SC,0,1)*100, tick=100/SC;
+    document.getElementById("gfill").style.width=fill.toFixed(1)+"%";
+    document.getElementById("gtick").style.left=tick+"%";
+    document.getElementById("gleft").textContent=`leg open ${intf(L.origin)}f ${L.originT||""}`;
+    document.getElementById("gright").textContent=`${L.em.toFixed(2)} × EM spent`;
+  } else { g.hidden=true; }
+  document.getElementById("cost").innerHTML = (trend && L && L.pts)
+    ? `<span class="num" style="font-size:15px">${L.pts} pts</span> · ${L.sig?L.sig.toFixed(1)+"σ":""}<br><span style="color:var(--dim);font-size:10px">from ${intf(L.origin)}f · now ${intf(r.fut)}f</span>`
+    : `<span style="color:var(--dim)">—</span>`;
+
+  const gw=document.getElementById("gateword");
+  gw.className="gate-word "+(confirmed?"cf":trend?"un":"nt");
+  gw.textContent = r.w==="CANT" ? "BLIND" : confirmed ? "CONFIRMED" : trend ? "UNCONFIRMED" : "NO TREND";
+  document.getElementById("gategrade").textContent = r.grade ? "leg · "+r.grade : "leg · —";
+  document.getElementById("gatewhy").textContent = r.why || "—";
+
+  const pc=r.pieces.split("");
+  const nw=pc.filter(c=>c==="w").length, na=pc.filter(c=>c==="a").length,
+        nb=pc.filter(c=>c==="b").length, nf=pc.filter(c=>c==="f").length;
+  document.getElementById("tally").innerHTML =
+    `<span><b>${nw}</b> with</span><span><b>${na}</b> against</span><span><b>${nb}</b> blind</span><span><b>${nf}</b> flat</span>`;
+
+  const names=["sides","wf7","wall","answer","trapped","fut oi","speed","all3"];
+  const PCODE={w:"with",a:"against",f:"flat",b:"blind"};
+  document.getElementById("ev").innerHTML = names.map((n,i)=>{
+    const c=PCODE[r.pieces[i]]||"flat";
+    return `<div class="p ${c}"><span>${n}</span><b>${c==="against"?"vs":c}</b></div>`;
+  }).join("");
+
+  document.getElementById("wordnow").textContent = WLABEL[r.w] || r.w;
+}
+
+/* ── log: one line per state change, range noise collapsed ── */
+function events(){
+  const rs=rows(), out=[];
+  let pw=null, pa=null;
+  for(const r of rs){
+    const changed = r.w!==pw;
+    const actionChanged = r.action!==pa && r.w!=="RANGE";
+    const last = out[out.length-1];
+    const dupe = last && last.w===r.w && (r.min-last.min)<=2;
+    if((changed || actionChanged || out.length===0) && !dupe) out.push(r);
+    pw=r.w; pa=r.action;
+  }
+  const fin = rs[rs.length-1], lastE = out[out.length-1];
+  if(lastE.w===fin.w) lastE._last = true; else out.push(Object.assign({}, fin, {_last:true}));
+  return out;
+}
+function drawLog(){
+  const rs=rows(), ev=events();
+  const notes = {
+    653:"Only confirmed word BNF gets all day. It sits on the wrong side for the next 2h40m.",
+    713:"Confirmed short, 27 points off the low. Holds that word for 2h15m, straight through the turn.",
+    748:"The low was 12:20. First honest long of the day — 8 minutes late, and the only one it gives.",
+    752:"Two minutes after NIFTY, same long. From here the lean never flips back.",
+    834:"The feed dies. 46 minutes with no book, no sides, no answers — and the last-hour impulse starts 10 minutes before it returns.",
+    879:"Feed back. The impulse it will spend the last hour mislabelling has already begun.",
+    897:"New extreme printed this minute and the rule still will not confirm it. The pullback it wants is one a one-way afternoon never gives."
+  };
+  const closingNote = "Day ends long, at the high, leg still unconfirmed. Tonight's sheet will call it a range day.";
+  document.getElementById("log").innerHTML = ev.map((r,i)=>{
+    const nx = ev[i+1];
+    const end = nx ? nx.min : T1;
+    const after30 = rs.find(x=>x.min>=r.min+30) || rs[rs.length-1];
+    const d30 = after30.spot - r.spot;
+    const held = end - r.min;
+    const cur = r.min<=now && (nx ? nx.min>now : true);
+    const note = r._last ? closingNote : notes[r.min];
+    const wl = r.w==="CANT" ? "can't see" : WLABEL[r.w];
+    return `<div class="row ${cur?"cur":""} ${r.min<now-30?"past":""}">
+      <span class="t">${r.t}</span>
+      <span class="w ${WCLS[r.w]}">${wl}</span>
+      <span class="why">${r.w==="CANT" ? "No book, no answers. The word is withheld, not guessed." : r.why}</span>
+      <span class="out">30m ${r.w==="CANT"?"—":`<span class="${d30>0?"up":d30<0?"down":"flat"}">${sgn(d30)}</span>`} · ${held>=60?Math.floor(held/60)+"h"+(held%60)+"m":held+"m"}</span>
+      ${note?`<span class="note">${note}</span>`:""}
+    </div>`;
+  }).join("");
+}
+
+/* ── side ── */
+function drawSide(){
+  const r=at(now), L=parseLeg(r.leg);
+  const miss = (idx==="BANKNIFTY")
+    ? [["09:16 → now","Dext footprint never arrived. <b>Order flow absent all day</b>."],
+       ["13:54","<b>No book for 46 min.</b> Answers, trapped and sides unread there."],
+       ["10:17","Live from 10:17 — <b>09:15–10:17 rebuilt</b> from chain + Dext."],
+       ["all day","Chain OI too small near ATM to read pushes."],
+       ["—","Speed: <b>no rank reference</b> for BANKNIFTY today."]]
+    : [["13:54","<b>No book for 46 min</b> (13:54:53–14:40:32). Answers, trapped, sides unread in that window."],
+       ["all day",`Futures bars rebuilt from the Upstox tape for <b>${idx==="NIFTY"?"33":"110"} min</b> — the book was empty.`],
+       ["10:17","Live from 10:17 — <b>09:15–10:17 rebuilt</b> from chain + Dext."],
+       ["—","BADA PRINT: <b>no decoder rows</b> for this index today."],
+       ["—", idx==="SENSEX"?"Chain OI too small near ATM for pushes.":"Speed warm-up cleared 10:44."]];
+  document.getElementById("misscount").textContent = `${r.miss} this minute`;
+  document.getElementById("miss").innerHTML = miss.map(([t,x])=>
+    `<div><span class="num" style="color:var(--dim);font-size:9px">${t}</span> ${x}</div>`).join("");
+
+  const rs=rows();
+  const hi=Math.max(...rs.map(x=>x.spot)), lo=Math.min(...rs.map(x=>x.spot));
+  const hiT=rs.find(x=>x.spot===hi), loT=rs.find(x=>x.spot===lo);
+  const lv = r.line && /line\s+([\d,]+)/.exec(r.line);
+  const items = [
+    ["Day high", fmt(hi), "spot", hiT.t, ""],
+    ["Day low", fmt(lo), "spot", loT.t, ""],
+    ["The line", lv?intf(+lv[1].replace(/,/g,"")):null, "spot", lv?r.line.replace(/.*origin\s*/,"origin "):"", "lv"],
+    ["Leg origin", L&&L.origin?intf(L.origin)+"f":null, "fut", L?L.originT:"", ""],
+    ["Leg extreme", L&&L.extreme?intf(L.extreme)+"f":null, "fut", L?L.extremeT:"", ""],
+  ];
+  document.getElementById("levels").innerHTML = items.filter(x=>x[1]).map(([k,v,src,t,cls])=>
+    `<tr><td>${k}<small>${src}${t?" · "+t:""}</small></td><td class="${cls}">${v}</td></tr>`).join("");
+}
+
+function draw(){
+  board();
+  document.querySelectorAll(".inst").forEach(b=>b.setAttribute("aria-pressed", b.dataset.k===idx));
+  drawTape(); drawNow(); drawLog(); drawSide();
+  document.querySelectorAll(".jump").forEach(b=>b.setAttribute("aria-current", MIN(b.dataset.t)===now));
+}
+
+/* ── interaction ── */
+function fromX(clientX){
+  const b=tapeEl.getBoundingClientRect();
+  return Math.round(T0 + clamp((clientX-b.left)/b.width,0,1)*(T1-T0));
+}
+let dragging=false;
+tapeEl.addEventListener("pointerdown",e=>{dragging=true;tapeEl.setPointerCapture(e.pointerId);now=fromX(e.clientX);draw();});
+tapeEl.addEventListener("pointermove",e=>{if(dragging){now=fromX(e.clientX);draw();}});
+tapeEl.addEventListener("pointerup",()=>dragging=false);
+tapeEl.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"){now=clamp(now-1,T0,T1);draw();e.preventDefault();}
+  if(e.key==="ArrowRight"){now=clamp(now+1,T0,T1);draw();e.preventDefault();}
+});
+const jumps=[["09:15","open"],["10:17","first read"],["12:20","low"],["12:28","long"],["13:54","blind"],["14:30","impulse"],["14:57","now"],["15:44","close"]];
+document.getElementById("jumps").innerHTML = jumps.map(([t,l])=>`<button class="jump" data-t="${t}">${l}</button>`).join("");
+document.querySelectorAll(".jump").forEach(b=>b.onclick=()=>{now=MIN(b.dataset.t);draw();});
+
+let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawTape,60);});
+draw();
+</script>
+</body>
+</html>

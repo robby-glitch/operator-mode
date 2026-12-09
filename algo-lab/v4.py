@@ -107,8 +107,9 @@ def over_before(o, c):
     return None
 
 
-def run_day(o, P=None):
-    """One index-day -> (rows, skipped). Causal: a card is used from its `known` minute, which is <= the last minute."""
+def run_day(o, P=None, gate=None):
+    """One index-day -> (rows, skipped). Causal: a card is used from its `known` minute, which is <= the last minute.
+    gate (v7 only; v4 itself passes none): gate(card, decision row, r_fut) -> (why, skip kind) to refuse an entry."""
     P = P or D.P
     idx, day, mins, per = o["idx"], o["day"], o["mins"], o["per"]
     step, lot, dte = o["step"], o["lot"], o["dte"]
@@ -162,6 +163,10 @@ def run_day(o, P=None):
         r_fut = (p["fc"] - c["stop"]) * d
         if r_fut <= 0:
             skip(c, f"stop {c['stop']:,.0f}f on the wrong side of {p['fc']:,.0f}f at {c['known']}", "v4")
+            continue
+        no = gate and gate(c, p, r_fut)
+        if no:
+            skip(c, *no)
             continue
         delta = abs(q["delta"]) if isinstance(q.get("delta"), (int, float)) and q["delta"] else 0.5
         r_prem = delta * r_fut * (P["gamma_x"] if short else 1.0)

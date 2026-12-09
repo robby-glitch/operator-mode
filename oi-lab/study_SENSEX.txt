@@ -1,0 +1,189 @@
+coverage: day, minutes recorded, first, last, DTE, episodes
+   2026-08-20 11 11:30 15:17 0 12   <-- partial
+   2026-08-21 369 09:20 15:29 4 51 
+   2026-08-24 370 09:17 15:29 3 46 
+   2026-08-25 353 09:16 15:30 2 42 
+   2026-08-26 118 09:17 11:18 1 17   <-- partial
+   2026-08-27 373 09:17 15:29 0 53 
+   2026-08-31 369 09:17 15:30 3 45 
+   2026-09-01 373 09:17 15:29 2 49 
+   2026-09-02 219 11:51 15:29 1 32   <-- partial
+   2026-09-03 304 10:22 15:25 0 36   <-- partial
+   2026-09-04 298 09:16 16:16 4 37   <-- partial
+   2026-09-07 236 09:46 15:30 3 64   <-- partial
+   2026-09-09 238 11:22 15:30 1 52   <-- partial
+   2026-09-10 315 09:41 15:30 0 53   <-- partial
+   2026-09-11 373 09:18 15:30 4 53 
+   2026-09-15 330 09:42 15:29 2 51   <-- partial
+   2026-09-16 329 09:45 15:30 1 50   <-- partial
+   2026-09-17 309 09:33 15:30 0 56   <-- partial
+   2026-09-18 151 09:50 15:30 4 43   <-- partial
+   2026-09-22 363 09:17 15:29 2 45 
+   2026-09-23 373 09:17 15:29 1 61 
+   2026-09-24 374 09:17 15:30 0 52 
+   2026-09-25 370 09:17 15:30 4 51 
+   2026-09-28 373 09:17 15:29 3 54 
+   2026-09-29 374 09:17 15:30 2 56 
+   2026-09-30 374 09:17 15:30 1 62 
+   2026-10-01 374 09:17 15:30 0 62 
+   2026-10-05 373 09:17 15:29 3 63 
+   2026-10-06 373 09:17 15:30 2 54 
+   2026-10-07 144 13:07 15:30 1 26   <-- partial
+   2026-10-08 373 09:17 15:29 0 53 
+   2026-10-09 235 10:11 14:05 4 34   <-- partial
+   2026-10-12 168 09:17 13:41 3 46   <-- partial
+   2026-10-13 45 09:17 10:01 2 14   <-- partial
+   2026-10-16 32 09:23 11:17 4 17   <-- partial
+   2026-10-19 370 09:17 15:30 3 60 
+   2026-10-21 373 09:17 15:29 1 51 
+   2026-10-22 373 09:17 15:30 0 57 
+
+38 days, 1760 episodes
+
+BY OI STATE (first minute of each episode; fwd signed + = extreme held)
+  H CHASING    15m: n=165 med     +6 p25    -38 p75    +45 held>0 89/165
+                      30m: n=158 med    +19 p25    -36 p75    +94 held>0 90/158
+  H COVERING   15m: n= 72 med     +7 p25    -19 p75    +53 held>0 42/72
+                      30m: n= 57 med     +5 p25    -48 p75    +60 held>0 29/57
+  H DEFENDED   15m: n= 73 med     +4 p25    -29 p75    +52 held>0 38/73
+                      30m: n= 72 med    +28 p25    -26 p75    +85 held>0 42/72
+  H FRAGILE    15m: n=122 med    +16 p25    -37 p75    +48 held>0 72/122
+                      30m: n=114 med     +6 p25    -49 p75    +65 held>0 60/114
+  H QUIET      15m: n=188 med    +11 p25    -31 p75    +51 held>0 109/188
+                      30m: n=181 med    +11 p25    -42 p75    +69 held>0 99/181
+  H RANGE      15m: n= 98 med     +1 p25    -50 p75    +51 held>0 49/98
+                      30m: n= 96 med     +9 p25    -51 p75    +73 held>0 54/96
+  H ROLLING    15m: n= 14 med    -19 p25    -26 p75     +1 held>0 4/14
+                      30m: n= 13 med    -10 p25    -43 p75    +28 held>0 6/13
+  L CAPITULATE 15m: n= 85 med     -0 p25    -32 p75    +31 held>0 42/85
+                      30m: n= 58 med     +8 p25    -50 p75    +59 held>0 30/58
+  L CHASING    15m: n=199 med     -8 p25    -62 p75    +37 held>0 91/199
+                      30m: n=192 med    -25 p25    -94 p75    +30 held>0 75/192
+  L DEFENDED   15m: n= 93 med     -6 p25    -54 p75    +45 held>0 44/93
+                      30m: n= 89 med     +5 p25   -101 p75    +75 held>0 46/89
+  L FUEL       15m: n= 21 med    +18 p25    -17 p75    +54 held>0 12/21
+                      30m: n= 13 med    +41 p25     +5 p75    +46 held>0 10/13
+  L PRESSING   15m: n=186 med    -10 p25    -59 p75    +30 held>0 79/186
+                      30m: n=170 med    -26 p25    -80 p75    +35 held>0 60/170
+  L QUIET      15m: n=229 med     -7 p25    -48 p75    +29 held>0 102/229
+                      30m: n=215 med    -20 p25    -74 p75    +51 held>0 90/215
+  L RANGE      15m: n=114 med    -11 p25    -77 p75    +39 held>0 52/114
+                      30m: n=110 med    -28 p25   -109 p75    +46 held>0 44/110
+  L ROLLING    15m: n= 24 med     +9 p25    -33 p75    +40 held>0 12/24
+                      30m: n= 21 med     -7 p25    -51 p75    +21 held>0 10/21
+
+BY LEAN
+  H NEUTRAL     30m: n=473 med     +8 p25    -42 p75    +69 held>0 254/473
+  H RALLY ON?   30m: n= 14 med    +24 p25    -50 p75   +105 held>0 10/14
+  H TOP HOLDS?  30m: n=204 med    +17 p25    -42 p75    +94 held>0 116/204
+  L BOUNCE?     30m: n= 13 med    +41 p25     +5 p75    +46 held>0 10/13
+  L FALL ON?    30m: n=144 med    -24 p25   -104 p75    +44 held>0 59/144
+  L LOW HOLDS?  30m: n=183 med     -8 p25   -101 p75    +59 held>0 88/183
+  L NEUTRAL     30m: n=483 med    -24 p25    -78 p75    +42 held>0 189/483
+  L TRAP?       30m: n= 45 med    -21 p25    -59 p75    +36 held>0 19/45
+
+STRONG READINGS ONLY (30m)
+  H DEFENCE x>=3 share>=50%    n= 39 med     +9 p25    -80 p75    +85 held>0 21/39
+  H UNWIND x<=-2               n= 86 med     +4 p25    -53 p75    +64 held>0 44/86
+  L DEFENCE x>=3 share>=50%    n= 43 med    -57 p25    -98 p75    +51 held>0 18/43
+  L UNWIND x<=-2               n=120 med    -20 p25    -75 p75    +40 held>0 44/120
+
+EPISODES THAT PERSISTED >= 3 MIN (30m, read at first minute)
+  H CHASING    n= 54 med    +15 p25    -71 p75    +86 held>0 30/54
+  H COVERING   n= 22 med    +28 p25    -67 p75    +57 held>0 12/22
+  H DEFENDED   n= 20 med    +28 p25    -26 p75   +102 held>0 11/20
+  H FRAGILE    n= 56 med     -8 p25    -62 p75    +57 held>0 26/56
+  H QUIET      n= 53 med     +5 p25    -58 p75    +60 held>0 28/53
+  H RANGE      n= 28 med    +26 p25    -49 p75   +112 held>0 18/28
+  H ROLLING    n=  2 med    +43 p25    -43 p75    +43 held>0 1/2
+  L CAPITULATE n= 22 med    +23 p25    -59 p75    +59 held>0 13/22
+  L CHASING    n= 58 med    -25 p25   -113 p75    +20 held>0 19/58
+  L DEFENDED   n= 24 med    -44 p25    -85 p75    +56 held>0 11/24
+  L FUEL       n=  3 med    -42 p25   -192 p75     -4 held>0 0/3
+  L PRESSING   n= 94 med    -38 p25    -98 p75     -4 held>0 21/94
+  L QUIET      n= 69 med    -21 p25    -80 p75    +54 held>0 31/69
+  L RANGE      n= 29 med    -60 p25   -115 p75    +37 held>0 9/29
+  L ROLLING    n=  8 med     +8 p25    -40 p75    +59 held>0 4/8
+
+FUTURES LEG ALONE (quadrant, delta word; 30m; n>=15)
+  H ?                    ?                n=279 med    +17 p25    -40 p75    +73 held>0 154/279
+  H ?                    buyers hitting   n= 57 med     -4 p25    -43 p75    +57 held>0 27/57
+  H ?                    sellers hitting  n= 34 med    -10 p25    -39 p75    +48 held>0 15/34
+  H fut OI flat          ?                n= 24 med    +28 p25    -16 p75    +57 held>0 15/24
+  H fut OI flat          buyers hitting   n= 97 med    +22 p25    -36 p75    +86 held>0 58/97
+  H fut OI flat          sellers hitting  n= 38 med    +33 p25    -55 p75   +108 held>0 22/38
+  H new longs            buyers hitting   n= 39 med    +16 p25    -66 p75    +63 held>0 24/39
+  H new longs            sellers hitting  n= 14 med     +9 p25    -76 p75    +57 held>0 7/14
+  H short covering       ?                n= 16 med    +16 p25    -22 p75    +59 held>0 11/16
+  H short covering       buyers hitting   n= 31 med     +4 p25    -33 p75    +64 held>0 16/31
+  H short covering       sellers hitting  n= 19 med    +28 p25    -90 p75   +120 held>0 13/19
+  L ?                    ?                n=332 med    -24 p25    -75 p75    +38 held>0 130/332
+  L ?                    buyers hitting   n= 17 med    +53 p25    +16 p75   +132 held>0 13/17
+  L ?                    sellers hitting  n= 81 med    -36 p25    -72 p75    +38 held>0 27/81
+  L fut OI flat          ?                n= 43 med    -26 p25    -60 p75    +10 held>0 15/43
+  L fut OI flat          buyers hitting   n= 53 med     +6 p25    -44 p75    +36 held>0 29/53
+  L fut OI flat          delta thin       n= 17 med     -9 p25   -178 p75    +55 held>0 8/17
+  L fut OI flat          sellers hitting  n=118 med    -10 p25   -140 p75    +43 held>0 57/118
+  L long liquidation     ?                n= 23 med    -35 p25    -88 p75    +44 held>0 8/23
+  L long liquidation     sellers hitting  n= 23 med    -12 p25   -207 p75    +45 held>0 9/23
+  L new shorts           buyers hitting   n= 33 med    -65 p25   -143 p75    +44 held>0 12/33
+  L new shorts           delta thin       n= 17 med    +43 p25    -69 p75   +125 held>0 11/17
+  L new shorts           sellers hitting  n= 77 med    -40 p25   -106 p75    +52 held>0 30/77
+
+THE ORIGINAL MEASUREMENT REPLICATED: 15-min dOI into ex-post zigzag pivots, defending side, bracketing pair (30m)
+  H fast >=3x    n=  2 med   +157 p25   +138 p75   +157 held>0 2/2
+  H mid          n= 16 med   +105 p25    +72 p75   +169 held>0 16/16
+  H slow <1x     n= 56 med   +127 p25    +81 p75   +181 held>0 56/56
+  L fast >=3x    n=  3 med   +132 p25   +101 p75   +143 held>0 3/3
+  L mid          n= 11 med   +142 p25    +72 p75   +200 held>0 11/11
+  L slow <1x     n= 47 med    +92 p25    +61 p75   +165 held>0 46/47
+
+BY DTE BUCKET (30m)
+ DTE 0
+  H CHASING    n= 39 med    +40 p25    -30 p75    +88 held>0 27/39
+  H COVERING   n= 10 med    +71 p25     -9 p75   +107 held>0 7/10
+  H DEFENDED   n= 21 med     -7 p25    -80 p75    +82 held>0 9/21
+  H FRAGILE    n= 27 med    +40 p25    -38 p75    +70 held>0 16/27
+  H QUIET      n= 32 med    +50 p25     -6 p75    +85 held>0 21/32
+  H RANGE      n= 19 med    +26 p25    -76 p75    +73 held>0 12/19
+  H ROLLING    n=  1 med   -118 p25   -118 p75   -118 held>0 0/1
+  L CAPITULATE n= 10 med    +21 p25    -44 p75    +79 held>0 5/10
+  L CHASING    n= 48 med    -19 p25   -127 p75    +57 held>0 21/48
+  L DEFENDED   n= 24 med     -0 p25   -141 p75    +84 held>0 11/24
+  L FUEL       n=  2 med   +203 p25    +46 p75   +203 held>0 2/2
+  L PRESSING   n= 66 med    -28 p25    -84 p75    +49 held>0 23/66
+  L QUIET      n= 52 med     -9 p25    -72 p75    +53 held>0 24/52
+  L RANGE      n= 21 med    -38 p25   -125 p75    +42 held>0 8/21
+  L ROLLING    n=  6 med     +2 p25   -202 p75    +24 held>0 3/6
+ DTE 1
+  H CHASING    n= 30 med    +19 p25    -42 p75   +105 held>0 16/30
+  H COVERING   n= 13 med     +5 p25    -33 p75   +102 held>0 7/13
+  H DEFENDED   n= 20 med    +42 p25    -32 p75    +94 held>0 12/20
+  H FRAGILE    n= 33 med    -15 p25    -49 p75    +67 held>0 14/33
+  H QUIET      n= 41 med     +6 p25    -47 p75    +60 held>0 22/41
+  H RANGE      n= 19 med     +9 p25    -46 p75    +63 held>0 10/19
+  H ROLLING    n=  8 med    -34 p25    -43 p75     +5 held>0 2/8
+  L CAPITULATE n=  9 med    -14 p25    -63 p75   +132 held>0 4/9
+  L CHASING    n= 29 med    -71 p25   -101 p75     -9 held>0 7/29
+  L DEFENDED   n= 22 med    +14 p25   -223 p75    +75 held>0 12/22
+  L FUEL       n=  3 med     -4 p25    -42 p75    +41 held>0 1/3
+  L PRESSING   n= 29 med    -21 p25    -84 p75    +47 held>0 9/29
+  L QUIET      n= 42 med    -15 p25    -80 p75    +55 held>0 17/42
+  L RANGE      n= 15 med    +46 p25   -149 p75   +132 held>0 10/15
+  L ROLLING    n=  4 med    +62 p25    -42 p75    +99 held>0 2/4
+ DTE 2+
+  H CHASING    n= 89 med     +4 p25    -35 p75    +75 held>0 47/89
+  H COVERING   n= 34 med     -1 p25    -74 p75    +51 held>0 15/34
+  H DEFENDED   n= 31 med    +34 p25     -7 p75    +70 held>0 21/31
+  H FRAGILE    n= 54 med     +9 p25    -53 p75    +57 held>0 30/54
+  H QUIET      n=108 med     +6 p25    -51 p75    +64 held>0 56/108
+  H RANGE      n= 58 med     +8 p25    -56 p75    +79 held>0 32/58
+  H ROLLING    n=  4 med    +43 p25    +28 p75    +93 held>0 4/4
+  L CAPITULATE n= 39 med     +8 p25    -50 p75    +57 held>0 21/39
+  L CHASING    n=115 med    -19 p25    -82 p75    +28 held>0 47/115
+  L DEFENDED   n= 43 med     +6 p25    -80 p75   +129 held>0 23/43
+  L FUEL       n=  8 med    +42 p25    +10 p75    +61 held>0 7/8
+  L PRESSING   n= 75 med    -26 p25    -69 p75    +35 held>0 28/75
+  L QUIET      n=121 med    -20 p25    -73 p75    +37 held>0 49/121
+  L RANGE      n= 74 med    -41 p25   -103 p75    +32 held>0 26/74
+  L ROLLING    n= 11 med     -7 p25    -51 p75    +18 held>0 5/11

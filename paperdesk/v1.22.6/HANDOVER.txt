@@ -1,0 +1,1678 @@
+================================================================================
+PAPERDESK — COMPLETE HANDOVER DOCUMENT
+Chrome MV3 extension: paper trading + market-reading overlay for Zerodha Kite
+Version at time of writing: 1.20.0
+Audience: an AI (or engineer) taking over development with no prior context
+================================================================================
+
+READ THIS FIRST
+---------------
+This document is written so you can take over cold. It covers WHAT the thing is,
+WHO it is for, HOW it is built, WHY each odd decision was made, WHAT WILL BREAK
+if you are careless, and WHAT IS LEFT TO BUILD.
+
+The single most important thing to internalise: this extension NEVER places a
+real order. That is not a feature, it is the product's contract with the user.
+Section 14 (SAFETY INVARIANTS) is non-negotiable. Read it before writing code.
+
+The second most important thing: several subsystems were debugged in the FIELD
+against the user's actual Kite deployment, and the fixes are non-obvious. If you
+"clean up" code in sections 9 (chart overlay) or 10 (replay clock) without
+reading the warnings, you will silently reintroduce bugs that took days to find.
+
+
+================================================================================
+1. WHAT THIS IS
+================================================================================
+
+PaperDesk is a Chrome Manifest V3 extension that runs on kite.zerodha.com. It
+does two things:
+
+  A) SIMULATED TRADING. A complete paper-trading engine — order pad, order types
+     (MARKET / LIMIT / SL / SL-M), products (CNC / MIS / NRML), positions,
+     holdings, margin approximation, Zerodha's real charge structure (brokerage,
+     STT, exchange txn, GST, SEBI, stamp), P&L, auto square-off, statistics,
+     multi-leg strategy builder with payoff chart. All state lives in
+     chrome.storage.local. Nothing is sent to any server, ever.
+
+  B) MARKET READING. A live analytics layer that draws directly ON Kite's own
+     ChartIQ charts and explains what it sees in the user's language:
+     VWAP sigma-bands, zone-touch markers with a written verdict, order-flow
+     (CVD, big prints, divergences), a live volume profile with POC/value-area,
+     open-interest regime reads, an options chain with OI walls / max-pain /
+     PCR / "Trending OI" strength, in-trade Hold Assist (R-multiples, thesis
+     monitor, noise-vs-real alerts), a full session replay engine, and a
+     rule-based auto-pilot that paper-trades the user's own two setups.
+
+The product philosophy, in one line: **be honest**. If the tool doesn't know, it
+says so (returns null) rather than showing a plausible number. Every "reading"
+is explained in plain Hinglish, never in jargon.
+
+
+================================================================================
+2. THE USER — READ THIS, IT DRIVES EVERY DESIGN DECISION
+================================================================================
+
+The user: a retail intraday index-options trader in India, on Zerodha Kite.
+Screen: ~1536x695 viewport, dual-monitor setup.
+Language: Hinglish (Hindi written in Latin script, mixed with English trading
+terms). SHE ASKED FOR THIS EXPLICITLY — "use hinglish throughout this extension
+so that it makes sense to me what it means". All user-facing strings (toasts,
+labels, chart annotations, error messages, log lines) MUST be Hinglish. Code
+comments and this document stay in English.
+
+HER SETUPS (the whole app is built around these two):
+
+  1. BAND ROTATION — the bread and butter.
+     Anchored VWAP with sigma bands. She BUYS when price stretches to
+     -2σ..-3σ below VWAP, SELLS when it stretches to +2σ..+3σ above, expecting
+     rotation back toward VWAP. She confirms with open interest before entering.
+     "Zone ke bahar entry = plan se bahar" — entering outside the zone is a
+     discipline failure, and the app warns her about it.
+
+  2. COIL & BLAST — the squeeze day (added v1.16.0 from her own chart annotation).
+     When price grinds inside ±1σ for hours ("vwap was narrow through the day"),
+     the bands coil. When it finally breaks ±2σ WITH sigma itself expanding,
+     it "blasts". Her note on the chart: "price in the lower band i could have
+     bought the call... put a stop at the lower band and continue the ride."
+     So: enter WITH the breakout, stop at the pivot (VWAP), NO fixed target,
+     trail and ride. On such a day, fading the band is the worst possible trade.
+
+HER WORKFLOW (matters for feature design):
+  - Screen 1: NIFTY index / futures chart.
+  - Screen 2: Kite MULTICHART view (kite.zerodha.com/multiplechart/...) with the
+    CE and PE of the same strike side by side, because she checks the MIRROR
+    IMAGE: "suppose i'm buying call at the bottom band, is the PE side getting
+    sold from the upper side". This mirror check is now a factor in the app's
+    verdict engine (v1.17.0).
+  - She trades INDEX OPTIONS (NIFTY, BANKNIFTY, SENSEX), usually near-ATM,
+    watching the futures chart for signals.
+  - She keeps Open Interest plotted as a lower study on every chart.
+  - END OF DAY she takes a SCREENSHOT of the chart for her weekly/monthly
+    review. This is why chart markers must survive the WHOLE session day and
+    must not be pruned after an hour. (See PD.sessionCut, section 8.)
+  - Evenings: she replays the day to practise.
+
+HER STATED GOALS: trade her plan without fear, hold winners calmly instead of
+panicking out, and review honestly at week/month end.
+
+HOW SHE COMMUNICATES: short, direct, often with screenshots. She frequently
+sends a screenshot with circles/annotations and says "check the screenshot".
+When she reports a bug, TAKE IT LITERALLY and check the field behaviour — she
+has been right every single time, including twice when the code "looked fine"
+(see section 13, field lessons).
+
+
+================================================================================
+3. ENVIRONMENT, PATHS, BUILD, TEST
+================================================================================
+
+REPO ROOT:            /root/paperdesk/
+PACKAGED ZIP:         /root/paperdesk-extension.zip
+DEMO / SCREENSHOTS:   /root/pdshot/
+JSDOM MODULES:        /root/pdtest/node_modules   (needed by tests/ui.js)
+CHROMIUM (Playwright):/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+
+There is NO build step. No bundler, no transpiler, no npm dependencies in the
+extension itself. Plain ES2020 JavaScript loaded directly as content scripts.
+This is deliberate: it keeps the extension auditable by the user and removes an
+entire class of supply-chain risk from something that sits inside her broker
+session.
+
+RUN ALL TESTS:
+    cd /root/paperdesk
+    for t in run ws features bands flow chart chain replay hold auto; do
+      echo -n "$t: "; node tests/$t.js | tail -1
+    done
+    NODE_PATH=/root/pdtest/node_modules node tests/ui.js | tail -1
+
+PACKAGE:
+    cd /root/paperdesk
+    rm -f /root/paperdesk-extension.zip
+    zip -qr /root/paperdesk-extension.zip manifest.json src popup
+
+SAFETY AUDIT (run before every package — must print nothing):
+    grep -rEn "oms/orders|place_order|/orders\b" src/ popup/
+
+SCREENSHOT DEMOS: /root/pdshot/harness.html is a mock Kite page that loads the
+real src/*.js files, so the panel can be driven headlessly. shoot*.js scripts
+drive it with Playwright. Always launch with timezoneId: "Asia/Kolkata" so IST
+logic behaves. Note: harness.html has its own <script> list — when you ADD a new
+src file to manifest.json, add it to harness.html too or the demos break.
+
+INSTALL FOR THE USER: unzip, chrome://extensions, Developer mode, "Load
+unpacked". She reloads the extension and refreshes her Kite tab.
+
+
+================================================================================
+4. ARCHITECTURE — THE FOUR WORLDS
+================================================================================
+
+Chrome MV3 gives us several execution contexts. PaperDesk uses four, and the
+boundaries between them are where all the interesting complexity lives.
+
+  (1) PAGE / MAIN WORLD, top frame, document_start
+      File: src/ws-tap.js
+      Purpose: wrap window.WebSocket before Kite creates its socket, so we can
+      read Kite's live binary tick stream and send our own subscribe frames.
+      Must run at document_start or Kite's socket is created before we patch.
+
+  (2) ISOLATED WORLD, top frame, document_idle
+      Files: core, charges, quotes, engine, bands, flow, chain, replay, hold,
+             auto, panel-css, stats, strategy, ui, main   (IN THIS ORDER)
+      Purpose: the whole application. All these files share one global scope,
+      so `var PD = {}` in core.js is visible to every later file. There is no
+      module system; load order in manifest.json IS the dependency graph.
+
+  (3) ISOLATED WORLD, ALL FRAMES, document_idle
+      File: src/chart-bridge.js
+      Purpose: runs in every kite.zerodha.com frame including the chart iframe.
+      Reads state from chrome.storage.local, reduces it to drawable data, and
+      postMessages it into that frame's MAIN world. Also relays the chart RPC
+      mailbox (section 9.4).
+
+  (4) MAIN WORLD, ALL FRAMES, document_idle
+      File: src/chart-draw.js
+      Purpose: the only place that can touch ChartIQ's engine object. Hooks
+      engine.append("draw", fn) and paints on the chart's own canvas after
+      ChartIQ finishes painting. Also answers chart RPC requests.
+
+  Plus: src/background.js (service worker) — its ONLY job is fetching the public
+  instrument dumps from api.kite.trade (a content script can't, due to CORS)
+  and caching them.
+
+WHY THE SPLIT: ChartIQ's engine lives in the page's JS world; an isolated-world
+content script cannot see it. But chrome.storage is unavailable in the MAIN
+world. So state must hop: isolated (has storage) -> postMessage -> main (has
+ChartIQ). chart-bridge + chart-draw are two halves of one feature.
+
+DATA FLOW, END TO END:
+
+  Kite's WebSocket
+      |
+      v  (ws-tap decodes binary frames, postMessage to top frame)
+  PD.Q.onTicks              quotes.js — normalises, caches by "EXCH:SYMBOL"
+      |
+      +--> PD.emit("quotes", changed)
+             |
+             +--> PD.E.onTick()      engine.js  — fills resting orders, SL, MTM
+             +--> PD.B.tick()        bands.js   — sigma, zones, OI, coil/blast
+             +--> PD.F.tick()        flow.js    — CVD, prints, volume profile
+             +--> PD.H.sweep()       hold.js    — in-trade R math, alerts
+             +--> PD.A.sweep()       auto.js    — auto-pilot exits
+             +--> PD.R.onQuotes()    replay.js  — session recorder
+             +--> PD.UI.onQuotes()   ui.js      — repaint panel
+      |
+      v  engines write snapshots into PD.state, PD.save() -> chrome.storage
+  chart-bridge.js (every frame) reads storage, filters by freshness, postMessage
+      |
+      v
+  chart-draw.js (main world) paints on ChartIQ canvas
+
+
+================================================================================
+5. FILE-BY-FILE REFERENCE
+================================================================================
+
+Line counts are approximate (as of 1.17.0) and only meant to convey weight.
+
+--- src/core.js (249) ---------------------------------------------------------
+The PD namespace, small utilities, persistent state, save/load.
+Key exports:
+  PD.STORE_KEY = "pd_state_v1"     main storage key
+  PD.readonly                      true when another tab holds the engine lock
+  PD.DEFAULT_SETTINGS              see section 8
+  PD.blankState()                  the canonical state shape — ADD NEW STATE HERE
+  PD.save()                        debounced (250ms) write to chrome.storage
+  PD.load()                        read + migrate
+  PD.on(evt, fn) / PD.emit(evt, x) the event bus (section 7)
+  PD.sessionCut(now)               *** IMPORTANT *** returns 09:00 IST of the
+                                   current session day (if now is before 09:00,
+                                   the previous day). This is the retention
+                                   boundary for ALL chart markers and snapshots
+                                   so her end-of-day screenshot has the whole
+                                   day. Takes `now` so replay can pass the
+                                   virtual clock.
+  PD.isWatched(k)                  is this instrument on her watchlist? Used to
+                                   override the chain's quiet-set (section 13.7)
+  helpers: PD.num, PD.round2, PD.clamp, PD.inr, PD.esc, PD.posKey, PD.instKey
+
+--- src/charges.js (147) ------------------------------------------------------
+Zerodha's real charge schedule. computeCharges({segment, side, value, ...})
+returns brokerage / stt / txn / gst / sebi / stamp / total. marginFor() gives
+the approximate blocked margin (user-tunable percentages in settings — real
+SPAN+ELM is not obtainable from a content script, and pretending otherwise
+would be dishonest).
+
+--- src/ws-tap.js (205) — MAIN WORLD, document_start ---------------------------
+Wraps window.WebSocket. Decodes Kite's binary tick format:
+    int16 packet count; per packet: int16 length, payload
+    lengths: 8=ltp, 28/32=index, 44=quote, 184=full (incl. OI + 10 depth levels)
+    prices are integers scaled by a per-segment divisor (100, or 10000000 for
+    NSE currency, 10000 for BSE currency)
+Posts decoded ticks to the top frame as {__paperdesk_ticks: [...]}.
+Also SENDS subscribe/mode JSON frames — the exact shape Kite's own page sends
+({"a":"subscribe","v":[tokens]} / {"a":"mode","v":["full",[tokens]]}). This is
+what lets PaperDesk get prices for instruments that are not on the currently
+visible Kite marketwatch.
+*** These subscribe/mode frames are the ONLY things this file ever sends. There
+is no order-related code here and there must never be. ***
+
+--- src/quotes.js (508) -------------------------------------------------------
+PD.Q — the price layer.
+  PD.Q.cache               "NSE:INFY" -> {ltp,bid,ask,open,high,low,close,atp,
+                                          vol,oi,lastQty,ts,src}
+  PD.Q.keyToken/tokenKey   symbol <-> numeric instrument token maps
+  PD.Q.buildTokenMap()     built after instrument dumps load
+  PD.Q.requestStream(keys) asks ws-tap to subscribe
+  PD.Q.subscribe/unsubscribe
+  PD.Q.onTicks(ticks)      the main entry point from ws-tap; emits "quotes"
+  PD.Q.status              "ws" | "api" | "dom" | "down" — drives the footer dot
+  fallback chain: WebSocket tap (primary) -> REST /oms/quote (400s on HER
+  deployment, kept for others) -> DOM scrape of the visible marketwatch (last
+  resort). This layered fallback exists because her Kite build rejects the REST
+  quote endpoint with InputException.
+PD.Inst — instrument master.
+  Loads public CSV dumps from api.kite.trade/instruments/{NSE,NFO,BFO} via the
+  service worker. parseCSV, search (ranked), find. BFO is loaded because SENSEX
+  F&O lives there (needed by the auto-pilot).
+
+--- src/engine.js (610) -------------------------------------------------------
+PD.E — the simulated broker. This is the heart of the "paper" half.
+  PD.E.istNow()            *** returns IST time built from Date.now() — NOT from
+                           `new Date()`. This matters: replay monkey-patches
+                           Date.now, and a bare `new Date()` bypasses the
+                           virtual clock. This exact bug rejected all replay
+                           trades with "Market closed" in the field (v1.9.5). ***
+  PD.E.marketOpen()        9:15–15:30 IST weekdays, gated by settings.enforceHours
+  PD.E.validate(input)     all the rejection reasons, in Hinglish
+  PD.E.place(input)        creates an order; MARKET fills immediately
+  PD.E.tryFill/fill        fill logic: depth-aware (bid/ask) when available,
+                           plus configurable slippage; SL/SL-M trigger logic
+  PD.E.applyToPosition()   average price, realised P&L, margin release
+  PD.E.modify/cancel/exit/exitAll
+  PD.E.onTick()            called on every quote batch: fills resting orders,
+                           updates MTM, tracks position extremes (needed for
+                           MFE / Hold Assist), auto square-off at settings time
+  PD.E.settleExpired()     expiry handling for F&O
+  PD.E.summary()           net P&L incl. open positions (mark-to-market)
+  Positions carry: qty, avgPrice, openedAt, target (her plan target), extremes
+  {high,low}, marginBlocked, setup tag, zEntry (sigma at entry, for the journal)
+
+--- src/bands.js (480) --------------------------------------------------------
+PD.B — VWAP sigma bands, OI regime, coil/blast, and the verdict engine.
+  PD.B.tick(k,q)           accumulates volume-weighted variance around VWAP(atp)
+  PD.B.read(k,q)           -> {ready, vwap, sigma, z, zone}
+                           zone: buy-extreme <= -3 < buy <= -2 < neutral < 2 <=
+                           sell < 3 <= sell-extreme
+                           HONEST LIMIT: accumulation starts when the page loads,
+                           not at 9:15. Joining mid-session means sigma describes
+                           the market since you joined. This is disclosed in the
+                           UI rather than faked.
+  PD.B.touchVerdict(k,zone) *** THE BRAIN. *** Scores a zone touch across four
+                           factors and returns {label, tone, bits[], score} or
+                           null if nothing is readable (never fake a verdict):
+                             1. Trending OI from the chain (option writers' side)
+                             2. CVD slope over the last ~10 series points
+                             3. MIRROR SIDE (options only, v1.17.0): reads the
+                                twin strike's bands — buying the CE at its lower
+                                band should coincide with the PE stretched high.
+                                This is HER two-screen habit, encoded.
+                             4. Day type (rotation-friendly vs trending)
+                           score>=2 "SETUP STRONG — plan ke mutabik"
+                           score>=1 "theek hai — confirm karke jao"
+                           score==0 "mixed — signals aapas me lad rahe"
+                           score<0  "KHATRA — band toot sakta hai, skip ya chhota size"
+                           This one function powers BOTH the on-chart storyboard
+                           AND the auto-pilot's entry gate AND Hold Assist's
+                           thesis monitor. Change it carefully.
+  PD.B.oiChange/regime     four-quadrant OI read: price+OI up = long buildup,
+                           price down OI up = short buildup, price up OI down =
+                           short covering, price down OI down = long unwinding
+  PD.B.checkOiSpike        pins an OI spike marker to the candle
+  PD.B.snapshotOi          writes state.oiSnap for the chart HUD (throttled 5s)
+  PD.B.dayType             tracks whether band touches actually rotate back to
+                           VWAP within 25 min; emits "regime-alert" when they
+                           repeatedly don't (trend day warning)
+  COIL & BLAST (v1.16.0):
+  PD.B.trackCoil           samples z and sigma once a minute into zHist/bwHist
+  PD.B.coilRead(k)         coiled = >=45 min of history in the last hour with
+                           >=80% of samples inside ±1.25 sigma
+  PD.B.checkBlast          fires "blast-alert" when |z|>=2 within 10 min of a
+                           coil AND sigma is >=10% wider than ~12 min ago.
+                           The sigma-expansion condition is the real filter — a
+                           ±2σ touch without expansion is just a rotation touch.
+                           Rate-limited to one per direction per 30 min.
+  PD.B.disciplineWarning   Hinglish nudge when she trades outside her own zone
+
+--- src/flow.js (211) ---------------------------------------------------------
+PD.F — order flow.
+  CVD (cumulative volume delta) estimated from volume deltas and price
+  direction; big-print detection; CVD-vs-price divergence detection;
+  a live VOLUME PROFILE built from per-tick buckets (~5bps, snapped) with
+  POC and 70% value area recomputed at most every 5s.
+  *** The POC is LIVE and migrates through the day — there is a test locked on
+  this ("POC migrates to the new high-volume price as the day progresses")
+  because the user explicitly asked whether it was static. Do not "optimise" it
+  into a morning-only computation. ***
+  PD.F.snapshot() ships cvd, series (last 90), profile (<=60 merged buckets),
+  poc, vah, val into state.flowSnap for the chart.
+
+--- src/chain.js (551) --------------------------------------------------------
+PD.C — the options chain.
+  SPAN = 5 -> ATM ±5 strikes = 11 rows (she asked for exactly this; 21 was
+  "too much").
+  Black-76 pricing: bsPrice, bsIv (implied vol solver), bsGreeks.
+  expiriesFor / strikesFor / futureFor / atmStrike / windowAround / buildWindow
+  Derived reads: pcr(), maxPain(), atmIv(), walls() (biggest OI strikes),
+  portfolioGreeks() (her open option positions' net delta/gamma/theta/vega).
+  TRENDING OI (v1.11.0, modelled on OI Pulse):
+    PD.C.recordOiTotals / PD.C.trendOi()
+    strength = (dPE - dCE) / (|dPE| + |dCE|) * 100 over a 15-minute window of
+    strip totals. Positive = puts being written = bullish. Rendered as a single
+    needle meter in the Chain tab and as text on the chart.
+    Freshness guard: `if (Math.abs(Date.now() - now.ts) > 3*60000) return null;`
+    — the abs() matters, it also blocks replay-clock leakage.
+    Baseline resets when the strike window recenters.
+  PD.C.quiet — a Set of option keys that must NOT feed bands/flow/zone alerts.
+    Loading a chain subscribes ~22 strikes; without this you would get 22
+    instruments' worth of zone alerts, which is noise, not signal.
+    *** v1.17.0: PD.isWatched(k) OVERRIDES quiet. If she has put a strike on her
+    watchlist she is reading its chart (multichart workflow) and wants the full
+    engine on it. ***
+
+--- src/hold.js (186) ---------------------------------------------------------
+PD.H — Hold Assist. Built to answer "what can the app do so a trader doesn't get
+frightened and can hold a trade".
+  PD.H.stopFor(p)          finds the live protective SL/SL-M order for a position
+  PD.H.rMath(p, px)        risk from the actual stop -> r, mfeR (from extremes),
+                           rr (vs her plan target), stopDistPts.
+                           *** Returns nulls when there is no stop or risk is
+                           zero. It never invents an R. When the stop is at
+                           breakeven, risk is 0, r is null, and the UI shows
+                           "Trade FREE hai" instead of a fake number. ***
+  PD.H.thesis(k,p)         INTACT / WEAKENING / BROKEN, using the same factors
+                           as touchVerdict
+  PD.H.noiseFloor / cvdSlope
+  PD.H.sweep()             every ~3s: breakeven nudge at +1R (fires once per
+                           trip), and the NOISE-VS-REAL classifier — an adverse
+                           move over 45–90s that is more than 2x the per-minute
+                           noise floor is checked against CVD slope:
+                             CVD flat  -> "noise... Shaant raho" (reassure)
+                             CVD confirms -> "ASLI move..." (warn)
+                           Writes state.holdSnap per symbol for the chart chip.
+  PD.H.stopToBreakeven(key) one-click stop move (via PD.E.modify)
+
+--- src/auto.js (385) ---------------------------------------------------------
+PD.A — the auto-pilot. Paper-trades her two setups automatically. See section 11
+for the full behavioural spec.
+
+--- src/replay.js (733) -------------------------------------------------------
+PD.R — session recorder + replayer + chart import. See section 10.
+
+--- src/stats.js (326) --------------------------------------------------------
+PD.S — round-trip reconstruction from the trade log, win rate, expectancy,
+average R, per-setup breakdown, an equity curve SVG and an hour-of-day bar
+chart SVG (hand-rolled SVG, no chart library).
+
+--- src/strategy.js (351) -----------------------------------------------------
+PD.ST — multi-leg options strategy builder: legs, combined payoff at expiry,
+break-evens, max profit/loss, margin estimate, and a payoff SVG.
+
+--- src/panel-css.js (4) ------------------------------------------------------
+One long CSS string injected into the panel's shadow root. Tiny file, huge
+string. The panel uses Shadow DOM so Kite's CSS cannot leak in and PaperDesk's
+cannot leak out.
+*** Escaping trap: this file contains characters that shell heredocs and Python
+string literals mangle. Edit it with the Edit tool, never via bash heredoc. ***
+
+--- src/ui.js (2070) ----------------------------------------------------------
+PD.UI — the entire panel. Shadow DOM, draggable/resizable, 9 tabs:
+  Watch | Orders | Positions | Holdings | Chain | Auto | Replay | Stats | Funds
+  Watch tab also hosts the MARKET READS FEED (v1.16.1) — see section 13.9.
+  Key functions: mount, wire, setTab, renderAll, onQuotes, renderWatchlist,
+  renderOrders, renderPositions (+ holdCardHtml), renderHoldings, renderChain,
+  renderAuto/renderAutoLive, renderReplay, showReplayStrip (the draggable
+  floating replay bar), renderSettings, openPad/paintPad/submitPad (order pad),
+  export helpers (CSV/JSON), toast, pushRead, renderReads.
+  Geometry (position/size) persists in chrome.storage under pd_geo; the replay
+  strip's position under pd_rstrip_geo (double-click resets).
+
+--- src/main.js (222) ---------------------------------------------------------
+Boot. Deliberately noisy: if any stage throws, a red bar explains what broke
+instead of silently showing nothing. Handles re-injection (the popup's "Repair
+chart overlay" button re-injects these same files), restores subscriptions,
+mounts the UI, loads instrument dumps (NSE, NFO, BFO), starts the price feed,
+starts the recorder, and runs LEADER ELECTION.
+  LEADER ELECTION: uses the Web Locks API on "paperdesk_engine". Whoever holds
+  the lock runs the engine; every other tab sets PD.readonly = true and shows a
+  "VIEW ONLY" badge. Without this, two Kite tabs would both fill orders against
+  one shared account — a double-fill machine. Read-only tabs still render
+  everything (levels, markers, positions); they just don't write.
+
+--- src/background.js (105) ---------------------------------------------------
+Service worker. Fetches + caches the public instrument CSV dumps. That's all.
+
+--- popup/popup.html + popup.js (75 + 319) ------------------------------------
+The toolbar popup. Per-frame diagnostics (is the content script alive? is the
+bridge running in this frame? did chart-draw find an engine, and via which
+path?), replay status, a pause switch, and a "Repair chart overlay" button that
+re-injects chart-bridge (isolated, all frames) and chart-draw (MAIN, all frames).
+*** This popup is the primary field-debugging tool. Both major field bugs were
+diagnosed from its output pasted into chat. Keep it working and keep adding
+diagnostics to it. ***
+
+
+================================================================================
+6. MANIFEST / LOAD ORDER (manifest.json)
+================================================================================
+
+permissions: storage, unlimitedStorage, alarms, scripting, tabs
+host_permissions: https://kite.zerodha.com/*, https://api.kite.trade/*
+  (api.kite.trade is ONLY for the public instrument dumps)
+
+content_scripts, in order:
+  1. ws-tap.js         MAIN world, document_start, all_frames: false
+  2. core, charges, quotes, engine, bands, flow, chain, replay, hold, auto,
+     panel-css, stats, strategy, ui, main    (isolated, document_idle)
+  3. chart-draw.js     MAIN world, document_idle, all_frames: true
+  4. chart-bridge.js   isolated, document_idle, all_frames: true
+
+*** The order in group 2 is a dependency graph. core must be first (defines PD).
+main must be last (boots). auto.js must come after bands/chain/hold because it
+registers listeners against them at load time. If you add a file, insert it in
+dependency order AND add it to /root/pdshot/harness.html AND to the file list in
+the relevant tests/*.js vm loaders. ***
+
+
+================================================================================
+7. EVENT BUS
+================================================================================
+
+PD.on(name, fn) / PD.emit(name, payload). Synchronous, no unsubscribe (the page
+lifetime is the listener lifetime). Events:
+
+  quotes            {key: quote, ...}    every tick batch. The main heartbeat.
+  orders            -                    order list changed
+  positions         -                    positions/holdings changed
+  notice            "message"            generic toast
+  instruments       "NFO"                a dump finished loading
+  instruments-error "msg"
+  zone-alert        {key, zone, z}       price entered a buy/sell band zone
+  blast-alert       {key, dir, z, sigma} coil broke with sigma expanding
+  oi-alert          {symbol, ts, price, oiPct, regime}
+  regime-alert      {key, fails}         band touches keep failing -> trend day
+  flow-alert        {kind:"print"|"div", ...}
+  hold-alert        {kind:"breakeven"|"noise"|"real", msg}
+  hold              -                    holdSnap updated
+  chain             -                    chain rebuilt
+  auto-event        {idx, kind, msg,...} auto-pilot entry/exit/skip/note
+  replay-start      {day, t0, t1}
+  replay-tick       {done?}
+  replay-exit       {trades, trips, pnl}
+
+Consumers of note: ui.js listens to almost everything and turns it into toasts
++ the reads feed; auto.js listens to zone-alert / blast-alert / quotes;
+replay.js records quotes + zone-alerts as bookmarks.
+
+
+================================================================================
+8. STATE SHAPE AND STORAGE KEYS
+================================================================================
+
+MAIN STATE — chrome.storage.local["pd_state_v1"], shape from PD.blankState():
+
+  schema        1
+  settings      see PD.DEFAULT_SETTINGS below
+  charges       cached charge schedule
+  cash          available paper cash
+  watchlist     [{exchange, tradingsymbol, lot_size, instrument_type, name}]
+  orders        [] newest first
+  trades        [] fills
+  positions     {"NFO:NIFTY25AUGFUT:NRML": {...}}
+  holdings      {"NSE:INFY": {...}}
+  journal       {tradeId: {setup, note}}   post-hoc edits
+  zoneEvents    [] band-zone touches -> chart markers (incl. zone:"blast")
+  oiEvents      [] OI spikes -> chart markers
+  oiSnap        {symbol: {oi, pct, spanMin, label, tone, day, at}}
+  flowEvents    [] big prints + divergences
+  flowSnap      {symbol: {cvd, series[], profile[], poc, vah, val, at}}
+  chainSel      {name, expiry} — chain to restore after reload
+  chainSnap     {symbol: {walls, maxPain, pcr, trend, at}}
+  chainBase     {optionKey: firstSeenOI}  session baseline for dOI
+  holdSnap      {symbol: {side, qty, avg, stop, target, r, mfeR, rr,
+                          stopDistPts, minutes, thesis, at}}
+  auto          {on, idx:{NIFTY,BANKNIFTY,SENSEX}, setups:{rotation,blast},
+                 maxTrades, log[]}
+  createdAt, lastSquareOff
+
+DEFAULT_SETTINGS:
+  startingCapital 100000, realistic true, slippageBps 2, useDepth true,
+  pollMs 2000, paused false, autoSquareOff true, squareOffTime "15:15",
+  enforceHours true, oiSpikePct 1.5, misLeverage 5, futMarginPct 12,
+  optShortMarginPct 15, theme "dark"
+
+OTHER STORAGE KEYS:
+  pd_alive         {at, url, version}    content-script heartbeat for the popup
+  pd_geo           panel position/size
+  pd_rstrip_geo    replay strip position
+  pd_rec_<YYYY-MM-DD>  one recorded/imported session day
+  pd_replay        live replay status {active, playing, ts, day, t0, t1, at}
+  pd_replay_live   the replay SANDBOX state (chart overlays read this instead
+                   of pd_state_v1 while a replay runs)
+  pd_replay_log    past practice-session summaries (last 20)
+  pd_chart_req / pd_chart_res   the chart RPC mailbox (section 9.4)
+
+RETENTION RULE (v1.12.0) — REMEMBER THIS:
+  All chart markers (zoneEvents, oiEvents, flowEvents) and all HUD snapshots
+  (oiSnap, flowSnap, chainSnap) are pruned at PD.sessionCut(now) = 09:00 IST of
+  the current session day. They therefore survive the WHOLE trading day, which
+  is what makes her end-of-day review screenshot useful.
+  EXCEPTION: holdSnap is live-only (60s freshness). A stale in-trade read is
+  worse than none — if the engine tab dies, the chip must vanish.
+
+
+================================================================================
+9. THE CHART OVERLAY SYSTEM — HARD-WON KNOWLEDGE
+================================================================================
+
+9.1 FINDING THE CHARTIQ ENGINE
+    Textbook ChartIQ exposes the engine as window.stxx. HER KITE BUILD DOES NOT.
+    Field-verified: her chart frame had NO stxx and NO CIQ global at all.
+    findEngine() in chart-draw.js tries, in order:
+      1. window.stxx
+      2. window.stx
+      3. CIQ.ChartEngine.registeredContainers[i].stx
+      4. document.querySelectorAll(".chartContainer, [class*=chartContainer],
+         [class*=chart-container]") -> element.stx
+    On her build, path 4 wins ("container.stx"). The beacon records which path
+    worked and the popup displays it.
+    *** Independently corroborated: the user later shared her own "Chart
+    Collector" research doc, whose engine-discovery method is the same
+    element.stx scan. This is the correct approach for Kite. ***
+
+9.2 DRAWING
+    We hook engine.append("draw", drawHook) — ChartIQ calls it after every
+    repaint. We paint on stx.chart.context (the chart's own canvas), so:
+      - we can never corrupt ChartIQ's render; the worst failure is invisibility
+      - everything must be re-projected every frame via
+        stx.pixelFromPrice(price, panel) and stx.pixelFromDate(new Date(ts))
+      - therefore overlays survive zoom, scroll, and timeframe changes for free
+    drawHook wraps everything in try/catch and NEVER throws into ChartIQ.
+
+    LAYER ORDER inside drawHook (later = on top):
+      1. replay veil (returns a clamped `right` — everything else docks to it)
+      2. volume profile (left-edge horizontal bars)
+      3. CVD line (bottom strip)
+      4. chain levels (OI walls / max pain / trending-OI text)
+      5. hold chip + risk/reward zone shading
+      6. flow markers -> zone markers (with verdict storyboard) -> OI markers
+      7. OI HUD (top-right text block)
+      8. paper LEVELS (position avg, stop, limit) with right-edge chips
+
+    VERSIONED TAKEOVER: chart-draw.js starts with
+        const DRAW_V = 3;
+        if (window.__pd_chartdraw_v >= DRAW_V) return;
+    MAIN-world globals survive extension updates, so without a version bump an
+    old copy would keep running behind the new one. *** If you change
+    chart-draw.js meaningfully, bump DRAW_V. ***
+
+    RE-DISCOVERY LOOP: a 1200ms interval re-runs findEngine and re-hooks if the
+    engine instance changed (Kite rebuilds it on layout changes and popouts).
+
+9.3 THE BEACON / DIAGNOSTICS
+    chart-draw exposes window.__pdChartTest.status() with {attached, draws,
+    lastDraw, replayActive, lastSkip, foundVia, hasStxx, hasCIQ, containers,
+    engineFound, levels, events}. chart-bridge exposes window.__pd_bridge
+    {at, pushes}. The popup reads both, per frame. This is how "the overlay
+    isn't drawing" gets diagnosed without DevTools.
+
+9.4 THE CHART RPC (v1.14.0)
+    A request/response channel from the panel to whichever frame owns the engine.
+      panel -> chrome.storage.local["pd_chart_req"] = {id, kind, at, ...}
+      chart-bridge (every frame) sees the change, postMessages it into MAIN
+      chart-draw handleChartReq: if THIS frame has no engine, STAY SILENT
+        (another frame will answer) -> exactly one reply, or an honest timeout
+      chart-draw -> postMessage {__paperdesk_chartres:{id,...}}
+      chart-bridge -> chrome.storage.local["pd_chart_res"]
+      panel's PD.R._chartRpc resolves the promise by matching id
+    Two kinds:
+      kind:"collect"  read engine.chart.dataSet -> [[ts,o,h,l,c,vol,oi],...]
+                      plus chart.symbol and layout. Bars with only a Close
+                      become flat bars (Kite after-hours quirk) rather than
+                      being dropped.
+      kind:"frame"    setRange({dtLeft, dtRight, periodicity:{period:1,
+                      interval:1, timeUnit:"minute"}, dontSaveRangeToLayout:true},
+                      callback) or setPeriodicity(per, callback).
+                      *** You MUST await the callback — Kite's quotefeed loads
+                      the range asynchronously. A 20s guard timeout replies with
+                      an honest error rather than hanging. ***
+    _chartRpc deliberately uses PD.R._origNow (wall clock) for the request
+    timestamp, because the chart frame's freshness check is wall-clock and the
+    panel's Date.now may be the virtual replay clock.
+
+9.5 MULTICHART
+    Kite's multichart view (kite.zerodha.com/multiplechart/...) puts each chart
+    in its own iframe. Because chart-bridge and chart-draw run in ALL frames,
+    each chart gets its own independent overlay for its own symbol, with no
+    extra work. The user relies on this for her CE/PE mirror workflow.
+
+
+================================================================================
+10. THE REPLAY SYSTEM (src/replay.js) AND THE VIRTUAL CLOCK
+================================================================================
+
+10.1 RECORDER
+     While the market is live, the engine-leader tab records every decoded tick
+     (throttled to 1 sample/sec per instrument) for tracked instruments —
+     watchlist, open positions, resting orders. Chain strikes are excluded via
+     PD.C.quiet unless watchlisted. Sample tuple:
+       [ts, ltp, bid, ask, atp, vol, oi, lastQty]
+     Flushed to pd_rec_<day> every 45s. Last 5 days kept. Zone alerts become
+     bookmarks so the replay strip can jump between setups.
+
+10.2 REPLAYER — THE SANDBOX
+     PD.R.start(day, speed) swaps in a completely separate world:
+       - the real PD.state is set aside; a fresh blank state takes its place
+       - PD.Q.cache, PD.B.s, PD.F.s are swapped out
+       - PD.save is redirected to pd_replay_live (the real key is never touched)
+       - Date.now is MONKEY-PATCHED to the virtual clock
+     PD.R.exit() restores everything in reverse order. A crash mid-replay leaves
+     the real account untouched because it lives under a key replay never writes.
+     Speeds 1x/2x/5x/10x/20x. At 1x a one-minute candle takes a real minute.
+     Backward seek REBUILDS from the session open (resets accumulators) so sigma
+     and CVD are never contaminated by a future the replay hasn't reached again.
+
+10.3 *** THE VIRTUAL-CLOCK BUG CLASS — READ THIS BEFORE TOUCHING TIME CODE ***
+     Because Date.now() is patched during replay, ANY code that measures
+     freshness or "now" can silently break in one of two directions:
+       (a) code that uses `new Date()` instead of `Date.now()` BYPASSES the
+           patch and sees wall time. This is what made PD.E.istNow() report the
+           real (closed) market and reject every replay order with
+           "Market closed" (field bug, fixed v1.9.5).
+       (b) code OUTSIDE the patched world (chart-bridge runs in other frames)
+           sees wall time while the data is stamped with replay time, so
+           everything looks ancient and vanishes. This is what made CVD and
+           markers disappear in replay (field bug, fixed v1.9.4). The fix:
+           every bridge filter takes an explicit `now`, and push() passes the
+           replay clock when a replay is active.
+     Known guards in place: PD.E.istNow uses Date.now; chart-bridge filters take
+     `now`; PD.C.trendOi uses Math.abs(Date.now() - ts) so a virtual clock in
+     the past is also rejected; PD.R keeps _origNow for wall-clock needs
+     (drive loop pacing, status heartbeat, chart RPC ids).
+     RULE: if you write a freshness check, ask "which clock is this, and which
+     world is it running in?" and write a test for the replay case.
+
+10.4 COARSE IMPORT (candles -> replayable day)
+     For days with no tick recording, a day can be synthesized from 1-minute
+     candles. Each candle becomes 4 samples walking open -> far extreme -> near
+     extreme -> close (green candles assumed to sweep the low first, red the
+     high), volume spread across the steps, a running VWAP accumulated, and a
+     synthetic +/-0.05 book. Zone bookmarks are re-derived by re-running the band
+     math. Such days are flagged coarse:true and labelled COARSE in the UI —
+     fills and CVD are approximations and the user is told so. A coarse import
+     NEVER overwrites a real tick recording.
+     Two sources:
+       PD.R.importDay(key, day)   — Kite's /oms/instruments/historical REST
+                                    endpoint (3 URL fallbacks; 400s on her
+                                    deployment, hence the next option)
+       PD.R.importFromChart()     — v1.14.0, the good one. Reads
+                                    engine.chart.dataSet via the chart RPC:
+                                    NO network call, includes OI, imports every
+                                    full session day currently loaded on the
+                                    chart. Auto-switches the chart to 1-minute
+                                    if needed, splits bars into session days
+                                    (09:00–15:45 IST, weekdays), skips fragments
+                                    under 40 bars, and refuses to clobber real
+                                    recordings.
+     PD.R.frameChart(t0,t1) auto-frames the chart to 1-minute + the replay day
+     when a replay starts.
+
+10.5 THE VEIL
+     During replay, chart-draw paints an OPAQUE rectangle (rgb(246,247,249))
+     over everything to the right of the replay clock, so Kite's own candles
+     can't spoil the future. It returns the clamped x so every other overlay
+     docks against it. Opacity matters — 0.96 alpha ghosted the future candles
+     through and was fixed to fully opaque.
+
+
+================================================================================
+11. THE AUTO-PILOT (src/auto.js) — BEHAVIOURAL SPEC
+================================================================================
+
+Master switch + per-index + per-setup toggles live in state.auto. OFF by default.
+
+INDICES: NIFTY (NFO), BANKNIFTY (NFO), SENSEX (BFO). FINNIFTY is defined but
+disabled. Index detection reads the FUTURES symbol: PD.A.indexOfKey matches the
+longest name first so BANKNIFTY25AUGFUT does not resolve to NIFTY.
+*** Signals come from the FUTURE, not the index — indices have no volume, so no
+VWAP sigma. She must keep the futures on the watchlist for the stream. ***
+
+SETUP 1 — ROTATION (onZoneAlert):
+  gate: setups.rotation on; index enabled; no open auto position for that index;
+        under maxTrades/day; before 14:45 IST; >=3 min since last entry;
+        NOT fading a live blast (see blastGuard below);
+        AND touchVerdict score >= 1.
+  entry: ATM option, 1 lot. buy zone -> CE, sell zone -> PE, nearest expiry.
+  stop:  vwap -/+ 3.25 * sigma (beyond the -3σ band; band broke = plan broke)
+  target: opposite ±2σ band -> "poori rotation capture"
+
+SETUP 2 — COIL & BLAST (onBlast):
+  gate: setups.blast on; index enabled; no open position; under cap; before
+        14:45; entry gap satisfied.
+        *** NO verdict gate. Deliberate: on a blast day dayType screams
+        "trending", which would veto every entry — but trending is the whole
+        point. The blast itself is already three confirmations (coil + |z|>=2 +
+        sigma expanding). ***
+  entry: ATM option in the BREAKOUT direction, 1 lot.
+  stop:  VWAP (the pivot she rides from)
+  target: NONE. Ride until the trail catches.
+
+SHARED EXIT LADDER (PD.A.sweep, ~every 2s):
+  +1R  -> stop to breakeven, log "Ab ye trade FREE hai, saans lo."
+  then a generalised sigma-ladder computed off LIVE vwap/sigma:
+      rungs = floor(((extreme - vwap) / sigma) * dir)
+      trail = vwap + dir * (rungs - 1) * sigma
+  i.e. the stop always sits ONE rung behind the best rung the trade has claimed.
+  Because sigma is recomputed live, an expanding blast WIDENS the ladder with
+  itself instead of choking the runner. Rotation trades additionally exit at the
+  opposite ±2σ band; blast trades have no target.
+  Exit wording distinguishes "trail (profit lock)" from "stop — band toot gaya"
+  by checking whether the stop ever moved from sl0.
+
+GUARDRAILS:
+  - one auto position per index at a time
+  - maxTrades per index per day (default 4, user-editable 1..10)
+  - no fresh entries after 14:45 IST
+  - hard square-off at 15:15 IST
+  - blastGuard: for 45 min after a blast, rotation entries AGAINST the blast
+    direction are refused with an explicit log line. With-trend rotation is
+    still allowed.
+  - if the position is flattened externally (manual exit, expiry), auto notices
+    and releases its state gracefully
+  - every entry, exit, skip and note is written to state.auto.log WITH THE
+    REASON, in Hinglish, visible in the Auto tab.
+
+VEHICLE SELECTION (PD.A._openTrade):
+  LIVE   -> ATM option via PD.A.pickAtm (nearest non-expired expiry, strike
+            closest to the future's LTP), subscribed on demand with a short
+            wait for the first quote; skipped with an explanation if no price
+            arrives.
+  REPLAY -> the FUTURE itself, because recordings contain the future only.
+            This is labelled clearly in the UI. Replay + auto-pilot = backtest.
+
+
+================================================================================
+12. TESTING
+================================================================================
+
+764 assertions across 11 suites, all passing at 1.17.0:
+
+  tests/run.js       85   engine: orders, fills, products, charges, margin, P&L
+  tests/ws.js        55   binary tick decoding, subscribe frames, token maps
+  tests/features.js  63   watchlist, journal, exports, settings, square-off
+  tests/bands.js     66   sigma math, zones, OI regime, dayType, verdict,
+                          coil/blast, multichart quiet-set override, mirror read
+  tests/flow.js      35   CVD, prints, divergence, volume profile, POC migration
+  tests/chart.js     69   bridge reductions + freshness, draw hook vs a mock
+                          ChartIQ, veil, storyboard, blast marker, chart RPC
+  tests/chain.js     64   Black-76, chain window, walls/max pain/PCR, trendOi
+  tests/replay.js    99   recorder, sandbox isolation, virtual clock, seek,
+                          coarse import, chart import, OI-in-replay
+  tests/hold.js      24   stop discovery, R math, thesis, breakeven, noise
+  tests/auto.js      62   index detect, ATM pick, gate, ladder, guardrails,
+                          blast entries, fade-block, replay vehicle
+  tests/ui.js       142   jsdom: mount, tabs, order pad, rendering, reads feed,
+                          auto tab, replay tab wiring
+
+HOW THEY WORK: Node's `vm` module creates a sandbox with a fake window,
+document, chrome.storage and fetch, then runs the real src/*.js files into it.
+No mocking of our own code — the actual production files are under test.
+tests/ui.js additionally uses jsdom (NODE_PATH=/root/pdtest/node_modules).
+
+*** vm GOTCHA: a vm context has its own intrinsics. The sandbox is given the
+HOST's Date object, so replay's Date.now patch is shared with the test file.
+Tests that compare timestamps across that boundary must use virtual-consistent
+values (this bit us once). ***
+
+WHEN YOU ADD A FILE: add it to the file list in every tests/*.js vm loader that
+needs it, to manifest.json, and to /root/pdshot/harness.html.
+
+TESTING CULTURE HERE: every field bug got a regression test that encodes the
+user's actual scenario, and several tests exist purely to lock a promise made to
+the user (POC migrates; markers survive the whole day; R is null rather than
+fake). Do not delete a test because it looks oddly specific — read the name.
+
+AS OF 1.20.0 (read this before you run anything):
+
+  ./run-tests.sh  is the whole thing in one command — build-css, tests/regress
+  (229), tests/ui (45), tests/probe (26), THEN all 11 of the 1.17.0 suites via
+  tests-1.17.0/run.sh (764), then the safety audit. 1064 assertions. It exits
+  non-zero on any failure; before 1.20.0 the 1.17.0 runner could not fail
+  because it printed a blank line instead of the summary.
+
+  The 1.17.0 suites live in tests-1.17.0/ (they were recovered; they had never
+  been in a shipped zip). tests/ is the newer harness, tests/_harness.js.
+
+*** HARNESS RULE: the fake chrome MUST expose runtime.id, and its storage
+methods must throw SYNCHRONOUSLY when it is absent. PD.alive() reads
+runtime.id; without it every suite runs as an ORPHANED tab (section 19.0),
+where PD.save() correctly refuses to write — so persistence tests pass for
+entirely the wrong reason, or fail mysteriously. Both harnesses were wrong
+this way until 1.20.0. ***
+
+WHEN YOU FIX A BUG: write the test, then REVERT THE FIX in a scratch copy and
+confirm the suite goes red. Every §34 assertion in tests/regress.js was
+mutation-tested that way. A test that cannot fail proves nothing — and this
+project has already shipped two audit scripts that were quietly finding
+nothing (hence the canary assertions: a scan must first prove it can find a
+known-good control before its "found no problems" means anything).
+
+
+================================================================================
+13. FIELD LESSONS AND GOTCHAS (things that already bit us)
+================================================================================
+
+13.1 NO stxx GLOBAL. Her Kite build has no window.stxx and no CIQ global. Engine
+     discovery must fall through to element.stx. (v1.9.3)
+
+13.2 BRIDGE FRESHNESS VS REPLAY CLOCK. Filters in other frames used wall time
+     while data carried replay time -> everything vanished. All filters take an
+     explicit `now`. (v1.9.4)
+
+13.3 istNow USED `new Date()`. It bypassed the Date.now patch, so replay orders
+     were rejected as "Market closed". Always build IST from Date.now().(v1.9.5)
+
+13.4 REST QUOTES 400 ON HER DEPLOYMENT. /oms/quote returns InputException. The
+     WebSocket tap is the primary source; don't regress to assuming REST works.
+     Same story for /oms/instruments/historical — hence importFromChart.
+
+13.5 MARKER RETENTION. Originally markers were pruned after ~3 hours. She takes
+     an end-of-day screenshot for weekly review, so they must live from 09:00
+     IST of the session day. (v1.12.0, PD.sessionCut)
+
+13.6 TOASTS ARE NOT A LOG. In replay at 10–20x, reads flash past in seconds and
+     she thought the feature had broken. Every read now also lands in the
+     MARKET READS FEED on the Watch tab with a timestamp and an RPLY tag during
+     replay; toasts last 9s in replay vs 4.2s live. (v1.16.1)
+
+13.7 THE CHAIN QUIET-SET SILENCED HER MULTICHART OPTIONS. Loading a chain mutes
+     ~22 strikes so they don't spam zone alerts — but her multichart CE/PE were
+     among them. Now PD.isWatched(k) overrides quiet in bands, flow AND the
+     recorder. (v1.17.0)
+
+13.8 DEMO/HARNESS TRAPS: use absolute file:// paths; wait >=1.6s for the
+     chart-draw hook to attach before screenshotting; set timezoneId
+     "Asia/Kolkata"; fund the account before placing demo orders (insufficient
+     cash silently rejects); wait ~5s if you don't want a toast in the shot;
+     don't use bash heredocs on files containing panel CSS or unicode markers.
+
+13.9 THE "IT STOPPED WORKING" REPORT IS USUALLY A CONTEXT ISSUE. Reads only
+     generate in the engine-LEADER tab. If a second Kite tab is open, the panel
+     shows VIEW ONLY and the alerts are happening in the other tab. The reads
+     feed makes this visible immediately.
+
+13.10 UI TAB COUNT is asserted in tests/ui.js. Adding a tab means updating that
+      assertion (it has gone 6 -> 7 -> 8 -> 9).
+
+13.11 chain tab column alignment, fmtOiLakh with negatives, bsPrice at T=0
+      returning 0 instead of intrinsic — all previously fixed; there are tests.
+
+13.12 "KUCH SAVE NAHI HO RAHA" / "FETCH KAAM NAHI KAR RAHA" = THE ORPHANED TAB.
+      Extension reloaded, Kite tab not refreshed. Prices still flow (postMessage),
+      panel still renders, every chrome.storage call throws. Answer: F5 on the
+      Kite tab. Since 1.20.0 the panel says so itself in a red banner and the
+      self-check reports it first. Full write-up in section 19.0. (v1.20.0)
+
+13.13 THE CLOCK WAS SHIFTED TWICE. PD.istNow() returns a Date already moved
+      +5:30 so its UTC fields read as IST; four display sites then handed it to
+      PD.hhmm(), which reads getHours() — so the browser's own IST offset was
+      applied again and 12:51 rendered as 18:21. She spotted it on her screen.
+      Use PD.istClock(); NEVER pass PD.istNow() to a local-time formatter.
+      There is a regression test that greps for exactly this. (v1.20.0)
+
+13.14 CSS EXTRACTION CAN LOSE CLASSES SILENTLY. The 1.18.0 move of panel-css.js
+      into panel.css dropped 29 rule blocks covering 13 classes — the replay
+      strip stacked vertically down the page, the OI needle and the chain table
+      lost their grid. Nothing failed at build time; markup just renders
+      unstyled. tests/regress.js §33 now asserts every pd- class the UI emits
+      has a rule, and names those 13. (v1.20.0)
+
+
+================================================================================
+14. SAFETY INVARIANTS — NON-NEGOTIABLE
+================================================================================
+
+These are the promises made to the user. Breaking any of them is a critical bug,
+not a design choice.
+
+  1. NO CODE PATH MAY EVER TOUCH A REAL ORDER ENDPOINT.
+     No /oms/orders, no place_order, no order mutation of any kind. The packaged
+     audit is:  grep -rEn "oms/orders|place_order|/orders\b" src/ popup/
+     It must print nothing. Run it before every release.
+
+  2. THE WS TAP SENDS ONLY subscribe/mode JSON FRAMES. Nothing else, ever.
+
+  3. NO CREDENTIALS OR SESSION DATA LEAVE THE BROWSER. The enctoken cookie is
+     read only to authenticate same-origin requests to Kite itself. There is no
+     analytics, no telemetry, no remote logging, and there must never be.
+
+  4. READ-ONLY TABS NEVER WRITE STATE. PD.readonly guards every writer. Leader
+     election exists to prevent double-fills.
+
+  5. THE EXTENSION ONLY READS MARKET DATA: the WebSocket stream, public
+     instrument dumps, candle history, and the chart's own dataSet.
+
+  6. HONESTY OVER COMPLETENESS. If a reading isn't computable, return null and
+     say so in the UI. Never display a fabricated number. (rMath returning null
+     instead of a fake R, touchVerdict returning null with no inputs, and the
+     COARSE label on synthesized days are all instances of this rule.)
+
+  7. USER-FACING TEXT IS HINGLISH. Every toast, label, log line and chart
+     annotation.
+
+  8. NEVER BREAK KITE. Every hook (draw, WebSocket, tick handling, engines) is
+     wrapped in try/catch. The worst acceptable failure is PaperDesk not
+     appearing — never a broken chart or a broken Kite page.
+
+
+================================================================================
+15. VERSION HISTORY (what shipped when, and why)
+================================================================================
+
+  1.0–1.6   Core paper engine, ws-tap price feed, watchlist/order pad/positions,
+            charges + margin, stats, strategy builder, first chart overlay
+            (paper levels), popup diagnostics, leader election.
+  1.7.0     Order-flow pack (CVD, big prints, divergences, volume profile) and
+            OI regime pack (four-quadrant read, spikes, HUD, day-type).
+  1.8.x     Options chain: Black-76 greeks, 11 strikes (ATM ±5), OI walls,
+            max pain, PCR, portfolio greeks, chain levels on the chart.
+  1.9.0-1   Session replay: recorder, sandbox, virtual clock, seek, bookmarks,
+            speeds 1x–20x, the opaque veil.
+  1.9.2     Field diagnostics round 1 (popup per-frame probes).
+  1.9.3     findEngine fallbacks -> element.stx. THE overlay fix.
+  1.9.4     Bridge freshness uses the replay clock.
+  1.9.5     istNow via Date.now — replay trading unblocked.
+  1.9.6+    Coarse import from 1-minute candles.
+  1.10.x    Hinglish everywhere (her explicit request).
+  1.11.0    Trending OI strength meter (OI-Pulse style).
+  1.11.1    Touch-verdict storyboard written under each zone marker.
+  1.12.0    Session-day retention for all markers/snapshots (screenshot review).
+  1.13.x    Hold Assist: thesis monitor, R/R zones on chart, noise-vs-real.
+  1.13.1    POC verified live + volume-profile intensity recolour + logic audit.
+  1.14.0    Chart Collector integration: importFromChart via engine.chart.dataSet
+            (no network), auto-frame on replay start.
+  1.15.0    Band Rotation AUTO-PILOT (Auto tab, verdict-gated, sigma-ladder).
+  1.16.0    COIL & BLAST setup: coil detection, blast alert + chart marker,
+            ride-with-no-target, blast fade-block.
+  1.16.1    Market reads feed; longer toasts during replay.
+  1.17.0    Multichart support: watchlist overrides the chain quiet-set;
+            MIRROR-SIDE factor added to touchVerdict (CE/PE cross-read).
+  1.18.0    THE POCKET GATE + UI hierarchy + self-diagnosis. See section 18.
+  1.18.1    Read-only CHART STUDY PROBE (chart-draw probeStudies, RPC kind
+            "studies", buttons in both the panel self-check and the popup).
+            Groundwork for reading HER VWAP band values instead of PaperDesk
+            accumulating its own sigma — the dataSet field names are built from
+            her study's display name and output names, so they must be asked
+            for, not guessed. DRAW_V 4 -> 5. Reads only; never touches studies.
+  1.18.2    Hardened against the user's own CHART COLLECTOR research doc, which
+            drives this same ChartIQ build from Playwright and had already
+            solved several of these:
+            * findEngine now DUCK-TYPES (setPeriodicity + setRange + chart)
+              instead of trusting names, checks the <cq-context|cq-lookup|
+              cq-toggle> web-component elements BEFORE the generic container
+              scan (Kite runs the web-components build), and brute-scans every
+              element as a last resort.
+            * ZERO-WIDTH CHARACTERS. Kite injects invisible Unicode into study
+              column names. Chart Collector strips them for CSV headers; we
+              CANNOT, because we use these strings as live lookup keys — strip
+              them and every read silently returns undefined. The probe now
+              reports the RAW key (what code indexes with), the CLEANED label
+              (what a human reads), and an escaped form so the invisible
+              characters are visible, plus a zeroWidthSeen flag.
+            * AFTER-HOURS BARS. Kite serves today's intraday bars as
+              timestamps+volume only, long after the close. The probe scans back
+              up to 400 bars for one that actually carries values, and says so
+              when the sampled bar has no OHLC.
+            * Price-scale fields separated from oi/volume in the report, so open
+              interest at 12.8m stops producing a 12-million gap in the middle
+              of the band ladder.
+            * BUG: __pdChartTest.status() spread `...beacon` BEFORE calling
+              findEngine() in the same object literal, so a cold frame reported
+              engineFound:true with an empty foundVia — "it works but I can't
+              tell you how", which is the one thing that diagnostic exists to
+              answer. Engine is resolved first now.
+  1.19.0    *** SIGMA NOW COMES FROM HER CHART. PaperDesk no longer accumulates
+            its own. *** The old accumulator started at PAGE LOAD, so opening
+            the tab at 11:00 produced a sigma describing only 11:00 onward —
+            tighter than the study she was actually looking at, which anchors at
+            09:15. Two numbers both called sigma, the panel showing one and the
+            chart drawing the other, with nothing displaying the disagreement.
+
+            THE REFUSAL RULE (her explicit decision): if the chart cannot supply
+            sigma, there is NO VERDICT. Not a fallback, not a guess. PD.B.read
+            returns ready:false with a reason the UI shows, and z / pocket /
+            state bar / auto-pilot all go quiet together. A silent switch
+            between two sigmas is worse than a visible gap. Do not "improve"
+            this by adding a fallback.
+
+            PIPELINE: chart-draw.publishStudySnap (chart frame, MAIN world,
+            throttled 3s, wall clock) -> postMessage -> chart-bridge writes
+            pd_study_snap KEYED BY SYMBOL (the multichart has three frames
+            posting three instruments; a wholesale overwrite would erase two of
+            them) -> main.js mirrors it into PD.state.studySnap -> PD.B.read.
+            Never persisted to pd_state_v1: it is live data, and a stale ladder
+            surviving a reload would look current.
+
+            BAND MULTIPLIERS: a ladder of prices CANNOT tell you whether the
+            innermost line is 0.5σ or 1σ, and that factor of two puts the pocket
+            in the wrong place. So settings.bandMultipliers /
+            bandMultipliersBySymbol must be confirmed by the user, and until
+            they are, read() refuses with reason "multipliers". Funds tab shows
+            the live ladder off her chart plus the ratio to the innermost band
+            (1:3:5:7 => 0.5/1.5/2.5/3.5; 1:2:3:4 => 1/2/3/4) so she can read the
+            answer off her own numbers. sigmaFromStudy cross-checks every band
+            and REFUSES if they disagree by more than 12% rather than averaging
+            a wrong answer into something plausible.
+
+            settings.sigmaSource = "own" still reaches the legacy accumulator,
+            for comparison runs only. It is labelled in the UI and flagged by
+            PD.DIAG. It is never the silent fallback.
+            DRAW_V 5 -> 6.
+  1.19.1    THE READING VERIFIES ITSELF. The user asked the right question: if
+            she sets it up and it produces a number, how does either of us know
+            the number is RIGHT rather than merely plausible? Neither of us can
+            see the other's screen, and "the z looks about right" is the weakest
+            possible check.
+
+            Two machine checks now stand in for that eyeball:
+            * SYMMETRY. A VWAP band study is symmetric — for every band at +d
+              there is one at -d. If the midline heuristic grabbed the wrong
+              field, every upper deviation shifts by -e and every lower by +e
+              and the pairing breaks. >5% mismatch = refuse, and report how many
+              points off the midline appears to be. A wrong midline cannot
+              survive this.
+            * LADDER FIT. |dev_i| / multiplier_i must be identical for every i.
+              >12% spread = refuse, AND state the ladder's actual ratio
+              (e.g. "1.0 : 3.0 : 5.0 : 7.0") so the correct multipliers can be
+              read straight off the error message.
+            The Funds tab shows the per-band working on success — every band's
+            implied sigma side by side. Agreement IS the verification.
+
+
+================================================================================
+16. BACKLOG — DISCUSSED BUT NOT BUILT
+================================================================================
+
+Mentioned to the user at some point and never committed to. Do not build these
+without asking her first; her priorities move fast.
+
+  - KitePlus-inspired ideas: an MTM curve chart, ATM straddle-IV chart, grouped
+    positions view, a compact status bar.
+  - Telegram / push alerts for zone touches and blasts.
+  - Per-feature toggles (currently only the auto-pilot has them).
+  - Bracket orders, trailing stops as first-class order types, a daily-loss lock.
+  - A "compare my manual day vs the auto-pilot's day" report — she is expected
+    to want this once she has run both on the same session.
+  - Auto-pilot parameter tuning surfaced in the UI (SL_SIGMA, TARGET_SIGMA,
+    coil thresholds are currently constants in code).
+  - Day-end screenshot automation. NOTE: her external Playwright "Chart
+    Collector" already does this better, BUT Kite is single-session — an
+    automated browser login will log out her manual session. Do not build an
+    in-extension flow that fights her external tool.
+
+IMMEDIATE CONTEXT AT HANDOVER: she was about to run the first full live session
+with everything enabled (chain + Trending OI, which needs the chain loaded for
+~15 min before the needle is meaningful; the recorder capturing a real tick day;
+the first live Hold Assist trade; and the auto-pilot, which she was advised to
+first run OFF while trading manually, then replay the same day with it ON to
+compare).
+
+
+================================================================================
+18. WHAT CHANGED IN 1.18.0 — READ IF YOU KNEW THE OLD BUILD
+================================================================================
+
+A. CORRECTNESS — THE POCKET GATE (the important one)
+   Up to 1.17.0 the extension ran the UNFILTERED version of her strategy.
+   bands.js fired zone-alert on any |z| >= 2 with NO upper bound, the only
+   clock the auto-pilot had was 14:45, and the word "DTE" appeared nowhere in
+   the codebase. Her own five-year placebo-corrected backtest had already shown
+   that the edge lives in the REFUSALS — expiry-day fades, post-13:15 fades and
+   fades deeper than ~3σ all lost money — and the surviving rule is the frozen
+   pocket: 2.0-2.4σ, before 13:15, DTE >= 2.
+
+   PD.B.pocketGate(key, zone, z, {setup, idx}) is now the single source of
+   truth for "should this fade be taken". The auto-pilot, the order pad, the
+   state bar and the chart all call it, so a refusal cannot mean two different
+   things in two places. Thresholds live in settings (pocketMin, pocketMax,
+   pocketCutoff, pocketMinDte, blastCutoff), NOT as constants — they are hers
+   to move. Coil & Blast is deliberately exempt from the fade cutoff: it rides
+   an expanding move, it does not fade a band, and only the fade was shown to
+   lose.
+
+   Zone alerts still FIRE for every touch — seeing a 3.5σ stretch is
+   information she wants — but now carry .depth and .gate, so a refusal LOOKS
+   different from a setup instead of identical to it. New "depth-alert" event
+   fires when a touch deepens past 3σ (a band breaking, not stretching).
+   Refusals are counted per index in PD.A.s[idx].refusalBy and shown as a
+   ledger in the Auto tab: the trades NOT taken are the score that matters.
+
+   *** If DTE cannot be resolved the gate returns dte:null and reports a
+   WARNING. It never assumes safe. Do not "simplify" that into a pass. ***
+
+B. UI HIERARCHY
+   The 1.17.0 header made equity the largest, boldest element in the panel.
+   For a user whose stated goals are "trade my plan without fear" and "hold
+   winners calmly", that put the fear number in the position of most visual
+   weight. Money is now hidden behind a tap (U.showMoney, localStorage
+   pd_show_money) and the new STATE BAR holds that position instead: verdict,
+   depth, DTE, clock/runway, trade budget. It survives collapse, because
+   collapsing the panel is exactly when she is watching the chart.
+
+   Measured fixes: the tab bar wrapped its count badges onto a second line at
+   the default 420px width (9 tabs x flex:1 = 44.9px each; "Positions 2" needs
+   52.6px) — tabs are now content-sized with nowrap and the strip scrolls.
+   --fg3 was #6b7a8d = 4.06:1 on --bg, below the 4.5 minimum, and carried every
+   9px label; now #8593a5 (5.69/5.17/4.56). White on the old buy/sell fills
+   measured 3.61 and 3.04; deepened to #3068c9 and #c9302c (5.32/5.33), same
+   convention, now legible. Green/red are reserved for P&L ONLY — signal state
+   moved to its own --sig-go/wait/no channel, because green previously meant
+   "price up", "signal good" AND "OI increased" simultaneously.
+
+C. REPAINT
+   PD.schedulePaint(key, fn) coalesces to one paint per animation frame. Before
+   this, every tick batch rebuilt the active tab's innerHTML, which destroyed
+   live DOM under the user: the chain's expiry <select> was rebuilt up to once
+   a second so opening it closed it. renderChain() now also DEFERS a live
+   repaint whenever focus or a text selection is inside the pane (a `force`
+   repaint from a deliberate action still goes through).
+
+D. SELF-DIAGNOSIS (src/diag.js) — EXTENDS THE THING THAT ALWAYS WORKED
+   The popup dump found every serious field bug in this project's history. It
+   is untouched; diag.js sits ON TOP as 14 NAMED CHECKS that each say what is
+   wrong, why it matters, and what to do. New signals it can catch that nothing
+   could before: "auto-pilot enabled but its futures aren't streaming" (the
+   silent-dead case — signals come from the FUT, so without it the auto-pilot
+   never fires and looks fine), "BFO not loaded — SENSEX will not work",
+   "DTE unknown — expiry refusal is not running", and version drift between
+   manifest.json and PD.VERSION.
+   A footer HEALTH CHIP in the panel now announces problems instead of waiting
+   to be asked, and chart-bridge writes a pd_chart_beacon so the PANEL (not
+   just the popup) can tell that the overlay has gone quiet.
+   PD.DIAG.text() produces the paste-into-chat report, problems sorted first.
+   A check that throws reports itself as a failed check — it never blanks
+   the pane.
+
+E. SMALLER THINGS
+   - PD.VERSION in core.js is the single source of truth. main.js and ui.js
+     read it; only manifest.json still carries its own copy (Chrome requires
+     it) and a diagnostic check cross-references the two.
+   - *** BUG FIXED: popup.js CONTENT_FILES was missing src/auto.js. "Start
+     panel on this tab" re-injected everything EXCEPT the auto-pilot, leaving
+     PD.A undefined; renderAuto() starts `if (!el || !PD.A) return;` so the
+     Auto tab rendered silently blank. A repair injection had been quietly
+     half-breaking the app. tests/regress.js now asserts this list against the
+     manifest so it cannot drift again. ***
+   - chart-draw.js: settings.theme existed since 1.0 and was never read, while
+     the file hardcoded a LIGHT palette (white veil, white label plates). The
+     panel was dark-only and the overlay light-only. It now SAMPLES the chart
+     container's background luminance and picks a palette, falling back to
+     light (the old behaviour) if it can't read one. DRAW_V bumped 3 -> 4.
+   - chart-draw.js draws THE POCKET: the validated fade zone shaded on both
+     sides of VWAP, 3σ+ hatched as refused territory, greyed with the reason
+     when the gate currently refuses. Fed by state.bandSnap (bands.js
+     snapshotBand, throttled 5s) through chart-bridge.bandSnapFrom, which drops
+     anything older than 90s — a stale pocket on a moving chart is worse than
+     no pocket.
+   - stats.js journal editing used two chained window.prompt() dialogs. They
+     block the page, can't be Hinglish or styled, can be suppressed by Chrome,
+     and cancelling the SECOND one silently discarded the first answer. Now an
+     in-panel editor that saves both fields in one action.
+   - Row actions were display:none until hover — invisible until you had
+     already committed to the mouse move, and they shifted layout on appearing.
+     Now always present at reduced opacity.
+   - A 15s heartbeat repaints the state bar, because TWO of the three refusals
+     are time-based: without it a green POCKET would still be on screen at
+     14:30 on a quiet instrument.
+
+F. TESTS
+   The shipped zip had no tests/ directory. Rebuilt:
+     tests/_harness.js   vm sandbox + assertion runner
+     tests/regress.js    88 assertions (engine, charges, bands, gate, clock,
+                         auto, chart-bridge, drift, CSS sync, diag, paint)
+     tests/ui.js         34 assertions in jsdom against the REAL mounted panel
+     tools/build-css.js  regenerates panel-css.js from panel.css via
+                         JSON.stringify — the ONLY safe way to embed it
+                         (HANDOVER section 5 escaping trap)
+     ./run-tests.sh      everything + the order-endpoint safety audit
+   122 assertions, all green. Run ./run-tests.sh before packaging.
+
+
+================================================================================
+17. CHECKLIST FOR MAKING CHANGES SAFELY
+================================================================================
+
+  [ ] Read section 14 (safety invariants). Still true after your change?
+  [ ] New user-facing string? -> Hinglish.
+  [ ] New state field? -> add it to PD.blankState() and handle old saved states
+      (see PD.A.cfg() for the migration pattern).
+  [ ] New freshness/time logic? -> which clock, which world? Add a replay test.
+  [ ] New chart drawing? -> re-project from price/date every frame; never cache
+      pixels; wrap in try/catch; bump DRAW_V if chart-draw changed materially.
+  [ ] New src file? -> manifest.json (correct order) + harness.html + test vm
+      loaders.
+  [ ] New tab? -> update the tab-count assertion in tests/ui.js.
+  [ ] Run ./run-tests.sh — 122 assertions plus the order-endpoint audit.
+      All green, no exceptions.
+  [ ] Bump the version in TWO places only: src/core.js (PD.VERSION) and
+      manifest.json. Everything else reads PD.VERSION, and tests/regress.js
+      fails if the two drift.
+  [ ] Changed panel.css? -> run `node tools/build-css.js` (never hand-edit
+      panel-css.js). tests/regress.js fails if they are out of sync.
+  [ ] New src file? -> manifest.json AND popup.js CONTENT_FILES (a test now
+      asserts these match) AND the test file lists.
+  [ ] Repackage the zip and deliver it to her with a short Hinglish summary of
+      what changed and how to test it on Monday's session.
+
+FINAL NOTE FOR THE NEXT AI: this user is a careful, observant trader who tests
+everything on her real charts and reports precisely what she sees. She has
+caught things the code review missed, twice. When she says something looks
+wrong, assume she is right and go looking in the field-behaviour direction, not
+the "explain why the code is fine" direction. And keep the tone warm and the
+explanations concrete — she is building a trading practice, not collecting
+features.
+
+================================================================================
+19. WHAT CHANGED IN 1.20.x — SIX CORRECTNESS FIXES
+================================================================================
+
+1.20.0 is not a feature release. It is 1.19.1 plus five fixes — four found by
+reviewing that build against the 1.17.0 test suites (764 assertions, recovered —
+they were never in the shipped zip) and against a CSV of the user's own chart
+data, and one found in the field, on her screen, the hard way.
+
+--- 19.0 BLOCKING: THE ORPHANED TAB — nothing saved, and nothing said so ------
+
+READ THIS ONE FIRST. It will bite you personally, every time you reload the
+extension while a Kite tab is open, which as a developer is constantly.
+
+Chrome MV3: reloading an extension (new build, or any visit to
+chrome://extensions) does NOT reload pages that already have its content
+scripts injected. Those pages keep running the OLD script. In this extension
+that state is almost invisible:
+
+  - ws-tap talks to the page over postMessage, not chrome.* — so TICKS KEEP
+    ARRIVING and the price header keeps updating.
+  - The panel is already built, so it keeps rendering, keeps computing bands,
+    keeps firing zone alerts.
+  - But chrome.runtime.id is now undefined, and EVERY chrome.storage call
+    throws "Extension context invalidated" — SYNCHRONOUSLY, not as a rejected
+    promise.
+
+Before 1.20.0, PD.save() caught that exception and did nothing with it. So in
+this state paper trades appeared to fill, positions appeared on screen, settings
+appeared to change — and NOTHING PERSISTED. The tab was a very convincing
+puppet. The user hit it as two error messages that named the wrong cause:
+"could not store the imported day" and "extension storage unavailable". Both
+were literally true and completely useless; the real answer is one keypress.
+
+What exists now (src/core.js):
+
+  PD.alive()          -> !!chrome.runtime.id, in a try/catch (reading chrome
+                         itself can throw once the context is gone)
+  PD.isDeadContext(e) -> matches "Extension context invalidated" AND
+                         "receiving end does not exist" (the sendMessage form),
+                         and treats !PD.alive() as dead regardless of message
+  PD.DEAD_MSG         -> the ONE sentence the user sees. Keep one.
+  PD.noteDead()       -> emits "dead-context" exactly once per page life
+  PD.save()           -> checks alive BEFORE writing, catches the throw, and
+                         calls noteDead(). It no longer swallows.
+
+Surfaces: src/ui.js paints a red fixed banner across the top of Kite with a
+"Refresh karo" button (location.reload()); replay.js names the real cause in
+both import paths; src/diag.js has a "dead" check placed BEFORE the price feed
+check, because in this state every other check is describing a corpse.
+
+RULES FOR YOU:
+
+  1. Any NEW chrome.storage call site must either go through PD.save() or
+     handle PD.isDeadContext(e) itself. Do not add a bare try/catch that
+     swallows — that is exactly the bug.
+  2. Never write a user-facing storage error that guesses at a cause ("storage
+     full") without first asking PD.isDeadContext().
+  3. In tests, the fake chrome MUST have runtime.id. It did not, which meant
+     every suite in tests/ and tests-1.17.0/ was silently running as an
+     orphaned tab, where PD.save() correctly refuses to write. Fixed in both
+     harnesses; tests/regress.js §34 now locks the whole behaviour, including
+     that the fake storage throws SYNCHRONOUSLY like the real one.
+  4. When the user reports "kuch save nahi ho raha" / "fetch kaam nahi kar
+     raha" — the first question is "extension reload kiya tha?" and the first
+     instruction is F5 on the Kite tab.
+
+--- 19.1 BLOCKING: a replay was reading TODAY'S band ladder ------------------
+
+Since 1.19.0, PD.B.read() sources sigma from PD.state.studySnap, published by
+chart-draw from the live chart. studyFor() checked the snapshot's AGE and
+nothing else. A snapshot two seconds old is fresh — and, during a replay of
+another day, completely foreign.
+
+Sequence, proven against unmodified 1.19.1 source:
+
+  PD.R.start()        swaps PD.state for a blank sandbox -> studySnap empty
+                      -> read() correctly refuses "chart-quiet"
+  ~3 seconds later    chart-draw publishes; main.js:224 fires
+                        PD.state.studySnap = changes.pd_study_snap.newValue
+                      -> LIVE data lands INSIDE the replay sandbox
+  read()              ready:true, vwap 26000, sigma 40 (today)
+                      against a replayed price of 24390
+                      z = -40.25, zone "buy-extreme"
+
+Visible symptom: "it was quiet for a moment, then started working." Two
+outcomes, both bad — an absurd z that the pocket gate refuses with a confident
+WRONG reason ("40.3σ, band is breaking"), or, when today's price happens to sit
+near the replayed day's, a plausible z on a foreign ladder, which makes the
+auto-pilot BACKTEST return fiction.
+
+Two changes:
+
+  a) PROVENANCE, not just age. The snapshot already carried barDt (the newest
+     valued bar's timestamp), so the day it describes is knowable. studyFor()
+     now refuses when PD.istDay(barDt) disagrees with the day being asked
+     about — the replay day during a replay, today otherwise. This also closes
+     a live-path case nobody had noticed: "Chart se" import auto-frames the
+     chart onto a PAST session and leaves it there.
+
+  b) REPLAY USES THE ACCUMULATOR, LABELLED. The 1.19.0 refusal rule ("no chart,
+     no verdict") was written for LIVE, where a second sigma would compete with
+     the one on screen. In a replay there is nothing to compete with: the chart
+     is showing today. Refusing outright would silently kill the replay verdict,
+     coil/blast, and the auto-pilot backtest — the reason replay exists. So
+     during a replay src falls to the accumulator, which is honest there because
+     it is built from the REPLAYED ticks and anchored at the replayed open. It
+     is labelled `own-replay` in every read() return and in PD.DIAG.
+     settings.replaySigma = "refuse" restores the silent behaviour.
+
+  DO NOT collapse this into a general fallback. Live still refuses. The
+  distinction is that in a replay the chart cannot answer the question at all.
+
+--- 19.2 Band multipliers: SETTLED at [1, 2, 3] ------------------------------
+
+1.19.x defaulted to null ("not confirmed = no verdict") and the code guessed
+[0.5,1.5,2.5,3.5] for the FUT from screenshots. The user then exported her own
+chart from Kite's table view (NIFTY AUG FUT, 14 Aug 2026, studies attached).
+The columns are literally SDVWAP1±, SDVWAP2±, SDVWAP3±:
+
+    12:00   dev 12.00 / 24.00 / 36.00      ratio 1 : 2.000 : 3.000
+    15:27   dev 28.56 / 57.13 / 85.69      ratio 1 : 2.000 : 3.000
+    upper-vs-lower symmetry error          0.000 – 0.027%
+
+THREE bands per side at 1σ / 2σ / 3σ. Not four, no half-steps. Her stated
+−2σ..−3σ setup and the validated 2.0–2.4σ pocket sit on lines that are actually
+drawn. Default is now [1,2,3]; per-symbol overrides remain, and the ladder-fit
+check still refuses (printing the true ratio) on any chart that disagrees.
+
+The same CSV also confirmed, from the field rather than from research notes:
+  - zero-width U+200C in every study column header (two per header)
+  - the VWAP is DAILY-ANCHORED: the 09:15 bar has VWAP = SD1+ = SD1- , sigma 0
+
+--- 19.3 A partial chart engine is usable again ------------------------------
+
+1.19.x isEngine() required setPeriodicity AND setRange. Drawing uses neither
+(it uses chart.panel, chart.context, pixelFromPrice, pixelFromDate); nor does
+`collect` (chart.dataSet) or the study probe. So an engine missing either method
+lost the overlay, the replay import and the probe — and reported it as
+engineFound:false, indistinguishable from a frame with no chart at all (the
+exact misdiagnosis 1.18.0 fixed in the beacon).
+
+Now: findEngine() runs two passes, preferring a full engine and accepting a
+drawable one, tagging the beacon "(partial — no setRange/setPeriodicity)".
+frameChart() checks the capability itself and refuses with a true reason.
+
+--- 19.4 The in-trade thesis reads the UNDERLYING, in the right direction -----
+
+Known and documented in the 1.19.1 notes as unfixed. Two bugs in one line:
+
+    PD.B.touchVerdict(optionKey, p.qty > 0 ? "buy" : "sell")
+
+  - Wrong instrument. A thesis is formed on the underlying. Read on the option,
+    dayType measures whether the PREMIUM rotates to its own VWAP (meaningless),
+    and the mirror factor — built to confirm from the futures chart — fires
+    CE-vs-PE and votes AGAINST a working call.
+  - Wrong direction. qty > 0 is not "bullish". A long PUT is bearish. Long CE
+    and long PE both resolved to "buy", so a working put read as failing.
+
+Symptom: hold a CE that is working, premium pushes its own upper band, thesis
+asked for "buy" scores WEAKENING or BROKEN exactly when the trade is going
+right — from the one feature whose job is to stop her panicking out.
+
+Added PD.H.thesisKey(p) (option -> its future, via PD.C.futureFor) and
+PD.H.thesisSide(p) (long CE / short PE = bullish; long PE / short CE = bearish;
+futures by qty sign). R-multiples, MFE and the stop stay on the option. The
+thesis object now carries `on` so the card can say which instrument it read.
+
+--- 19.5 Two new diagnostics -------------------------------------------------
+
+  study-day  the chart is parked on a different session than the one being
+             asked about (warn when live, informational during a replay)
+  mirror     the twin strike's chart is not open, so the mirror factor is
+             silently absent from verdicts — says so instead of just vanishing
+
+The replay check now also states which sigma source the replay is using.
+
+--- 19.6 Tests ---------------------------------------------------------------
+
+  tests/regress.js   110 -> 143   (+33: provenance, replay sigma, the proven
+                                   ladder against real CSV numbers, thesis
+                                   instrument/direction, partial engine)
+  tests/ui.js         37
+  tests/probe.js      26
+                     ---
+                     206, plus the recovered 1.17.0 suites (see below).
+
+THE 1.17.0 SUITES EXIST. 11 files, 764 assertions. They were omitted from every
+shipped zip because the package step was `zip … manifest.json src popup`. They
+are the strongest regression check this project has and they encode field bugs
+by name. Against 1.20.0 ALL ELEVEN ARE GREEN — 764 passed, 0 failed — and
+run-tests.sh now runs them, so a full run is 1064 assertions (regress 229,
+ui 45, probe 26, 1.17.0 suites 764) plus the safety audit.
+
+Four test-side changes got them there; none touched src/. They are commented in
+place and listed in tests-1.17.0/README.txt. Two were holes in the net itself:
+the fake chrome had no runtime.id (so those suites ran orphaned, see 19.0), and
+run.sh printed `tail -1` of each suite — a blank line — so a CRASHED suite
+looked exactly like a passing one. The other two are pins: auto.js pins
+PD.istMinutes (1.18.0 moved session cutoffs onto the WALL clock) and
+PD.dteForIndex (the fixture's expiry is a fixed date, so the DTE rule answered
+differently every calendar day). Its "no entries after 14:45" assertion was
+REWRITTEN against settings.pocketCutoff and the refusal code, not deleted.
+
+--- 19.8 BLOCKING (1.20.2): the instrument CSV was SPLIT, not PARSED ----------
+
+Found by the self-check she ran on live data, and it is the most expensive
+class of bug in this codebase: a filter that silently stops filtering.
+
+Her dump returns the `name` column QUOTED. PD.Inst.parseCSV did
+`line.split(",")` + `.trim()`, which leaves the quotes IN the value:
+
+    NFO: 35264 rows, 35264 me expiry, NIFTY=0/BANKNIFTY=0/SENSEX=0
+         · sample name=""NIFTY"" expiry="2026-08-25"
+
+So every row carried name = "NIFTY" (7 chars) while every comparison in the
+codebase asks for NIFTY (5). Two consequences, neither of which announced
+itself:
+
+  1. PD.dteForIndex() found zero rows and returned null for all three indices.
+     null means "unknown", and the pocket gate correctly degrades to a WARNING
+     when DTE is unknown — so the EXPIRY refusal, the one her backtest rated
+     the strongest, was simply not running. On expiry day the gate would have
+     allowed the exact trade it exists to refuse.
+  2. PD.C.expiriesFor / strikesFor / futureFor compare names identically, so
+     the option chain could not be built from a quoted-name dump either.
+
+Fix: PD.Inst.splitCsvLine() — a real field parser (quoted fields, "" escapes,
+CRLF), used for both the header and every row. split(",") was wrong on
+principle anyway: a quoted field may contain a comma and shift every later
+column on that row.
+
+Also added PD.unq() and applied it to query-side names (PD.C.load,
+expiriesFor/strikesFor/futureFor, dteForIndex) — a chainSel SAVED before the
+fix holds {name: "\"NIFTY\""} and would otherwise never match again.
+
+Locked by tests/regress.js §35, which parses her exact row shape. Reverting the
+parser turns 14 assertions red, including the literal symptom
+(got "\"NIFTY\"", want "NIFTY").
+
+LESSON WORTH KEEPING: the diagnostic that found this printed
+`name="${sample.name}"`, which rendered as name=""NIFTY"" — ambiguous about
+whether the quotes were in the data or in the format string. It now uses
+JSON.stringify. A diagnostic must never be ambiguous about its own output.
+
+--- 19.9 (1.20.3 / 1.20.4) her chart is HERS ---------------------------------
+
+Two changes from the same session, both about the overlay behaving like a guest
+on someone else's chart.
+
+19.9a  THE CLOCK CELL NEVER SAID WHAT IT COUNTED DOWN TO. At 09:18 the state
+       strip read "left · 09:18 · 3h 57m". Correct — it is the runway to the
+       13:15 ROTATION CUTOFF — but labelled only "left" it reads as time left in
+       the session, which at 09:18 is 6h 12m. Now: "IST · 09:18 · 13:15 tak
+       3h 57m", and past it "13:15 nikal gaya". tools/time-probe.js renders the
+       real panel at a pinned clock; tests/ui.js locks 09:18/13:14/13:16/15:20.
+
+19.9b  EVERY OVERLAY LAYER NOW HAS A SWITCH. settings.chartLayers — pocket,
+       refuse, profile, poc, cvd, chain, hold, markers, oihud, levels, labels.
+       All default ON; a MISSING key reads as ON in both chart-bridge
+       (layersFrom) and chart-draw (`on()`), so an old saved state never blanks
+       her chart on upgrade. Flags ride the existing postMessage payload as
+       __paperdesk_layers. UI: Funds > "Chart pe kya draw ho".
+
+       The two she named: `refuse` is the hatching that fills from ±3σ to the
+       panel edge (the "bemtlb upar neeche space"), and `cvd` is the ribbon
+       along the bottom.
+
+       DRAW_V bumped 6 -> 7, per §9.2 — without it an older MAIN-world copy
+       keeps running and the switches appear to do nothing.
+
+       ANSWER TO THE QUESTION SHE ASKED WITH IT — no, PaperDesk does NOT redraw
+       her VWAP or her bands. It has never drawn either. It READS them from her
+       study (publishStudySnap) and shades BETWEEN them. The lines that are
+       genuinely ours: the pocket's two dashed edges (at pocketMin/pocketMax σ,
+       which sit close to her 2σ line and can look like a duplicate), the POC
+       line, chain walls, hold lines and paper-order levels. tests/probe.js
+       asserts we never stroke or label a line at the VWAP itself.
+
+--- 20. THE MULTICHART TAB (1.21.0) — two tabs, one desk --------------------
+
+HER ACTUAL SETUP, which the extension did not survive. Screenshots showed:
+
+  tab A   kite.zerodha.com/...            the Kite app — has the ticker socket
+  tab B   kite.zerodha.com/multiplechart/ext/ciq?multiple=2
+                                          CE and PE side by side — WHERE SHE WORKS
+
+On tab B the panel showed "no feed yet", every band/verdict was silent, and the
+badge read VIEW ONLY with no way to change it. Two separate causes:
+
+20.1  THE MULTICHART PAGE HAS NO SOCKET WE CAN SEE. ws-tap wraps
+      window.WebSocket in the page. That page's charts are live, but its ticker
+      does not come through a WebSocket constructed in the page's own context,
+      so the tap has nothing to wrap and PD.Q never gets a tick. Do not "fix"
+      this by hunting for the socket — the prices already exist one tab away.
+
+      CROSS-TAB QUOTE RELAY (quotes.js). A tab whose feed is live publishes its
+      cache to pd_quote_relay once a second; a tab whose feed is dead consumes
+      it. Rules that must not be broken:
+        - relayed quotes are labelled src:"relay", status "relay". A 1 Hz
+          snapshot is not a tick stream and nothing may pretend otherwise.
+        - a tab with its OWN live feed ignores the relay entirely.
+        - a REPLAYING tab never publishes (that would leak a past session into
+          the live tab).
+        - relay feeds bands, NOT order flow: CVD and big prints come from
+          per-tick lastQty, and reconstructing them from snapshots would give a
+          plausible, wrong CVD. The diag check says so in words.
+        - pd_quote_want lets the feedless tab name instruments the socket tab
+          is not watching; the socket tab subscribes to them.
+
+20.2  THE ENGINE COULD NOT BE MOVED. Leadership was first-come via the
+      "paperdesk_engine" Web Lock, and the old badge's advice was "trade there,
+      or close that tab" — which on her setup meant closing the tab that HAS
+      the feed. Now the VIEW ONLY badge is a BUTTON: PD.claimEngine() queues
+      for the lock and writes pd_leader_claim; the leader sees the claim, sets
+      readonly, releases the lock (PD._releaseLeader), and re-queues 1.5s later
+      so it can take over again if she moves back.
+
+      STILL EXACTLY ONE ENGINE. The lock is the guarantee — two tabs matching
+      orders against one account is a double-fill machine. Do not replace it
+      with a storage flag.
+
+Tested in regress §36 with TWO sandboxes sharing one storage area (the harness
+now fires chrome.storage.onChanged across contexts — before 1.21.0 the fake
+storage fired nothing at all, so no cross-tab behaviour could have been tested).
+
+--- 20.3 ONE ACCOUNT ACROSS TABS (1.21.1) ------------------------------------
+
+Two more things that were OUR restrictions, not real ones. Her words:
+"if i add anything on watchlist from any tab it should auto come in all tab —
+aur paper trade to kisi bhi window se kar sakte hain, usme kya hai".
+
+20.3a  STATE DID NOT SYNC — IT CLOBBERED. Every tab held its own copy of
+       PD.state and PD.save() wrote the whole thing. So a watchlist row added
+       in the multichart tab survived only until the app tab's next save (which
+       is every few hundred ms, tick-driven). It looked like "the watchlist
+       doesn't share"; it was actually "the other tab overwrites you".
+
+       PD.save() now stamps {tab: PD.TAB_ID}. PD.watchRemoteState() listens and
+       PD.onRemoteState() adopts:
+         - watchlist / settings / chainSel / journal — HERS: sync in every tab,
+           whoever changed them.
+         - orders / positions / trades / cash / holdings / auto — the ENGINE's:
+           one way only, leader -> followers. A follower mirrors; it can never
+           clobber the account.
+         - a REPLAYING tab adopts nothing (its PD.state is the sandbox).
+       Newly synced watchlist rows are auto-subscribed for pricing.
+
+20.3b  SHE CAN NOW TRADE FROM ANY TAB. The readonly check moved OUT of
+       PD.E.validate() (which was disabling the pad's own button) and INTO
+       PD.E.place(). The panel calls PD.E.submit() instead:
+         leader   -> runs it locally, resolves with the order
+         follower -> writes pd_engine_req, the leader serves it via
+                     PD.E.serveRequests() and answers on pd_engine_res
+                     (4s timeout, and the timeout message tells her she can
+                     click VIEW ONLY to move the engine instead)
+       Same for requestExit() / requestCancel().
+
+       WHY THIS IS SAFE, AND WHAT MUST NOT CHANGE: the single-engine rule
+       exists for AUTOMATIC matching — two tabs filling the same resting order
+       or firing the same stop on one tick is a double fill. A manual order is
+       one deliberate click and cannot duplicate. So PD.E.onTick() stays
+       leader-only, forever. regress §37 asserts it with both tabs holding the
+       same open order — the first version of that test passed even with the
+       guard removed (the follower simply had no orders), which the mutation
+       run caught.
+
+       Note submitPad() is ASYNCHRONOUS from 1.21.0 on. tests-1.17.0/ui.js
+       awaits a turn before asserting the pad closed.
+
+--- 19.7 Still open ----------------------------------------------------------
+
+  - COIL & BLAST THRESHOLDS ARE UNTUNED, BY DECISION. Running the 14 Aug CSV
+    through the current rules: the day was NOT a coil (54% of bars inside
+    ±1.25σ against an 80% requirement — the detector was right to stay silent),
+    but sigma expanded +40% in ONE bar at 13:45 and price ran 24430 -> 24475.
+    PaperDesk takes none of it: the rotation path refuses (late, and 2.56σ is
+    past pocketMax), and the blast path cannot fire because it requires a prior
+    coil. The whole day yields one allowed trade (10:30 @ -2.19σ, simulated on
+    the real bars: +0.97R, ~Rs 831 on one futures lot).
+    The open question — should a blast require a coil, or is (sigma expanding
+    sharply) + (|z| >= 2) enough? — is deliberately UNANSWERED. The user's
+    decision: gather live auto paper trades first, backtest those, then design.
+    Do not tune these thresholds by argument; tune them against recorded days.
+  - Pivot levels ride along in the study snapshot and are still unconsumed.
+    From the CSV: they are per-session constants (standard daily pivots), not
+    an intraday series.
+  - tradesToday() counts distinct instruments rather than entries.
+
+
+================================================================================
+END OF HANDOVER
+================================================================================

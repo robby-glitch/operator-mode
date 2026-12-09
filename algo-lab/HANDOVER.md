@@ -10,6 +10,19 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 
 ## 0. State in ten lines
 
+> **17 Nov 2026 (Tue evening), v7 — ONE** (`v7.py`, `test_v7.py`; her "if you take all create 1 algo out of this", then
+> "Build v7"). One line drawn from the seven after all 86 forward rows of 2–17 Nov were read, so **those 12 sessions are
+> IN-SAMPLE for v7**; its record starts **`V7_FROM = 2026-11-18`**. No new engine: **gear 1** = v4's zone cards (fade /
+> range only) behind a minimum stop (≥ 1U at the decision) and one loss per level per day; **gear 2** = v6's pullback only
+> on a CONFIRMED trend, card margin ≥ 2, never 0 DTE. NIFTY only, one position across the gears, and a premium stop at 1R
+> on both. v4 / v6 are unchanged: their `run_day` takes an optional `gate` that only v7 passes. Wired into `shadow.py`
+> (LINES, `v7day`, V7-K1 per gear at 20 rows on R, V7-K3 −6R, `v7_skips`), `live_algo.py` and the Algo tab (line list
+> only); Telegram unchanged (tab only, as v5 / v6). The registration is `v7.py`'s docstring.
+> **OPEN, hers to decide before it means anything:** the run check on the seen days 9–17 Nov (`python v7.py --seen …`, 3
+> trades) showed the 1U minimum stop refusing 5 NIFTY zone cards with stops 3.5–30 pts away, U being 33–49 pts; three of
+> those five were v4 wins. 1U is the stack's unit and was written before that run; it was NOT moved after it.
+>
+
 > **5 Nov 2026 evening:** a fourth line **v3** (buy A, sell B / C, v2's risk at 2–5 lots, forward from 6 Nov), the strike
 > fallback on every line, v2 clamped to 2–5 lots, and time-stamped `events` on live.json / the Algo tab. Read
 > `review/ALGO-REVIEW-2026-11-05.md` §8 first; proofs `review/prove_5nov.py`, tests `test_fixes_5nov.py`.
@@ -58,7 +71,83 @@ no hit rate shown as a fact · under 15 trades in a cell = INCONCLUSIVE.
 > SENSEX. Wired into `shadow.py` (LINES, `v6day`, V6-K1 per playbook, V6-K3, `v6_skips`) from **`V6_FROM = 2026-11-09`**;
 > NOT live / Telegram / the Algo tab. Run check (IN-SAMPLE, not evidence, `review/out/v6_insample.txt`): NIFTY PB 41 rows
 > 23 W / 18 L +213 fut (without best +123) · SENSEX PB 36 rows 18 / 18 +560 (+291) · FD 6 rows · GG 0 rows (no coil met a
-> 3σ close). Variant ledger 95 → 98. Checks: `test_v6`, `test_v5`, `test_v4`, `test_shadow` ok. Uncommitted.
+> 3σ close). Variant ledger 95 → 98. Checks: `test_v6`, `test_v5`, `test_v4`, `test_shadow` ok.
+> **03:00, the STRENGTH LADDER** (her "Yes, build it", before v6's first forward day; it replaces the one-shot extension):
+> five live reads at every 3-min close in a trade (bands widening · trapped writers covering · the last handshake answer
+> · the bar's delta · all-three sync), strength = the count WITH. At the target's touch strength ≥ 4 steps the target one
+> σ out, then rides with no target; the stop goes to entry and trails the last pullback − 0.25σ; a ride ends at a close
+> with strength ≤ 1. Every row carries strength at entry / max / exit and the steps. Run check re-run with the ladder
+> (IN-SAMPLE, not evidence): NIFTY PB 24 W / 17 L +141 fut (without best +50) · SENSEX PB 22 / 14 +1,182 (+518); 20 steps
+> taken, 13 rides ended on the trailed stop, 3 on strength.
+> **03:30, the MICRO family** (her "can we add that"): `features.micro_rows` adds one per-minute key `per[].micro` to the
+> cache — the book's top-5 depth lean (`data/book`), option sweeps on this index's CE / PE from `data/senses` (buy / sell
+> swept qty, tail-read per (file, index) so the live loop never re-parses the 190 MB file), the surface fit's skew `b`
+> and its 15-min change (`data/surface`), India VIX and its 15-min change (the frame's ctx), BANKNIFTY's 5-min move (the
+> frame's peer spot). v5's card is now fourteen reads in five families (`micro`: book · sweeps · skew · vix; `bnf` joins
+> cross-index), signs registered in `v5.BOOK_LEAN`'s note; v6 reads the same card. A fresh NIFTY frame builds in ~6 s with
+> all of it, the second pass in ~1 s. Caches built before this lack `micro` (the reads say unread); the in-sample txt files
+> in `review/out` predate the family and were not re-run. Checks: `test_v5` (sign cases), `test_v6`, `test_v4`,
+> `test_shadow` ok. Uncommitted.
+>
+> **7 Nov 2026 (Sat, 03:30), v6 reviewed by a desk-quant agent** (her "improve the algo find weekness and improve it
+> overall"). Disclosed: the 02:38 in-sample txt was read before the rules below were written. Weaknesses, ranked by
+> forward cost [M = `measure_v6.py` over `review/out/cache`, seen days]: (1) the ladder jumped the stop to entry at the
+> target's touch -- the breakeven leak research-findings §1 measured at -13 pts/trade; 13 of 20 steps ended on that stop,
+> 9 of them for less than the target would have paid, and the stepped rows carried the whole PB result (NIFTY +205 of
+> +141, SENSEX +1,352 of +1,182); (2) PB's geometry is a scalp: entry at |z| 1.17 / 1.21 (median), target 2σ, stop at
+> the pullback's extreme - 0.25σ -> reward/risk 0.86 / 0.80, below 1 on 25 of 41 / 26 of 36 rows; NIFTY PB made +141 fut
+> and -20 Rs/lot bought while the logged sale made about +6,800 Rs/lot on the same minutes; (3) FD's two-close reclaim
+> had no reference bar (entry distance from the stop unbounded, 6 min late); (4) the bands read is "with" on 91 % of
+> closes (NORMAL 2,037 + EXPANDING 744 of 3,053), so 4-of-5 is in effect 3-of-4; (5) GG cannot fire on SENSEX (0 coiled
+> closes in 30 days; NIFTY 56 coiled, 6 closes at |z| >= 3, never both); (6) session σ at 09:45 is 0.4x its 13:30 value
+> (NIFTY 23.7 vs 54.3 pts, min 7.4); (7) entries >= 14:30 have no time for a 0.8σ target (SENSEX 0 W / 3 L, n 5 total);
+> (8) NIFTY + SENSEX the same way is one bet at 2 x 5 lots; (9) the docstring's P2 had FD▲ / FD▼ swapped (▲ = the lower
+> band, buy-side, as the code always had it). No causality leak found (mstate folds forward per minute; pushes cut by
+> `am`; micro rows by their own stamps; the strength at a touch is the last 3-min close's).
+> **Changed in `v6.py`** (registered in its docstring under "REVIEW 7 Nov", every number the stack's own): FD = her
+> two-candle zone rule (§1b / §5c: arm on a bar TOUCHING ±2σ, the touch bar is the reference, re-armed on a new extreme;
+> trigger on a close beyond the reference bar's far side with the fade's delta and room to VWAP; band walk disarms; the
+> 1σ chop disarm dropped; fades from `P.rzf_from` 10:00) · PB disarms on a trigger close at or beyond 2σ (no room) · the
+> ladder moves no stop at a step: HOLD v2's lock `P.be_lock_r` (MFE >= 2R -> entry, exit label "LOCK (2R)") on every
+> trade, and the trail's reference pullback must be >= `P.trail_min_u` x U deep (the demo's v0 bug) · no new entry at
+> or after `P.rzf_to` 14:30 · the P2 labels fixed. `RECLAIM` removed. Variant ledger 98 -> 99. Left alone, with the
+> reason in the docstring: the five ladder reads (her signed design; P4 judges them), the goose, the expression (BUY;
+> `alt` decides, as K6), the micro book sign (forward decides), the 09:45 open and the one-bet exposure.
+> **Same-basis run check, revised code on the 02:38 frames (`review/out/cache_premicro`), IN-SAMPLE, not evidence:**
+> NIFTY PB 41 rows 24 W / 17 L +141 fut (without best +50) Rs/lot -20 -> **37 rows 23 / 14 +304 (+214) Rs/lot +5,698**;
+> SENSEX PB 36 rows 22 / 14 +1,182 (+518) Rs/lot +18,938 -> **31 rows 21 / 10 +1,378 (+714) Rs/lot +19,088**; FD 6 rows
+> -> 14 (NIFTY ▲ 3 ▼ 4, SENSEX ▲ 4 ▼ 3, every cell INCONCLUSIVE); GG 0 -> 0. Exits: TRAIL 13 -> 0, RIDE ended 3 -> 10,
+> LOCK 2, STOP 24, TARGET 35. The fresh-frame txt (`review/out/v6_insample.txt`, run 03:22, 60 frames rebuilt with the
+> micro family: 6 Nov NIFTY has sweeps on 314 and book on 316 of 377 minutes) gives the identical cells (the card never
+> gates); the pre-micro copies are kept in `review/out/cache_premicro/` (delete when done).
+> Checks: `test_v6` (FD at 10:23, the 2R lock, the 1U trail, the no-room disarm), `test_v5`, `test_shadow` ok.
+> **Unverified:** everything above is seen days; the first forward row is 9 Nov. `shadow.py` line ~305 still says v6's
+> own refusal is "15:00" (now 14:30) -- cosmetic, not edited (not a kill rule). Uncommitted, hers to review.
+>
+> **7 Nov 2026 (Sat, 04:00), her two rules** ("on trending days hold the trades and rides the band safely" · "check trades
+> or condition after 10 am … once these bands are formed … skip morning wiggles"), registered in `v6.py`'s docstring
+> ("HER TWO RULES") before the numbers were read. **RIDE:** PB has no target; it exits on the trailed stop (last pullback
+> − 0.25σ, ≥ 1U deep, moved on a new extreme), HOLD v2's 2R lock, a 3-min close through VWAP ("VWAP lost"), the state
+> leaving TREND in its direction at a 3-min close ("state left TREND"), or 15:00. The strength ladder manages FD and GG
+> only (a pullback bar's own delta reads against by construction). **10:00:** nothing arms or triggers before 10:00 on
+> any playbook, in v6 and v5 (`OPEN_AT`; was 09:45). Variant ledger 99 → 100. Run check re-run (IN-SAMPLE, not evidence,
+> `review/out/v6_insample.txt` 04:02): NIFTY PB n 26, 13 W / 13 L, +473 fut (without best +206), +₹13,485/lot (was 37
+> rows, +304, +₹5,698) · **SENSEX PB n 26, 13 / 13, −19 fut (without best −817), +₹1,461/lot (was 31 rows, +1,378,
+> +₹19,088)** — the ride paid on NIFTY and gave back on SENSEX on these seen days (SENSEX rides on NIFTY's flow, §1q; its
+> exits: 14 TIME, 18 STOP, 5 TRAIL, 4 LOCK, 6 state, 2 VWAP lost across both indices). Entries before 10:00: 0.
+> Checks: `test_v6` (ride, trail, state-left scenarios), `test_v5`, `test_v4`, `test_shadow` ok. Uncommitted.
+>
+> **7 Nov 2026 (Sat, 04:15), the Algo tab's data** (her "make sure i m able to see all the result in algo tab … see when
+> they get fired … that day's chart"): `shadow.panel()` now also carries `trades` (every row: forward from the ledger,
+> seen from `RESEARCH` + `SEEN` = the v5 / v6 in-sample rows files, each with entry/exit time and futures price, stop,
+> target, ₹/lot, exit, v6 strength; `shadow.trow`) and `charts` (`"IDX|day"` → her 3-min futures bars with the session
+> VWAP and σ, `shadow.chart`, from the lab cache). `panel.json` ≈ 540 KB (273 rows, 56 index-days); her running server
+> serves it with no restart (`/api/algo` reads the file as written). `live_algo.snapshot` runs v5 (NIFTY) and v6 from
+> their `_FROM` days and writes `live.chart` (today's 3-min bars so far, same shape); its rows carry `dir`, `entry_fc`,
+> `exit_fc`, `stop0`, `target`, `fut_pts`. `algo_tg.TG_LINES` keeps Telegram to the five old lines (v5 / v6 are the tab's
+> only). `v5.insample` / `v6.insample` also write `review/out/v{5,6}_insample_rows.jsonl`; both were re-run (v5 now 20
+> rows under the 10:00 open). Proven: `live_algo.py --day 2026-11-05 --upto 13:30` → all seven lines + a 85-bar chart per
+> index; `test_shadow`, `test_v6`, `test_algo_tg` ok. The tab's redesign itself is in `tapemap/ui-v2/src/algo/`.
 
 1. Two algos exist for NIFTY + SENSEX weekly options, both **paper only** (no order path anywhere):
    the **demo** (Fable agent, `algo-lab/`) and **v2** (an Opus agent briefed as a 20-year quant, `algo-lab/quant/`).
@@ -335,6 +424,7 @@ read with the ledger), K10/F-K9 (> 30 blind minutes 09:27–10:00), F-K2 (v2's u
 | `review/V4.md` / `review/v4-explainer.html` | v4's design note + in-sample run check / her animated explainer and signal simulator |
 | `v5.py` / `test_v5.py` / `review/V5.md` | v5 (7 Nov): the anchored-VWAP pullback line, NIFTY only; its registration is the docstring; `--insample FIRST LAST` (after 15:40 only). The research map of VWAP uses vs this stack is V5.md §1 |
 | `review/banknifty_oos.py` / `review/out/banknifty_oos.txt` | 6 Nov: the lab's triggers on the 30 recorded BANKNIFTY days, once (A cannot fire there; A-price, B, C all INCONCLUSIVE) |
+| `v7.py` / `test_v7.py` | v7 ONE (17 Nov): v4's fade and v6's pullback behind gates, NIFTY only; its registration is the docstring; `--seen FIRST LAST` is a run check on the lab's cache (after 15:40 only) |
 | `v6.py` / `test_v6.py` / `review/out/v6_insample.txt` | v6 SIGMA (7 Nov): her VWAP-sigma brainstorm rebuilt to the lab's rules (FD / PB / GG playbooks, the HOLD extension, the mirror read); its registration is the docstring; `--insample FIRST LAST` (after 15:40 only) |
 | `review/VWAP-SD-RESEARCH.md` | 7 Nov: how traders use intraday VWAP and its σ bands — the seven uses, regime and time rules, what is measured vs claimed, where our record agrees |
 | `mockup/algo.html` | the demo's light-mode panel mockup (29 Oct NIFTY A) |

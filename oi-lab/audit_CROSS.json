@@ -1,0 +1,167 @@
+{
+ "WRITER-LEAD [W10 thr 0.4 direct] train": {
+  "NIFTY alone": {
+   "n": 0
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "WRITER-LEAD [W10 thr 0.4 direct] test": {
+  "NIFTY alone": {
+   "n": 33,
+   "med": 2.099999999998545,
+   "hit": 0.5454545454545454,
+   "p25": -14.349999999998545,
+   "p75": 24.099999999998545,
+   "mean": 0.39848484848456184
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "FUT-QUAD [buildup thr 0.1% continuation] train": {
+  "NIFTY alone": {
+   "n": 0
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "FUT-QUAD [buildup thr 0.1% continuation] test": {
+  "NIFTY alone": {
+   "n": 9,
+   "med": -7.150000000001455,
+   "hit": 0.4444444444444444,
+   "p25": -21.200000000000728,
+   "p75": 25.0,
+   "mean": -0.5222222222223031
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "IV-PRICE [dIV10 thr 0.1 chase=fade] train": {
+  "NIFTY alone": {
+   "n": 0
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "IV-PRICE [dIV10 thr 0.1 chase=fade] test": {
+  "NIFTY alone": {
+   "n": 30,
+   "med": -11.350000000000364,
+   "hit": 0.3,
+   "p25": -38.75,
+   "p75": 3.25,
+   "mean": -16.483333333333697
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "RESIDUAL [resid thr 0.0 direct] train": {
+  "NIFTY alone": {
+   "n": 0
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "RESIDUAL [resid thr 0.0 direct] test": {
+  "NIFTY alone": {
+   "n": 79,
+   "med": 2.2999999999992724,
+   "hit": 0.5316455696202531,
+   "p25": -21.200000000000728,
+   "p75": 24.049999999999272,
+   "mean": 1.5721518987340943
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "BUILDUP [net classes >= 1 direct] train": {
+  "NIFTY alone": {
+   "n": 0
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ },
+ "BUILDUP [net classes >= 1 direct] test": {
+  "NIFTY alone": {
+   "n": 60,
+   "med": -2.9499999999989086,
+   "hit": 0.48333333333333334,
+   "p25": -29.150000000001455,
+   "p75": 31.349999999998545,
+   "mean": -0.7700000000003153
+  },
+  "+1 index agrees": {
+   "n": 0
+  },
+  "both agree": {
+   "n": 0
+  },
+  "an index disagrees": {
+   "n": 0
+  }
+ }
+}

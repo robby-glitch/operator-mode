@@ -53,7 +53,7 @@ assert r["entry_t"] == "10:17" and r["side"] == "BUY" and r["opt"] == "CE" and r
 assert r["stop_fut"] == round(av - 0.25 * sg, 1) and r["anchor"]["t0"] == "09:15", r["anchor"]
 assert r["exit_t"] == "14:59" and r["exit_why"] == "TIME 15:00" and r["fut_pts"] > 0 and r["prem_pts"] > 0, r
 assert r["alt"]["side"] == "SELL" and r["alt"]["opt"] == "PE" and r["entry_fill_ts"] == "10:18:00", r["alt"]
-assert r["families"] == {"options OI": "with", "futures flow": "with", "handshake": "with", "cross-index": "none"} and r["margin"] == 3
+assert r["families"] == {"options OI": "with", "futures flow": "with", "handshake": "with", "cross-index": "none", "micro": "unread"} and r["margin"] == 3
 
 rows, sk = v5.run_day(day(crash_at=70))
 assert len(rows) == 1 and rows[0]["exit_t"] == "10:25" and rows[0]["exit_why"].startswith(("STOP", "TRAIL")), rows[0]["exit_why"]
@@ -70,4 +70,12 @@ p = dict(o["per"][62], lean=-1)                                               # 
 c = v5.card(p, 1)
 assert c["sides"] == "against" and c["wf7"] == "with" and c["wall_ahead"] == "unread" and c["fut_oi"] == "none" and c["front"] == "with" and c["effort"] == "with", c
 assert v5.families(dict.fromkeys(c, "unread")) == dict.fromkeys(v5.FAMILY, "unread")
+# the micro family (7 Nov): book lean, 5-min net sweeps, skew and VIX changes, BANKNIFTY's move, signed for the trade
+m = {"book": {"top5": 0.35, "all": 0.1}, "sweeps": [500, 100, 100, 300], "skew15": -0.1, "vix15": -0.3, "bnf5": 12.0}
+c = v5.card(dict(o["per"][62], micro=m), 1)
+assert (c["book"], c["sweeps"], c["skew"], c["vix"], c["bnf"]) == ("with", "with", "against", "with", "with"), c
+assert v5.families(c)["micro"] == "with" and v5.families(c)["cross-index"] == "with", v5.families(c)
+c = v5.card(dict(o["per"][62], micro=m), -1)                                       # the same reads against a down trade
+assert (c["book"], c["sweeps"], c["skew"], c["vix"], c["bnf"]) == ("against", "against", "with", "against", "against"), c
+assert v5.card(dict(o["per"][62], micro={"book": {"top5": 0.1}}), 1)["book"] == "none"   # inside the dead zone
 print("test_v5 ok")

@@ -75,6 +75,96 @@ def chain_quotes(idx, day, upto=None):
     return first, last
 
 
+_SENSES = {}     # (path, idx) -> [bytes read, {minute: [ce_buy, ce_sell, pe_buy, pe_sell]}]: the live loop tail-reads a 190 MB file
+
+
+def _ist_min(ms):
+    return int(ms / 1000 + 19800) % 86400 // 60
+
+
+def micro_rows(idx, day, d, mins, upto=None):
+    """7 Nov (her "can we add that"): per minute, the reads that were not on the frame -- the book's top-5 depth imbalance,
+    the option sweeps in `senses` (buy / sell swept qty on this index's CE and PE), the surface fit's skew `b` and its
+    15-min change, India VIX and its 15-min change, BANKNIFTY's 5-min move. Each is None where the record has nothing.
+    Causal: a minute's row uses only rows stamped inside that minute or before it."""
+    import glob
+    N = len(mins)
+    ix = {t: i for i, t in enumerate(mins)}
+    book = [None] * N
+    for p in glob.glob(os.path.join("data", "book", f"book_{idx}_{day}.jsonl*")):
+        with _open(p) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                m = _ist_min(r["t"])
+                t = f"{m // 60:02d}:{m % 60:02d}"
+                if t not in ix or (upto and t >= upto):
+                    continue
+                b, a = sum(x[1] for x in r.get("b") or ()), sum(x[1] for x in r.get("a") or ())
+                tb, ts = r.get("tbq") or 0, r.get("tsq") or 0
+                book[ix[t]] = {"top5": round((b - a) / (b + a), 2) if b + a else None, "all": round((tb - ts) / (tb + ts), 2) if tb + ts else None}
+    sw = {}
+    for p in glob.glob(os.path.join("data", "senses", f"senses_{day}.jsonl")):      # plain files only: the tail-read needs seek
+        st = _SENSES.setdefault((p, idx), [0, {}])                 # one offset per file AND index: NIFTY's pass must not seek SENSEX past its rows
+        size = os.path.getsize(p)
+        if size < st[0]:
+            st[0], st[1] = 0, {}
+        with open(p, "rb") as f:
+            f.seek(st[0])
+            key, kind = f'"inst": "{idx}-'.encode(), b'"kind": "swept"'
+            for raw in f:
+                if kind not in raw or key not in raw:
+                    continue
+                try:
+                    r = json.loads(raw)
+                except ValueError:
+                    continue
+                t, side, ins = (r.get("t") or "")[:5], r.get("side"), r.get("inst") or ""
+                if side not in ("buy", "sell") or ins[-2:] not in ("CE", "PE"):
+                    continue
+                row = st[1].setdefault(t, [0.0, 0.0, 0.0, 0.0])
+                row[(0 if ins[-2:] == "CE" else 2) + (0 if side == "buy" else 1)] += r.get("qty") or 0
+            st[0] = f.tell()
+        sw = st[1]
+    surf = [None] * N
+    for p in glob.glob(os.path.join("data", "surface", f"surface_{day}.jsonl*")):
+        with _open(p) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                t = (r.get("ts") or "")[11:16]
+                if r.get("idx") == idx and t in ix and not (upto and t >= upto):
+                    surf[ix[t]] = (r.get("a"), r.get("b"), r.get("c"))
+    vix = [None] * N
+    for ts, v, _src in (d.get("ctx") or {}).get("vix") or ():
+        if ts in ix:
+            vix[ix[ts]] = v
+    bnf = d.get("bnf") or [None] * N
+    out, last_s, last_v = [], None, None
+    for i, t in enumerate(mins):
+        if surf[i]:
+            last_s = surf[i]
+        if vix[i] is not None:
+            last_v = vix[i]
+        s15, v15 = surf[i - 15] if i >= 15 else None, vix[i - 15] if i >= 15 else None
+        if s15 is None and i >= 15:
+            s15 = next((surf[j] for j in range(i - 15, -1, -1) if surf[j]), None)
+        if v15 is None and i >= 15:
+            v15 = next((vix[j] for j in range(i - 15, -1, -1) if vix[j] is not None), None)
+        x = sw.get(t)
+        out.append({"book": book[i], "sweeps": [round(v) for v in x] if x else None,
+                    "atm_iv": round(last_s[0], 4) if last_s and last_s[0] is not None else None,
+                    "skew": round(last_s[1], 3) if last_s and last_s[1] is not None else None,
+                    "skew15": round(last_s[1] - s15[1], 3) if last_s and s15 and None not in (last_s[1], s15[1]) else None,
+                    "vix": last_v, "vix15": round(last_v - v15, 2) if last_v is not None and v15 is not None else None,
+                    "bnf5": round(bnf[i] - bnf[i - 5], 1) if i >= 5 and bnf[i] is not None and bnf[i - 5] is not None else None})
+    return out
+
+
 def infer_expiry(idx, day, seen):
     if seen:
         return seen
@@ -107,6 +197,10 @@ def extract(idx, day, fill=True, upto=None, save=True):
     per = []
     hi = lo = None
     lam5 = []
+    try:
+        mic = micro_rows(idx, day, d, mins, upto)
+    except Exception as e:                                        # the frame still builds; the reads say why they are missing
+        mic = [{"why": f"could not check — micro reads failed: {type(e).__name__}: {e}"}] * N
     for i, t in enumerate(mins):
         r = rows[i] if i < len(rows) and rows[i].get("t") == t else {}
         a = act[i] if i < len(act) else {}
@@ -156,6 +250,7 @@ def extract(idx, day, fill=True, upto=None, save=True):
             "fronts": [[f.get("k"), f.get("side"), f.get("state"), f.get("chg"), f.get("peak"), f.get("peak_at")]
                        for f in (tr.get("fronts") or ())][:4],
             "opt": opt.get(t),
+            "micro": mic[i] if i < len(mic) else None,
         })
     out = {
         "idx": idx, "day": day, "N": N, "mins": mins, "lot": d.get("lot"), "step": d.get("step"), "bar": d.get("bar"),

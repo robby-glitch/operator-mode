@@ -1,0 +1,128 @@
+coverage (day, minutes with ticks, episodes):
+   2026-09-22 374 146 
+   2026-09-23 384 133 
+   2026-09-24 374 139 
+   2026-09-25 370 129 
+   2026-09-28 374 105 
+   2026-09-29 373 105 
+   2026-09-30 374 134 
+   2026-10-01 374 126 
+   2026-10-05 374 97 
+   2026-10-06 374 120 
+   2026-10-07 144 41   <-- partial
+   2026-10-08 374 110 
+   2026-10-09 235 64   <-- partial
+   2026-10-12 168 83   <-- partial
+   2026-10-13 45 36   <-- partial
+   2026-10-16 33 30   <-- partial
+   2026-10-19 369 97 
+   2026-10-21 373 116 
+   2026-10-22 374 120 
+
+19 days, 1931 episodes
+
+BY FLOW STATE (first minute of episode; + = extreme held)
+  H ABSORB      15m n= 76 med     +4 p25    -12 p75    +19 held>0 41/76
+                30m n= 69 med    +16 p25     -3 p75    +37 held>0 47/69
+  H BUYING      15m n= 99 med     +3 p25    -10 p75    +18 held>0 55/99
+                30m n= 92 med     +5 p25    -12 p75    +29 held>0 52/92
+  H COVERING    15m n= 24 med    +13 p25    -19 p75    +34 held>0 13/24
+                30m n= 19 med    +29 p25     +8 p75    +50 held>0 16/19
+  H DIVERGE     15m n= 38 med     -8 p25    -22 p75     +8 held>0 15/38
+                30m n= 35 med     -2 p25    -20 p75    +14 held>0 15/35
+  H EXHAUST     15m n=244 med     +4 p25    -12 p75    +17 held>0 141/244
+                30m n=228 med     +7 p25    -11 p75    +28 held>0 136/228
+  H INITIATIVE  15m n= 13 med    -11 p25    -17 p75    +14 held>0 6/13
+                30m n= 12 med    +14 p25    -46 p75    +27 held>0 6/12
+  H PULL        15m n= 31 med     +5 p25    -20 p75    +14 held>0 20/31
+                30m n= 31 med     -0 p25    -16 p75    +26 held>0 15/31
+  H QUIET       15m n=202 med     +3 p25    -13 p75    +22 held>0 110/202
+                30m n=194 med    +11 p25    -18 p75    +35 held>0 116/194
+  H SELL-INTO   15m n= 46 med     -4 p25    -17 p75    +27 held>0 19/46
+                30m n= 44 med     +5 p25    -20 p75    +39 held>0 25/44
+  H SELLING     15m n= 15 med    +14 p25     +4 p75    +18 held>0 12/15
+                30m n= 15 med     +9 p25     -8 p75    +31 held>0 11/15
+  H STACK       15m n= 62 med     +2 p25     -8 p75    +14 held>0 37/62
+                30m n= 59 med     +8 p25    -15 p75    +30 held>0 36/59
+  L ABSORB      15m n= 94 med     -7 p25    -25 p75     +7 held>0 37/94
+                30m n= 93 med     -8 p25    -34 p75    +13 held>0 42/93
+  L BUY-INTO    15m n= 38 med     +2 p25    -18 p75    +29 held>0 20/38
+                30m n= 33 med     -6 p25    -37 p75    +26 held>0 15/33
+  L BUYING      15m n= 23 med     -2 p25    -24 p75    +21 held>0 10/23
+                30m n= 21 med     +9 p25     -9 p75    +19 held>0 15/21
+  L DIVERGE     15m n= 26 med    +11 p25     -6 p75    +17 held>0 17/26
+                30m n= 26 med     +2 p25    -22 p75    +20 held>0 13/26
+  L EXHAUST     15m n=260 med     -1 p25    -16 p75    +14 held>0 128/260
+                30m n=236 med     -4 p25    -29 p75    +13 held>0 107/236
+  L INITIATIVE  15m n= 35 med     -0 p25    -18 p75    +15 held>0 17/35
+                30m n= 34 med     -8 p25    -38 p75    +11 held>0 14/34
+  L LIQUIDATION 15m n= 16 med    -11 p25    -39 p75     +2 held>0 4/16
+                30m n= 16 med     -7 p25    -27 p75    +31 held>0 6/16
+  L PULL        15m n= 75 med     +3 p25    -12 p75    +15 held>0 41/75
+                30m n= 65 med     +2 p25    -36 p75    +16 held>0 35/65
+  L QUIET       15m n=260 med     -1 p25    -16 p75    +11 held>0 124/260
+                30m n=242 med     -5 p25    -30 p75    +13 held>0 104/242
+  L SELLING     15m n=136 med     +2 p25    -17 p75    +17 held>0 74/136
+                30m n=132 med     -0 p25    -23 p75    +24 held>0 65/132
+  L STACK       15m n= 53 med    -11 p25    -41 p75     +7 held>0 19/53
+                30m n= 50 med    -16 p25    -38 p75     +3 held>0 18/50
+
+BY FUT OI QUADRANT ALONE (30m)
+  H ?                      n= 84 med     +5 p25    -41 p75    +35 held>0 47/84
+  H fut OI flat            n=458 med     +9 p25    -11 p75    +31 held>0 276/458
+  H new longs              n= 79 med    +10 p25    -22 p75    +28 held>0 45/79
+  H roll week (OI drift)   n= 83 med     -0 p25    -39 p75    +26 held>0 41/83
+  H short covering         n= 94 med    +16 p25     -3 p75    +39 held>0 66/94
+  L ?                      n= 96 med     -4 p25    -40 p75    +29 held>0 46/96
+  L fut OI flat            n=568 med     -3 p25    -29 p75    +13 held>0 263/568
+  L long liquidation       n=100 med     -5 p25    -25 p75    +19 held>0 36/100
+  L new shorts             n=127 med    -12 p25    -38 p75    +11 held>0 51/127
+  L roll week (OI drift)   n= 57 med    +12 p25    -21 p75    +27 held>0 38/57
+
+STATE x QUADRANT (30m, n>=12)
+  H ABSORB      fut OI flat            n= 34 med    +23 p25     -2 p75    +37 held>0 23/34
+  H ABSORB      roll week (OI drift)   n= 15 med     +4 p25    -62 p75    +30 held>0 8/15
+  H ABSORB      short covering         n= 15 med    +16 p25     +2 p75    +45 held>0 14/15
+  H BUYING      fut OI flat            n= 73 med     +9 p25     -7 p75    +29 held>0 44/73
+  H BUYING      roll week (OI drift)   n= 16 med     -6 p25    -53 p75    +37 held>0 7/16
+  H COVERING    short covering         n= 19 med    +29 p25     +8 p75    +50 held>0 16/19
+  H DIVERGE     fut OI flat            n= 19 med     -5 p25    -16 p75    +16 held>0 9/19
+  H EXHAUST     ?                      n= 13 med    +28 p25    -42 p75    +38 held>0 8/13
+  H EXHAUST     fut OI flat            n=151 med     +7 p25    -10 p75    +27 held>0 92/151
+  H EXHAUST     new longs              n= 21 med     +4 p25    -14 p75    +23 held>0 11/21
+  H EXHAUST     roll week (OI drift)   n= 20 med     +4 p25    -10 p75    +26 held>0 11/20
+  H EXHAUST     short covering         n= 23 med    +17 p25     -5 p75    +36 held>0 14/23
+  H INITIATIVE  new longs              n= 12 med    +14 p25    -46 p75    +27 held>0 6/12
+  H PULL        fut OI flat            n= 19 med     -2 p25    -21 p75    +46 held>0 8/19
+  H QUIET       ?                      n= 33 med    +11 p25    -22 p75    +44 held>0 18/33
+  H QUIET       fut OI flat            n=104 med    +10 p25    -10 p75    +35 held>0 63/104
+  H QUIET       new longs              n= 16 med    +29 p25     +0 p75    +37 held>0 12/16
+  H QUIET       roll week (OI drift)   n= 20 med     +0 p25    -41 p75    +38 held>0 11/20
+  H QUIET       short covering         n= 21 med     +8 p25    -74 p75    +22 held>0 12/21
+  H SELL-INTO   ?                      n= 20 med     +5 p25    -30 p75    +21 held>0 11/20
+  H SELL-INTO   fut OI flat            n= 15 med     +2 p25    -15 p75    +45 held>0 8/15
+  H STACK       fut OI flat            n= 41 med     +9 p25    -10 p75    +30 held>0 27/41
+  L ABSORB      fut OI flat            n= 60 med     +2 p25    -29 p75    +16 held>0 31/60
+  L ABSORB      long liquidation       n= 12 med     -8 p25    -25 p75     +1 held>0 3/12
+  L ABSORB      new shorts             n= 14 med    -24 p25    -47 p75     +8 held>0 4/14
+  L BUY-INTO    ?                      n= 12 med    -19 p25    -44 p75    +59 held>0 5/12
+  L BUY-INTO    fut OI flat            n= 12 med     +6 p25    -14 p75    +35 held>0 6/12
+  L BUYING      fut OI flat            n= 14 med     +6 p25     -9 p75    +15 held>0 10/14
+  L DIVERGE     fut OI flat            n= 14 med     -5 p25    -28 p75    +11 held>0 6/14
+  L EXHAUST     ?                      n= 13 med     -5 p25     -9 p75    +23 held>0 5/13
+  L EXHAUST     fut OI flat            n=154 med     -4 p25    -30 p75    +11 held>0 69/154
+  L EXHAUST     long liquidation       n= 27 med     -3 p25    -21 p75    +23 held>0 13/27
+  L EXHAUST     new shorts             n= 26 med    -12 p25    -41 p75     +9 held>0 10/26
+  L EXHAUST     roll week (OI drift)   n= 16 med    +10 p25    -28 p75    +19 held>0 10/16
+  L INITIATIVE  new shorts             n= 34 med     -8 p25    -38 p75    +11 held>0 14/34
+  L LIQUIDATION long liquidation       n= 16 med     -7 p25    -27 p75    +31 held>0 6/16
+  L PULL        ?                      n= 11 med     +2 p25    -84 p75    +25 held>0 6/11
+  L PULL        fut OI flat            n= 37 med     -3 p25    -28 p75    +11 held>0 18/37
+  L QUIET       ?                      n= 30 med     +8 p25    -27 p75    +29 held>0 17/30
+  L QUIET       fut OI flat            n=142 med     -5 p25    -32 p75    +11 held>0 57/142
+  L QUIET       long liquidation       n= 24 med     -5 p25    -26 p75    +14 held>0 7/24
+  L QUIET       new shorts             n= 31 med     -5 p25    -39 p75    +25 held>0 13/31
+  L QUIET       roll week (OI drift)   n= 15 med    +12 p25    -12 p75    +18 held>0 10/15
+  L SELLING     ?                      n= 20 med     -5 p25    -35 p75    +24 held>0 8/20
+  L SELLING     fut OI flat            n=104 med     +0 p25    -20 p75    +22 held>0 52/104
+  L STACK       fut OI flat            n= 31 med     -4 p25    -31 p75     +6 held>0 14/31

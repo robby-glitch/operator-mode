@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tape at the Edge</title>
+<meta name="description" content="Order-flow reader for NIFTY and BANKNIFTY futures from the 1-second book stream: footprint, delta, CVD, book, big volume at price, and the flow state at highs and lows, replayed minute by minute.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#15181e;--muted:#6b7280;--faint:#9aa3af;--line:#e2e5ea;--line2:#cfd4db;
+--buy:#15803d;--buy-soft:#dcf5e4;--sell:#b91c1c;--sell-soft:#fde3e3;--amber:#b45309;--amber-soft:#fdeccc;--slate:#475569;--slate-soft:#e2e8f0;--grey:#8b94a3;--grey-soft:#eef0f3;--violet:#7c3aed;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans",system-ui,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.3}
+body{padding:10px 16px 14px}.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:14px;height:44px;margin-bottom:8px}header h1{font-size:17px;font-weight:700;margin:0;white-space:nowrap}header .sub{color:var(--muted);font-size:12px}
+.seg{display:flex;gap:4px;background:var(--grey-soft);padding:3px;border-radius:8px}.seg button{border:0;background:transparent;padding:5px 10px;border-radius:6px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px;white-space:nowrap}.pill.sm{font-size:10px;padding:1px 6px}
+.st-ABSORB,.st-EXHAUST,.st-SELL-INTO,.st-BUY-INTO,.st-DIVERGE{background:var(--amber-soft);color:var(--amber)}
+.st-INITIATIVE,.st-BUYING,.st-SELLING,.st-COVERING,.st-LIQUIDATION{background:var(--slate-soft);color:var(--slate)}
+.st-STACK{background:#e0e7ff;color:#3730a3}.st-PULL{background:var(--sell-soft);color:var(--sell)}.st-QUIET,.st-NONE{background:var(--grey-soft);color:var(--grey)}
+.spot{color:#111;font-weight:700}.fut{color:var(--violet);font-weight:700}.b{color:var(--buy)}.s{color:var(--sell)}
+.grid{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr 232px;gap:10px;height:calc(100vh - 92px);min-height:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;min-height:0}.card h2{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#answer{grid-column:1/2}#side{grid-column:2/3;grid-row:1/3;display:flex;flex-direction:column;gap:10px;padding:0;background:transparent;border:0}#foot{grid-column:1/2;overflow:hidden}#strip{grid-column:1/3}
+#answer .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}#answer .big .kind{font-size:22px;font-weight:700}#answer .big .px{font-size:22px}#answer .big .t{font-size:13px;color:var(--muted)}
+#answer .line{display:flex;gap:10px;align-items:center;margin-top:7px;flex-wrap:wrap}#answer .line .lbl{color:var(--muted);min-width:64px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:#fff}.chip b{font-weight:600}.chip .hin{color:var(--muted);font-weight:500}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.mini .m{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fafbfc}.mini .m .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.mini .m .v{font-size:15px;font-weight:600;margin-top:2px}.mini .m .d{font-size:11px;color:var(--muted);margin-top:1px}
+svg text{font-family:var(--sans)}svg .num{font-family:var(--mono)}
+#transcript{flex:1;overflow:auto;display:flex;flex-direction:column}#transcript .rows{overflow:auto;flex:1}
+.tr{display:grid;grid-template-columns:38px 14px 86px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);align-items:start;font-size:11.5px}.tr .t{color:var(--muted)}.tr .k{font-weight:700}.tr .body{min-width:0}.tr .body .ph{font-weight:600}.tr .body .nums{color:var(--muted);margin-top:1px}.tr.cur{background:#fff8e6;margin:0 -6px;padding:5px 6px;border-radius:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+#controls{display:flex;align-items:center;gap:10px;margin-bottom:6px}#controls input[type=range]{flex:1}#controls button{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}#controls select{font:inherit;border:1px solid var(--line2);border-radius:6px;padding:3px 6px;background:#fff}
+.clock{font-size:16px;font-weight:700;min-width:54px}footer{color:var(--faint);font-size:10.5px;margin-top:6px;display:flex;gap:18px;flex-wrap:wrap}
+#bookCard .row{display:grid;grid-template-columns:90px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:12px}#bookCard .row .h{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tape at the Edge</h1>
+  <div class="seg" id="idxSeg"></div>
+  <div class="seg" id="daySeg"></div>
+  <div class="sub" id="meta"></div>
+  <div style="flex:1"></div>
+  <div class="sub">futures tape from the 1-second book stream · volumes in lots · <span class="b">buy</span> = hit the ask · <span class="s">sell</span> = hit the bid · levels say <span class="spot">SPOT</span> or <span class="fut">FUT</span></div>
+</header>
+<div class="grid">
+  <section class="card" id="answer">
+    <h2>The tape right now <span style="font-weight:500;text-transform:none;letter-spacing:0">— at the extreme, last 3 minutes</span></h2>
+    <div id="answerBody"></div>
+    <div class="mini" id="miniCards"></div>
+  </section>
+  <aside id="side">
+    <section class="card" id="bookCard" style="flex:0 0 auto">
+      <h2>Book &amp; prints · this minute</h2>
+      <div id="bookBody"></div>
+    </section>
+    <section class="card" id="transcript">
+      <h2>What the tape said today · newest first</h2>
+      <div class="rows" id="transcriptRows"></div>
+    </section>
+  </aside>
+  <section class="card" id="foot">
+    <h2>Footprint · last 8 bars of 5 min · each row = one futures price · <span class="b">buy lots</span> | <span class="s">sell lots</span> · bar delta and volume below</h2>
+    <div id="footSvg"></div>
+    <div class="legend"><span><i style="background:var(--buy)"></i>buy = aggressive buyers (hit the ask)</span><span><i style="background:var(--sell)"></i>sell = aggressive sellers (hit the bid)</span><span><b>★</b> big volume at one price (≥ today's p99, adaptive)</span><span>row shade = volume at price</span><span><b>bikwali pach rahi</b> = selling absorbed · <b>khatam</b> = exhausted · <b>deewar</b> = resting stack · <b>khaali</b> = depth pulled</span></div>
+  </section>
+  <section class="card" id="strip">
+    <div id="controls">
+      <button id="play">▶ play</button>
+      <select id="speed"><option value="400">1 min / 0.4 s</option><option value="150" selected>1 min / 0.15 s</option><option value="60">1 min / 0.06 s</option></select>
+      <span class="clock num" id="clock">09:17</span>
+      <input type="range" id="slider" min="0" max="10" value="0">
+      <span class="sub" id="cover"></span>
+    </div>
+    <div id="stripSvg"></div>
+  </section>
+</div>
+<footer>
+  <span>[M] every number is measured from the Upstox 1-second book stream (ltp, ltq, cumulative volume, OI, 5-level depth); aggressor side by the quote rule against the previous snapshot (Pearson 0.92 vs Upstox's own 5-min split on 22 Oct).</span>
+  <span>States are causal. "Big" = volume at one price in one minute ≥ the day-so-far 99th percentile. No lean is printed: the population tables are in flow/DETECTOR.md.</span>
+</footer>
+<script>
+const DATA = /*__DATA__*/null;
+const S = { day: Object.keys(DATA)[0], idx: "NIFTY", mi: 0, playing: false, timer: null };
+const IDXS = ["NIFTY","BANKNIFTY"];
+const HIN = {ABSORB:"pach rahi", EXHAUST:"khatam", "SELL-INTO":"upar bech rahe", "BUY-INTO":"neeche kharid rahe", DIVERGE:"bina flow", INITIATIVE:"asli", BUYING:"buyers hitting", SELLING:"sellers hitting", COVERING:"short covering", LIQUIDATION:"long liquidation", STACK:"deewar", PULL:"khaali", QUIET:"tape chup"};
+const D = () => DATA[S.day].idx[S.idx];
+const fmtPx = n => n==null ? "?" : Math.round(n).toLocaleString("en-IN");
+const fmtD = n => n==null ? "?" : (n>0?"+":"") + Math.round(n);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function init(){
+  document.getElementById("idxSeg").innerHTML = IDXS.map(i => `<button data-idx="${i}" class="${i===S.idx?"on":""}">${i}<span class="pill sm st-NONE" id="sync-${i}">—</span></button>`).join("");
+  document.getElementById("idxSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; S.idx = b.dataset.idx; S.mi = Math.min(S.mi, D().minutes.length-1); render(); };
+  document.getElementById("daySeg").innerHTML = Object.keys(DATA).map(d => `<button data-day="${d}" class="${d===S.day?"on":""}">${d}</button>`).join("");
+  document.getElementById("daySeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; S.day = b.dataset.day; S.mi = 0; render(); };
+  document.getElementById("slider").oninput = e => { S.mi = +e.target.value; render(); };
+  document.getElementById("play").onclick = togglePlay;
+  const h = Object.fromEntries(location.hash.replace(/^#/, "").split("&").filter(Boolean).map(kv => kv.split("=")));
+  if(h.day && DATA[h.day]) S.day = h.day; if(h.idx && IDXS.includes(h.idx)) S.idx = h.idx;
+  const m0 = D().minutes.findIndex(m => m.t === (h.t || "11:14")); S.mi = m0 > 0 ? m0 : 0;
+  render();
+}
+function togglePlay(){ S.playing = !S.playing; document.getElementById("play").textContent = S.playing ? "❚❚ pause" : "▶ play"; clearInterval(S.timer);
+  if(S.playing) S.timer = setInterval(() => { if(S.mi >= D().minutes.length-1){ togglePlay(); return; } S.mi++; render(); }, +document.getElementById("speed").value); }
+function episodes(d, upto){ const eps=[]; let cur=null; for(let i=0;i<=upto;i++){ const m=d.minutes[i]; for(const r of m.reads){ const key=r.kind+"|"+r.state; if(cur&&cur.key===key&&m.m-cur.lastM<=2){cur.lastM=m.m;cur.n++;cur.last=r;cur.lastT=m.t;continue;} cur={key,kind:r.kind,state:r.state,t:m.t,m:m.m,lastM:m.m,lastT:m.t,n:1,first:r,last:r,spot:m.spot,fut:m.c}; eps.push(cur);} } return eps; }
+function lastRead(d, mi){ for(let i=mi;i>=0;i--){ const m=d.minutes[i]; if(m.reads.length) return {m, r:m.reads[0], i}; } return null; }
+
+function render(){
+  const d = D(); const n = d.minutes.length; S.mi = Math.max(0, Math.min(S.mi, n-1)); const m = d.minutes[S.mi];
+  document.querySelectorAll("#idxSeg button").forEach(b => b.classList.toggle("on", b.dataset.idx===S.idx));
+  document.querySelectorAll("#daySeg button").forEach(b => b.classList.toggle("on", b.dataset.day===S.day));
+  const sl = document.getElementById("slider"); sl.max = n-1; sl.value = S.mi; document.getElementById("clock").textContent = m.t;
+  document.getElementById("meta").innerHTML = `${S.idx} futures · ${S.day} · lot ${d.lot} · ticks ~1/s`;
+  document.getElementById("cover").textContent = `recorded ${d.coverage.first}–${d.coverage.last} (${d.coverage.n} min)`;
+  for(const i of IDXS){ const dd = DATA[S.day].idx[i]; const el = document.getElementById("sync-"+i); if(!dd||dd.error){ el.textContent="no data"; el.className="pill sm st-NONE"; continue; }
+    const lr = lastRead(dd, Math.min(S.mi, dd.minutes.length-1)); if(lr && S.mi-lr.i<=15){ el.textContent=(lr.r.kind==="H"?"▲ ":"▼ ")+lr.r.state; el.className="pill sm st-"+lr.r.state; } else { el.textContent="between"; el.className="pill sm st-NONE"; } }
+  renderAnswer(d, m); renderBook(d, m); renderFoot(d); renderStrip(d); renderTranscript(d);
+}
+function renderAnswer(d, m){
+  const el = document.getElementById("answerBody"); const r = m.reads[0];
+  const basis = m.spot!=null ? m.c - m.spot : null;
+  const px = `<span class="px"><span class="fut">${fmtPx(m.c)} fut</span> <span class="spot" style="font-size:15px">· ${fmtPx(m.spot)} spot (${basis==null?"?":(basis>=0?"+":"")+Math.round(basis)})</span></span>`;
+  if(r){
+    el.innerHTML = `<div class="big"><span class="kind">${r.kind==="H"?"▲ AT THE HIGH":"▼ AT THE LOW"}</span> ${px} <span class="t">${m.t} · ${r.how==="leg"?"swing extreme":"30-min extreme"}</span></div>
+      <div class="line"><span class="lbl">tape state</span> <span class="pill st-${r.state}" style="font-size:13px">${r.state}</span> <span class="chip"><b>${esc(r.phrase)}</b></span></div>
+      <div class="line"><span class="lbl">3 min</span> <span class="chip"><b class="num">${Math.round(r.vol3)}</b> lots · delta <b class="num ${r.delta3>=0?"b":"s"}">${fmtD(r.delta3)}</b> (${Math.round(100*r.dr)}% of volume)</span>
+        <span class="chip">this minute <b class="num">${Math.round(r.v1)}</b> lots · delta <b class="num ${r.d1>=0?"b":"s"}">${fmtD(r.d1)}</b> ${r.leg_peak?`· leg peak ${Math.round(r.leg_peak)}`:""}</span>
+        <span class="chip">CVD <b class="num">${fmtD(r.cvd)}</b>${r.prev_cvd!=null?` <span class="hin">vs ${fmtD(r.prev_cvd)} at the last ${r.kind==="H"?"high":"low"}</span>`:""}</span></div>
+      <div class="line"><span class="lbl">book</span> <span class="chip">5-level <b class="num">ask ${Math.round(r.aq5)} / bid ${Math.round(r.bq5)}</b> lots <span class="hin">imbalance ${(r.imb5>=0?"+":"")+r.imb5.toFixed(2)}</span></span> <span class="chip">pulls <b class="num">${r.pulls}</b></span>
+        <span class="lbl" style="margin-left:8px">fut OI</span> <span class="chip"><b>${esc(r.quad)}</b> <span class="hin num">${r.fut_doi==null?"":(r.fut_doi>0?"+":"")+Math.round(r.fut_doi/1000)+"k / 10 min"}</span></span></div>`;
+  } else {
+    const lr = lastRead(d, S.mi); let since = "";
+    if(lr){ const dp = m.c - lr.m.c; since = `last read <b>${lr.m.t}</b> ${lr.r.kind==="H"?"▲ high":"▼ low"} <span class="pill st-${lr.r.state}">${lr.r.state}</span> · fut since then <b class="num">${fmtD(dp)}</b>`; }
+    el.innerHTML = `<div class="big"><span class="kind" style="color:var(--muted)">BETWEEN EXTREMES</span> ${px} <span class="t">${m.t}</span></div>
+      <div class="line">${since||"<span class='sub'>no extreme read yet</span>"}</div>
+      <div class="line"><span class="lbl">this minute</span> <span class="chip"><b class="num">${Math.round(m.vol)}</b> lots · delta <b class="num ${m.delta>=0?"b":"s"}">${fmtD(m.delta)}</b> · CVD <b class="num">${fmtD(m.cvd)}</b></span></div>`;
+  }
+  const w = window.__win || (window.__win = {}); // rolling day stats for the cards
+  const i0 = Math.max(0, S.mi-29); const last30 = d.minutes.slice(i0, S.mi+1);
+  const v30 = last30.reduce((a,x)=>a+x.vol,0), d30 = last30.reduce((a,x)=>a+x.delta,0);
+  const dayv = d.minutes.slice(0, S.mi+1).reduce((a,x)=>a+x.vol,0);
+  const cards = [
+    {k:"CVD (day)", v:`<span class="${m.cvd>=0?"b":"s"}">${fmtD(m.cvd)}</span> <span class="sub">lots</span>`, d:`last 30 min delta ${fmtD(d30)} on ${Math.round(v30)} lots`},
+    {k:"Volume so far", v:`${Math.round(dayv).toLocaleString("en-IN")} <span class="sub">lots</span>`, d:`this minute ${Math.round(m.vol)} · ${m.trades} trading seconds`},
+    {k:"Book (5 levels)", v:`<span class="s">ask ${m.aq5==null?"?":Math.round(m.aq5)}</span> / <span class="b">bid ${m.bq5==null?"?":Math.round(m.bq5)}</span>`, d:`imbalance ${m.imb5==null?"?":(m.imb5>=0?"+":"")+m.imb5.toFixed(2)} · whole book ${m.imb_book==null?"?":(m.imb_book>=0?"+":"")+m.imb_book.toFixed(2)} · spread ${m.spread==null?"?":m.spread.toFixed(1)}`},
+    {k:"Fut OI", v:`${m.oi==null?"?":(m.oi/1e5).toFixed(2)} <span class="sub">L</span>`, d:(()=>{const a=d.minutes[Math.max(0,S.mi-10)]; return a&&a.oi!=null&&m.oi!=null?`${fmtD((m.oi-a.oi)/1000)}k in 10 min`:"";})()},
+  ];
+  document.getElementById("miniCards").innerHTML = cards.map(c=>`<div class="m"><div class="k">${c.k}</div><div class="v num">${c.v}</div><div class="d">${c.d}</div></div>`).join("");
+}
+function renderBook(d, m){
+  const big = m.bigpx.map(b => `<span class="num"><b>${b.p}</b> <span class="b">${Math.round(b.b)}</span>/<span class="s">${Math.round(b.s)}</span></span>`).join(" · ") || "<span style='color:var(--faint)'>none this minute</span>";
+  const lad = m.ladder.slice().sort((a,b)=>b[0]-a[0]); const vmax = Math.max(1, ...lad.map(x=>x[1]+x[2]));
+  const rows = lad.slice(0, 14).map(x => `<div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:4px;align-items:center;font-size:11px"><span class="num">${x[0].toFixed(1)}</span><span style="text-align:right"><span class="num b">${Math.round(x[1])}</span> <i style="display:inline-block;height:8px;width:${Math.round(60*x[1]/vmax)}px;background:var(--buy);vertical-align:middle"></i></span><span><i style="display:inline-block;height:8px;width:${Math.round(60*x[2]/vmax)}px;background:var(--sell);vertical-align:middle"></i> <span class="num s">${Math.round(x[2])}</span></span></div>`).join("");
+  document.getElementById("bookBody").innerHTML = `<div class="row"><span class="h">big @ price</span><div>${big} <span style="color:var(--faint)">(≥ ${m.thr==null?"?":Math.round(m.thr)} lots)</span></div></div>
+    <div class="row"><span class="h">minute ladder</span><div>${rows||"<span style='color:var(--faint)'>no trades</span>"}</div></div>
+    <div class="row" style="border:0"><span class="h">pulls</span><div class="num">ask ${m.pulls[0]} · bid ${m.pulls[1]} <span style="color:var(--muted)">(best-level size collapsed ≥3× with no trade)</span></div></div>`;
+}
+function renderFoot(d){
+  const NB = 8; const endM = d.minutes[S.mi].m; const start = endM - (endM % 5) - 5*(NB-1);
+  const bars = []; for(let b=0;b<NB;b++){ const m0 = start + 5*b; const mins = d.minutes.filter(x => x.m>=m0 && x.m<m0+5 && x.m<=endM); if(!mins.length){ bars.push(null); continue; }
+    const lad = {}; let vol=0, delta=0; for(const x of mins){ vol+=x.vol; delta+=x.delta; for(const [p,bq,sq] of x.ladder){ const r = lad[p] || (lad[p]=[0,0]); r[0]+=bq; r[1]+=sq; } }
+    const bigs = new Set(mins.flatMap(x => x.bigpx.map(y=>y.p)));
+    bars.push({m0, t:`${String(Math.floor(m0/60)).padStart(2,"0")}:${String(m0%60).padStart(2,"0")}`, lad, vol, delta, o:mins[0].o, c:mins[mins.length-1].c, h:Math.max(...mins.map(x=>x.h)), l:Math.min(...mins.map(x=>x.l)), bigs, partial: mins[mins.length-1].m===endM && endM%5!==4}); }
+  const prices = new Set(); for(const b of bars){ if(b) for(const p in b.lad) prices.add(+p); }
+  const tick = S.idx==="BANKNIFTY" ? 5 : 2;      // price bucket for the rows
+  const buck = p => Math.round(p/tick)*tick;
+  const rowsSet = new Set(); for(const b of bars){ if(b){ b.rows = {}; for(const p in b.lad){ const k = buck(+p); const r = b.rows[k] || (b.rows[k]=[0,0,false]); r[0]+=b.lad[p][0]; r[1]+=b.lad[p][1]; if(b.bigs.has(+p)) r[2]=true; rowsSet.add(k); } } }
+  const rows = [...rowsSet].sort((a,b)=>b-a); const maxRows = 30; const cur = d.minutes[S.mi].c;
+  let shown = rows; if(rows.length > maxRows){ const ci = rows.findIndex(p => p <= cur); const lo = Math.max(0, Math.min(rows.length-maxRows, ci - maxRows/2)); shown = rows.slice(lo, lo+maxRows); }
+  const W = 1150, rowH = 15, top = 22, colW = (W-70)/NB, H = top + shown.length*rowH + 70;
+  let vmax = 1; for(const b of bars){ if(b) for(const k of shown){ const r=b.rows[k]; if(r) vmax = Math.max(vmax, r[0]+r[1]); } }
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  shown.forEach((p,i) => { const y = top + i*rowH; s += `<text x="64" y="${y+11}" font-size="9.5" text-anchor="end" class="num" fill="${Math.abs(p-cur)<tick?"#111":"#6b7280"}" font-weight="${Math.abs(p-cur)<tick?"700":"400"}">${p}</text>`; });
+  bars.forEach((b,bi) => { const x0 = 70 + bi*colW; if(!b){ s += `<text x="${x0+colW/2}" y="${top+10}" font-size="9" fill="#c4c9d1" text-anchor="middle">—</text>`; return; }
+    s += `<text x="${x0+colW/2}" y="14" font-size="10" fill="#374151" text-anchor="middle" font-weight="600">${b.t}${b.partial?"*":""}</text>`;
+    shown.forEach((p,i) => { const y = top + i*rowH; const r = b.rows[p]; if(!r) return; const v = r[0]+r[1]; const a = 0.06 + 0.5*v/vmax;
+      s += `<rect x="${x0+1}" y="${y+1}" width="${colW-2}" height="${rowH-2}" fill="rgba(71,85,105,${a.toFixed(2)})" rx="2"/>`;
+      const bw = (colW/2-6)*r[0]/vmax, sw = (colW/2-6)*r[1]/vmax;
+      s += `<rect x="${x0+colW/2-bw}" y="${y+3}" width="${bw}" height="${rowH-6}" fill="#15803d"/><rect x="${x0+colW/2}" y="${y+3}" width="${sw}" height="${rowH-6}" fill="#b91c1c"/>`;
+      s += `<text x="${x0+colW/2-3}" y="${y+11}" font-size="9" text-anchor="end" class="num" fill="#0f5132" style="paint-order:stroke;stroke:#fff;stroke-width:2px">${Math.round(r[0])}</text><text x="${x0+colW/2+3}" y="${y+11}" font-size="9" class="num" fill="#7f1d1d" style="paint-order:stroke;stroke:#fff;stroke-width:2px">${Math.round(r[1])}</text>`;
+      if(r[2]) s += `<text x="${x0+colW-8}" y="${y+11}" font-size="10" fill="#b45309" font-weight="700">★</text>`; });
+    // bar o/c marker: a thin line from open to close row
+    const yo = top + shown.findIndex(p => p <= buck(b.o))*rowH + rowH/2, yc = top + shown.findIndex(p => p <= buck(b.c))*rowH + rowH/2;
+    if(yo>top && yc>top) s += `<line x1="${x0+3}" x2="${x0+3}" y1="${yo}" y2="${yc}" stroke="${b.c>=b.o?"#15803d":"#b91c1c"}" stroke-width="2"/>`;
+    const yb = top + shown.length*rowH + 8;
+    s += `<text x="${x0+colW/2}" y="${yb+12}" font-size="10" text-anchor="middle" class="num" font-weight="700" fill="${b.delta>=0?"#15803d":"#b91c1c"}">Δ ${fmtD(b.delta)}</text><text x="${x0+colW/2}" y="${yb+26}" font-size="9.5" text-anchor="middle" class="num" fill="#6b7280">${Math.round(b.vol)} lots</text>`;
+    const reads = d.minutes.filter(x => x.m>=b.m0 && x.m<b.m0+5 && x.m<=endM).flatMap(x => x.reads.map(r=>r.state)).filter(st=>st!=="QUIET");
+    if(reads.length){ const uniq=[...new Set(reads)].slice(0,2).join(" · "); s += `<text x="${x0+colW/2}" y="${yb+40}" font-size="9" text-anchor="middle" fill="#b45309" font-weight="600">${uniq}</text>`; }
+  });
+  s += `<text x="${W-4}" y="${top + shown.length*rowH + 54}" font-size="8.5" fill="#9aa3af" text-anchor="end">* bar still forming · rows are ${tick}-pt buckets of futures price</text></svg>`;
+  document.getElementById("footSvg").innerHTML = s;
+}
+function renderStrip(d){
+  const W = 1540, H = 150, padL = 50, padR = 60, top = 8, hPx = 80, hBar = 46; const ms = d.minutes; const n = ms.length;
+  const x = i => padL + (W-padL-padR)*i/(n-1); const lo = Math.min(...ms.map(m=>m.l)), hi = Math.max(...ms.map(m=>m.h)); const y = p => top + hPx - hPx*(p-lo)/(hi-lo||1);
+  const cmin = Math.min(...ms.map(m=>m.cvd)), cmax = Math.max(...ms.map(m=>m.cvd)); const yc = c => top + hPx - hPx*(c-cmin)/(cmax-cmin||1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  for(let hh=10; hh<=15; hh++){ const i = ms.findIndex(m => m.m >= hh*60); if(i>=0) s += `<line x1="${x(i)}" x2="${x(i)}" y1="${top}" y2="${top+hPx+hBar+4}" stroke="#eef0f3"/><text x="${x(i)}" y="${H-2}" font-size="9" fill="#9aa3af" text-anchor="middle">${hh}:00</text>`; }
+  s += `<text x="${padL-6}" y="${y(hi)+4}" font-size="9" fill="#6b7280" text-anchor="end" class="num">${fmtPx(hi)}</text><text x="${padL-6}" y="${y(lo)+4}" font-size="9" fill="#6b7280" text-anchor="end" class="num">${fmtPx(lo)}</text><text x="${padL-6}" y="${y((hi+lo)/2)+4}" font-size="9" fill="#7c3aed" text-anchor="end">fut</text>`;
+  const path = (a,b,f) => ms.slice(a,b+1).map((m,j)=>`${j?"L":"M"}${x(a+j).toFixed(1)},${f(m).toFixed(1)}`).join("");
+  s += `<path d="${path(0,n-1,m=>y(m.c))}" fill="none" stroke="#d1d5db" stroke-width="1.2"/><path d="${path(0,S.mi,m=>y(m.c))}" fill="none" stroke="#7c3aed" stroke-width="1.6"/>`;
+  s += `<path d="${path(0,n-1,m=>yc(m.cvd))}" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.5"/><path d="${path(0,S.mi,m=>yc(m.cvd))}" fill="none" stroke="#d97706" stroke-width="1.4"/><text x="${W-padR+4}" y="${yc(ms[S.mi].cvd)+3}" font-size="9" fill="#d97706">CVD ${fmtD(ms[S.mi].cvd)}</text>`;
+  const eps = episodes(d, S.mi);
+  for(const e of eps){ if(e.state==="QUIET") continue; const i = ms.findIndex(m => m.m===e.m); const col = /ABSORB|EXHAUST|SELL-INTO|BUY-INTO/.test(e.state)?"#b45309":/STACK/.test(e.state)?"#3730a3":/PULL/.test(e.state)?"#b91c1c":"#475569";
+    const yy = e.kind==="H" ? y(e.fut)-14 : y(e.fut)+14; s += `<rect x="${x(i)-3}" y="${yy-3}" width="6" height="6" fill="${col}" rx="1"><title>${e.t} ${e.kind} ${e.state}</title></rect>`;
+    if(e === eps[eps.length-1]) s += `<text x="${x(i)}" y="${e.kind==="H"?yy-6:yy+13}" font-size="8.5" fill="${col}" text-anchor="middle" font-weight="700">${e.state}</text>`; }
+  const yb = top + hPx + 6; const dmax = Math.max(1, ...ms.map(m=>Math.abs(m.delta)));
+  ms.forEach((m,i) => { const h = hBar/2*Math.abs(m.delta)/dmax; const w = Math.max(1, (W-padL-padR)/n - 0.5); s += `<rect x="${x(i)-w/2}" y="${m.delta>=0 ? yb+hBar/2-h : yb+hBar/2}" width="${w}" height="${h}" fill="${m.delta>=0?"#15803d":"#b91c1c"}" opacity="${i>S.mi?0.2:0.8}"/>`; });
+  s += `<line x1="${padL}" x2="${W-padR}" y1="${yb+hBar/2}" y2="${yb+hBar/2}" stroke="#e2e5ea"/><text x="${padL-6}" y="${yb+hBar/2+3}" font-size="8.5" fill="#6b7280" text-anchor="end">Δ 1m</text>`;
+  s += `<line x1="${x(S.mi)}" x2="${x(S.mi)}" y1="${top-4}" y2="${top+hPx+hBar+8}" stroke="#f59e0b" stroke-width="1.5"/></svg>`;
+  document.getElementById("stripSvg").innerHTML = s;
+}
+function renderTranscript(d){
+  const eps = episodes(d, S.mi).filter(e => e.state!=="QUIET").reverse();
+  document.getElementById("transcriptRows").innerHTML = eps.map((e,i) => { const r = e.last; return `<div class="tr ${i===0?"cur":""}"><span class="t num">${e.t}${e.n>1?"–"+e.lastT:""}</span><span class="k">${e.kind==="H"?"▲":"▼"}</span><span><span class="pill st-${e.state}">${e.state}</span></span>
+    <div class="body"><div class="ph">${esc(r.phrase)} <span style="color:var(--muted);font-weight:500">· <span class="fut">${fmtPx(e.fut)} fut</span> / <span class="spot">${fmtPx(e.spot)} spot</span></span></div>
+    <div class="nums num">3m ${Math.round(r.vol3)} lots Δ ${fmtD(r.delta3)} · min ${Math.round(r.v1)} Δ ${fmtD(r.d1)} · book ${Math.round(r.aq5)}/${Math.round(r.bq5)} · ${esc(r.quad)}</div></div></div>`; }).join("") || "<div class='sub'>no non-quiet reads yet</div>";
+}
+init();
+</script>
+</body>
+</html>
