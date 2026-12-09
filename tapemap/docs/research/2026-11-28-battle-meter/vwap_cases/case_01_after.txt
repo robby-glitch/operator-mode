@@ -1,0 +1,3 @@
+2026-10-28 SELL 09:57 | VWAP close 10:02 | alone -30.0 | best 133.0 | stopped 12:10 | mechanical trail 54.0 out 10:59
+at the VWAP close the trade was +54.5; exit there = that number
+after that minute: best for the trade +133.0, worst -175.5 (points from the entry)

@@ -1,0 +1,120 @@
+THE IN-TRADE READ (shadow, advice only) at every 3-min close of two seen trades. A description, not a test; nothing is booked.
+time   close       word       my side                 other side (their writers at ATM ± 2 since the entry)
+
+2026-11-30 SELL 09:48 · entry 09:50 25,930f · stop 25,968f · F15_SKIP True
+09:53   25,910.0f  HOLD       my side pushing         other side leaving
+09:56   25,918.3f  HOLD       my side pushing         other side leaving
+09:59   25,900.6f  HOLD       my side resting         other side leaving
+10:02   25,894.2f  WATCH      my side pushing         other side building
+10:05   25,860.1f  HOLD       my side pushing         other side leaving
+10:08   25,865.0f  HOLD       my side pushing         other side leaving
+10:11   25,868.3f  WATCH      my side resting         other side building
+10:14   25,856.8f  WATCH      my side resting         other side building
+10:17   25,874.4f  WATCH      my side resting         other side leaving
+10:20   25,895.2f  EXIT READ  my side flattening      other side building
+10:23   25,910.0f  EXIT READ  my side flattening      other side building
+10:26   25,917.2f  EXIT READ  my side flattening      other side building
+10:29   25,927.7f  EXIT READ  my side flattening      other side building
+10:32   25,935.1f  EXIT READ  my side flattening      other side building
+10:35   25,927.5f  EXIT READ  my side flattening      other side building
+10:38   25,912.7f  EXIT READ  my side flattening      other side building
+10:41   25,920.0f  EXIT READ  my side flattening      other side building
+10:44   25,923.7f  EXIT READ  my side flattening      other side building
+10:47   25,916.5f  EXIT READ  my side flattening      other side building
+10:50   25,912.6f  EXIT READ  my side flattening      other side building
+10:53   25,929.0f  EXIT READ  my side flattening      other side holding
+10:56   25,922.0f  EXIT READ  my side flattening      other side building
+10:59   25,938.0f  EXIT READ  my side flattening      other side holding
+11:02   25,921.0f  EXIT READ  my side flattening      other side building
+11:05   25,949.0f  EXIT READ  my side flattening      other side holding
+11:08   25,940.0f  EXIT READ  my side flattening      other side building
+11:11   25,945.0f  EXIT READ  my side flattening      other side building
+11:14   25,958.0f  EXIT READ  my side flattening      other side building
+11:17   25,945.2f  EXIT READ  my side flattening      other side building
+11:20   25,953.0f  EXIT READ  my side flattening      other side building
+11:23   25,950.0f  EXIT READ  my side flattening      other side building
+11:26   25,950.0f  EXIT READ  my side flattening      other side building
+11:29   25,957.0f  EXIT READ  my side flattening      other side building
+11:32   25,949.2f  EXIT READ  my side flattening      other side building
+11:35   25,941.0f  EXIT READ  my side flattening      other side building
+11:38   25,943.9f  EXIT READ  my side flattening      other side holding
+11:41   25,945.0f  EXIT READ  my side flattening      other side building
+11:44   25,940.0f  EXIT READ  my side flattening      other side building
+11:47   25,942.5f  EXIT READ  my side flattening      other side building
+11:50   25,957.9f  EXIT READ  my side flattening      other side holding
+11:53   25,952.0f  EXIT READ  my side flattening      other side holding
+11:56   25,935.3f  EXIT READ  my side flattening      other side building
+11:59   25,945.0f  EXIT READ  my side flattening      other side building
+12:02  closed 12:02 STOP -38
+43 reads · HOLD 5 · WATCH 4 · EXIT READ 34 · word changes 4
+
+2026-12-01 BUY 11:36 · entry 11:38 26,010f · stop 25,966f · F15_SKIP False · EXPIRY day · kept apart
+11:41   26,001.8f  HOLD       my side pushing         other side leaving
+11:44   26,000.0f  WATCH      my side resting         other side building
+11:47   25,990.0f  WATCH      my side resting         other side building
+11:50   26,000.0f  WATCH      my side resting         other side building
+11:53   26,004.1f  WATCH      my side resting         other side building
+11:56   26,008.6f  WATCH      my side resting         other side building
+11:59   26,003.0f  WATCH      my side resting         other side building
+12:02   26,004.0f  WATCH      my side resting         other side building
+12:05   26,034.9f  WATCH      my side pushing         other side building
+12:08   26,049.9f  WATCH      my side pushing         other side building
+12:11   26,043.2f  HOLD       my side pushing         other side holding
+12:14   26,059.4f  WATCH      my side resting         other side building
+12:17   26,101.0f  HOLD       my side pushing         other side leaving
+12:20   26,101.7f  HOLD       my side resting         other side leaving
+12:23   26,114.0f  HOLD       my side resting         other side leaving
+12:26   26,125.0f  HOLD       my side pushing         other side leaving
+12:29   26,097.6f  WATCH      my side resting         other side leaving
+12:32   26,075.8f  WATCH      my side flattening      other side leaving
+12:35   26,089.8f  EXIT READ  my side resting         other side building
+12:38   26,066.5f  EXIT READ  my side flattening      other side holding
+12:41   26,061.6f  EXIT READ  my side flattening      other side building
+12:44   26,040.0f  EXIT READ  my side flattening      other side building
+12:47   26,030.0f  EXIT READ  my side flattening      other side building
+12:50   26,024.3f  EXIT READ  my side flattening      other side building
+12:53   26,010.0f  EXIT READ  my side flattening      other side building
+12:56   26,020.0f  EXIT READ  my side flattening      other side building
+12:59   26,016.6f  EXIT READ  my side flattening      other side building
+13:02   26,005.0f  EXIT READ  my side flattening      other side building
+13:05   26,017.9f  EXIT READ  my side flattening      other side building
+13:08   26,031.0f  EXIT READ  my side flattening      other side building
+13:11   26,044.0f  EXIT READ  my side flattening      other side building
+13:14   26,041.0f  EXIT READ  my side flattening      other side building
+13:17   26,037.5f  EXIT READ  my side flattening      other side holding
+13:20   26,030.6f  EXIT READ  my side flattening      other side building
+13:23   26,026.5f  EXIT READ  my side flattening      other side building
+13:26   26,034.3f  EXIT READ  my side flattening      other side building
+13:29   26,049.2f  EXIT READ  my side flattening      other side building
+13:32   26,055.2f  EXIT READ  my side flattening      other side building
+13:35   26,060.0f  EXIT READ  my side flattening      other side building
+13:38   26,035.6f  EXIT READ  my side flattening      other side holding
+13:41   26,038.9f  EXIT READ  my side flattening      other side building
+13:44   26,027.0f  EXIT READ  my side flattening      other side building
+13:47   26,020.1f  EXIT READ  my side flattening      other side holding
+13:50   26,015.0f  EXIT READ  my side flattening      other side building
+13:53   26,013.1f  EXIT READ  my side flattening      other side building
+13:56   26,018.5f  EXIT READ  my side flattening      other side building
+13:59   26,032.0f  EXIT READ  my side flattening      other side building
+14:02   26,022.3f  EXIT READ  my side flattening      other side holding
+14:05   26,023.5f  EXIT READ  my side flattening      other side building
+14:08   26,032.4f  EXIT READ  my side flattening      other side building
+14:11   26,037.3f  EXIT READ  my side flattening      other side holding
+14:14   26,040.0f  EXIT READ  my side flattening      other side holding
+14:17   26,030.0f  EXIT READ  my side flattening      other side building
+14:20   26,017.0f  EXIT READ  my side flattening      other side holding
+14:23   26,032.4f  EXIT READ  my side flattening      other side building
+14:26   26,046.5f  EXIT READ  my side flattening      other side building
+14:29   26,058.0f  EXIT READ  my side flattening      other side holding
+14:32   26,070.0f  EXIT READ  my side flattening      other side holding
+14:35   26,075.5f  EXIT READ  my side flattening      other side building
+14:38   26,080.0f  EXIT READ  my side flattening      other side holding
+14:41   26,077.2f  EXIT READ  my side flattening      other side building
+14:44   26,070.0f  EXIT READ  my side flattening      other side holding
+14:47   26,070.7f  EXIT READ  my side flattening      other side building
+14:50   26,075.6f  EXIT READ  my side flattening      other side holding
+14:53   26,074.2f  EXIT READ  my side flattening      other side holding
+14:56   26,070.0f  EXIT READ  my side flattening      other side holding
+14:59   26,069.8f  EXIT READ  my side flattening      other side holding
+15:00  closed 15:00 15:00 +66
+67 reads · HOLD 6 · WATCH 12 · EXIT READ 49 · word changes 6

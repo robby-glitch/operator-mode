@@ -1,0 +1,1 @@
+STOPPED: the stop was hit at or before 12:14.

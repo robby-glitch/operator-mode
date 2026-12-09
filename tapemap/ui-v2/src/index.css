@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+/* The page's own colours, mirroring theme.ts's TL (LIGHT only — the
+   operator's rule). */
+:root {
+  --page-bg: #F7F8FA;
+  --page-text: #141A22;
+  --page-muted: #636C7A;
+  --page-ink: 20,26,34;      /* scrollbar / hairline wash ink */
+  --page-brass: 169,118,42;  /* structure glow */
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--page-bg);
+  color: var(--page-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(var(--page-ink),0.1); border-radius: 2px; }
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.live-dot { animation: pulse-live 1.8s ease-in-out infinite; }
+
+/* The dot stays visible when motion is off -- only the pulse goes. (C7, 25 Oct: the LOOK HERE glow is cut.) */
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+/* Keyboard focus. Brass, not direction green/red — focus is chrome, and the
+   ring must be the same wherever it lands. :focus-visible so mouse clicks do
+   not paint rings on every tab press-state. */
+:focus-visible {
+  outline: 2px solid rgb(var(--page-brass));
+  outline-offset: 2px;
+}
+
+.mono { font-family: 'Roboto Mono', 'Fira Mono', monospace; font-variant-numeric: tabular-nums; }
+
+/* ── ANSWER band layout ──────────────────────────────────────────────────────
+   Was an inline `auto 1fr auto` grid, which cannot carry a breakpoint. Below
+   ~1080px the three rigid tracks squeezed the headline — the one thing on the
+   band worth reading — into a sliver between a 181px price column and a 300px
+   chip column, so it moves to its own full-width row instead. Above that the
+   geometry is exactly what it was.                                          */
+.answer-band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);   /* C1 (25 Oct): price + THE READ; the chip column is gone */
+  gap: 26px;
+  align-items: center;
+  padding: 14px 24px;
+}
+.answer-band > * { min-width: 0; }
+@media (max-width: 1080px) {
+  .answer-band {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 26px;
+    align-items: start;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.micro-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--page-muted);
+}

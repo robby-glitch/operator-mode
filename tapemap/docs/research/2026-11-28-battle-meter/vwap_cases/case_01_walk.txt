@@ -1,0 +1,37 @@
+CASE 01 WALKED FORWARD (30 Nov 2026). One blind reader, no tools, the same agent at every checkpoint, given only the
+first packet (case_01.txt) and then what was NEW at each 15-minute close (case_01_1014.txt, _1029.txt, _1044.txt).
+The day (28 Oct, SELL 09:57) was picked by a seeded shuffle and was never named to the reader.
+
+10:02  trade +54.5   HOLD  (MEDIUM)
+  My side aggressive: delta -561 since the entry, futures OI +41,405 with the fall.
+  Other side holding, mildly building: puts +176,865.
+  Would change my mind: a 3-min close back above VWAP on positive delta with puts still written, or a stall ahead of the lows.
+
+10:14  trade +68.0 (best +100)   HOLD  (MEDIUM)
+  My side still aggressive but pausing: futures OI +109,135, new day low, then two thin bars of positive delta.
+  Other side LEAVING: puts unwound -3,942,575, calls written +7,216,105 at and above the money.
+  Would change my mind: a close back above VWAP on positive delta with puts re-written, BANKNIFTY refusing to follow.
+
+10:29  trade +118.1 (best +133)   HOLD  (MEDIUM)     [the plan's own BUY fired at 10:27]
+  My side aggressive in bursts: one bar carried -1,160 of the -1,191 delta; the bounce was sold back with OI rising.
+  Other side holding lower down, no longer leaving: net puts flat, written at -50 and -100.
+  Would change my mind: a 3-min close above -79 on positive delta, or no new low under -123 while put writing at -50 and
+  -100 keeps growing.
+
+10:44  trade +95.0   EXIT  (MEDIUM)
+  My side FLATTENING: delta +348 on thin volume, no new low for 20 minutes, closes back above -79.
+  Other side BUILDING: puts written +1,357,460 (+914,095 at -50), call writing slowed from +6.3M to +1.3M, BANKNIFTY back
+  above its VWAP. "Both of my earlier exit conditions were met."
+
+RESULT [M] (points from the entry)
+  the reader, out at 10:44                  +95.0
+  the plan, held to its stop (12:10)        -30.0
+  the mechanical VWAP trail, out at 10:59   +54.0
+  the best the trade ever showed (10:21)   +133.0
+  exit at the first VWAP close (10:02)      +54.5
+
+READING [I]
+  The reader held through the first VWAP close, through a 32-point bounce and through the plan's opposite BUY, and left
+  when its own two lines were met: her side flattening and the other side building again. That is her read (H3-H5) done
+  as a story, with her two questions asked at every step. One case; it says nothing yet about how often this holds.
+  Limits: checkpoints only every 15 minutes; the reader is blind but I am not; conviction was MEDIUM throughout.

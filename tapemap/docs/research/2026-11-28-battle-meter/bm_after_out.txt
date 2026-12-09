@@ -1,0 +1,192 @@
+
+--- 2026-10-21 SELL 09:45 (close 09:48; extreme at 09:35) -> alone 383.8, best 426.2, stop None
+  AT TRIGGER  day lead of the pushers +48 (its high so far today +48; they have led for the last ~30 min; 5-min marks today with the OTHER side leading by 20+: 0 of 6) | this is fade no. 1 from this side today
+              order flow going the FADER's way: last-5 delta +168 lots, last-15 -16 lots; 8 of the last 8 minutes; CVD already given back 52% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +61.9 lakh for the pushers; price moved -12 pts their way in 15 min; futures OI -150k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +43.2           |   +30.3 /   49%                         |    +462                    |   n/a
+                                          +10 |   +34.1           |   +55.8 /   90%                         |    +670                    | 53
+                                          +15 |   +53.2           |   +82.2 /  133%                         |    +953                    | 70
+                                          +20 |  +107.7           |  +116.7 /  188%                         |   +1879                    | 73
+                                          +30 |  +128.2           |  +154.5 /  250%                         |   +2238                    | 75
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +13; 'none' = not within 60 min): order flow 5-min -8 | order flow 15-min -5 | OI Flow 5-min 15 | OI Flow 15-min 17 | write-unwind 15-min 21
+
+--- 2026-10-21 BUY 10:27 (close 10:30; extreme at 10:12) -> alone -39.9, best 48.9, stop 11:20
+  AT TRIGGER  day lead of the pushers +1 (its high so far today +1; they have led for the last ~5 min; 5-min marks today with the OTHER side leading by 20+: 11 of 14) | this is fade no. 1 from this side today
+              order flow going the FADER's way: last-5 delta +17 lots, last-15 -71 lots; 5 of the last 8 minutes; CVD already given back 7% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +34.8 lakh for the pushers; price moved -11 pts their way in 15 min; futures OI -31k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +36.5           |   -11.7 /  -34%                         |    +159                    | 29
+                                          +10 |    +8.9           |    +1.6 /    5%                         |     -44                    | 6
+                                          +15 |    +4.7           |    +6.5 /   19%                         |     +85                    | 35
+                                          +20 |   +33.8           |    +8.1 /   23%                         |     +20                    | 56
+                                          +30 |    +6.2           |   +28.0 /   81%                         |    +103                    | 71
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +18; 'none' = not within 60 min): order flow 5-min 5 | order flow 15-min 15 | OI Flow 5-min 7 | OI Flow 15-min 31 | write-unwind 15-min 34
+
+--- 2026-10-21 BUY 12:30 (close 12:33; extreme at 12:23) -> alone -62.9, best 25.6, stop 13:46
+  AT TRIGGER  day lead of the pushers +62 (its high so far today +62; they have led for the last ~70 min; 5-min marks today with the OTHER side leading by 20+: 11 of 39) | this is fade no. 2 from this side today
+              order flow going the FADER's way: last-5 delta +175 lots, last-15 +72 lots; 6 of the last 8 minutes; CVD already given back 6% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +69.8 lakh for the pushers; price moved -1 pts their way in 15 min; futures OI +10k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   -19.5           |   +18.9 /   27%                         |    -220                    | 24
+                                          +10 |   -18.0           |   +20.2 /   29%                         |    -222                    | 34
+                                          +15 |   -18.8           |   +20.2 /   29%                         |    -123                    | 50
+                                          +20 |   -20.3           |   +15.2 /   22%                         |     +44                    | 38
+                                          +30 |   -19.0           |   +20.2 /   29%                         |     +60                    | 35
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +10; 'none' = not within 60 min): order flow 5-min -7 | order flow 15-min 6 | OI Flow 5-min 13 | OI Flow 15-min 20 | write-unwind 15-min None
+
+--- 2026-10-21 BUY 12:54 (close 12:57; extreme at 12:23) -> alone -53.3, best 4.8, stop 13:11
+  AT TRIGGER  day lead of the pushers +58 (its high so far today +62; they have led for the last ~95 min; 5-min marks today with the OTHER side leading by 20+: 11 of 44) | this is fade no. 3 from this side today
+              order flow going the FADER's way: last-5 delta +54 lots, last-15 +334 lots; 5 of the last 8 minutes; CVD already given back 7% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +10.0 lakh for the pushers; price moved -26 pts their way in 15 min; futures OI -3k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   -35.0           |    +6.8 /   68%                         |     -57                    | 35
+                                          +10 |   -32.0           |    +4.1 /   41%                         |     -97                    | 38
+                                          +15 |   -50.1 (stopped) |    +6.5 /   64%                         |    -117                    | 35
+                                          +20 |   -61.2 (stopped) |   -19.5 / -194%                         |    -175                    | 12
+                                          +30 |   -32.5 (stopped) |   -17.1 / -170%                         |    -171                    | 21
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +34; 'none' = not within 60 min): order flow 5-min -7 | order flow 15-min 6 | OI Flow 5-min 12 | OI Flow 15-min 20 | write-unwind 15-min None
+
+--- 2026-10-21 BUY 13:15 (close 13:18; extreme at 13:14) -> alone -30.0, best 15.0, stop 13:40
+  AT TRIGGER  day lead of the pushers +56 (its high so far today +62; they have led for the last ~115 min; 5-min marks today with the OTHER side leading by 20+: 11 of 48) | this is fade no. 4 from this side today
+              order flow going the FADER's way: last-5 delta -72 lots, last-15 -111 lots; 4 of the last 8 minutes; CVD already given back 1% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +26.3 lakh for the pushers; price moved +5 pts their way in 15 min; futures OI +3k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |    -4.1           |    +4.4 /   17%                         |     -37                    | 12
+                                          +10 |    +1.7           |    +2.7 /   10%                         |     +16                    | 21
+                                          +15 |    -6.3           |    -0.5 /   -2%                         |    +174                    | 41
+                                          +20 |    +0.3           |    -0.7 /   -3%                         |    +324                    | 41
+                                          +30 |   -50.0 (stopped) |   -25.0 /  -95%                         |    +464                    | 25
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +4; 'none' = not within 60 min): order flow 5-min -6 | order flow 15-min -10 | OI Flow 5-min -10 | OI Flow 15-min -10 | write-unwind 15-min 56
+
+--- 2026-10-21 BUY 14:00 (close 14:03; extreme at 13:48) -> alone -52.9, best 3.0, stop 14:21
+  AT TRIGGER  day lead of the pushers +62 (its high so far today +62; they have led for the last ~160 min; 5-min marks today with the OTHER side leading by 20+: 11 of 57) | this is fade no. 5 from this side today
+              order flow going the FADER's way: last-5 delta -103 lots, last-15 -3 lots; 3 of the last 8 minutes; CVD already given back 0% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +20.7 lakh for the pushers; price moved -43 pts their way in 15 min; futures OI +33k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   -18.2           |    +5.0 /   24%                         |    -104                    | 47
+                                          +10 |   -35.1           |    +0.5 /    2%                         |    -208                    | 50
+                                          +15 |   -46.8           |    +0.2 /    1%                         |    -500                    | 41
+                                          +20 |   -55.6 (stopped) |    -9.3 /  -45%                         |    -412                    | 34
+                                          +30 |   -42.4 (stopped) |   -42.6 / -205%                         |    -259                    | 25
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +15; 'none' = not within 60 min): order flow 5-min -10 | order flow 15-min -10 | OI Flow 5-min 19 | OI Flow 15-min 21 | write-unwind 15-min 22
+
+--- 2026-10-28 BUY 09:42 (close 09:45; extreme at 09:31) -> alone -69.6, best 50.4, stop 10:06
+  AT TRIGGER  day lead of the pushers +69 (its high so far today +69; they have led for the last ~25 min; 5-min marks today with the OTHER side leading by 20+: 0 of 5) | this is fade no. 1 from this side today
+              order flow going the FADER's way: last-5 delta +47 lots, last-15 +199 lots; 6 of the last 8 minutes; CVD already given back 25% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +61.3 lakh for the pushers; price moved -54 pts their way in 15 min; futures OI +127k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +40.2           |   +38.9 /   63%                         |    +781                    |   n/a
+                                          +10 |   +22.4           |   +78.8 /  128%                         |   +1339                    |   n/a
+                                          +15 |    -8.6           |   +99.1 /  162%                         |    +896                    |   n/a
+                                          +20 |   -46.1           |   +64.9 /  106%                         |    +672                    |   n/a
+                                          +30 |   -47.6 (stopped) |   -20.5 /  -33%                         |    +463                    |   n/a
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +14; 'none' = not within 60 min): order flow 5-min -9 | order flow 15-min 2 | OI Flow 5-min 15 | OI Flow 15-min 17 | write-unwind 15-min None
+
+--- 2026-10-28 SELL 09:54 (close 09:57; extreme at 09:51) -> alone -30.0, best 133.0, stop 12:10
+  AT TRIGGER  day lead of the pushers -41 (its high so far today -41; they have led for the last ~0 min; 5-min marks today with the OTHER side leading by 20+: 8 of 8) | this is fade no. 1 from this side today
+              order flow going the FADER's way: last-5 delta -355 lots, last-15 -1316 lots; 1 of the last 8 minutes; CVD already given back 4% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +83.8 lakh for the pushers; price moved +62 pts their way in 15 min; futures OI +99k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +49.0           |    -5.1 /   -6%                         |    +524                    |   n/a
+                                          +10 |   +97.0           |   +47.0 /   56%                         |   +1133                    |   n/a
+                                          +15 |   +76.0           |   +88.8 /  106%                         |    +925                    |   n/a
+                                          +20 |  +119.9           |  +113.1 /  135%                         |   +1911                    |   n/a
+                                          +30 |   +98.0           |  +180.4 /  215%                         |   +1859                    |   n/a
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +6; 'none' = not within 60 min): order flow 5-min 6 | order flow 15-min 13 | OI Flow 5-min -10 | OI Flow 15-min -10 | write-unwind 15-min None
+
+--- 2026-10-28 BUY 10:24 (close 10:27; extreme at 10:22) -> alone 178.7, best 273.5, stop None
+  AT TRIGGER  day lead of the pushers +65 (its high so far today +67; they have led for the last ~70 min; 5-min marks today with the OTHER side leading by 20+: 0 of 14) | this is fade no. 2 from this side today
+              order flow going the FADER's way: last-5 delta +224 lots, last-15 -934 lots; 6 of the last 8 minutes; CVD already given back 10% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +92.8 lakh for the pushers; price moved +22 pts their way in 15 min; futures OI +52k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   -12.0           |    +7.7 /    8%                         |    -190                    |   n/a
+                                          +10 |   -10.2           |    +2.5 /    3%                         |    -152                    |   n/a
+                                          +15 |   +11.0           |    +9.0 /   10%                         |     +14                    |   n/a
+                                          +20 |    +3.5           |   +30.0 /   32%                         |    +104                    |   n/a
+                                          +30 |   +29.0           |   +17.1 /   18%                         |    +391                    |   n/a
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +5; 'none' = not within 60 min): order flow 5-min -10 | order flow 15-min 11 | OI Flow 5-min 9 | OI Flow 15-min 19 | write-unwind 15-min 47
+
+--- 2026-10-28 SELL 12:12 (close 12:15; extreme at 12:10) -> alone -41.7, best 14.3, stop 12:39
+  AT TRIGGER  day lead of the pushers -31 (its high so far today -31; they have led for the last ~0 min; 5-min marks today with the OTHER side leading by 20+: 35 of 35) | this is fade no. 2 from this side today
+              order flow going the FADER's way: last-5 delta -608 lots, last-15 -1204 lots; 2 of the last 8 minutes; CVD already given back 1% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +54.6 lakh for the pushers; price moved +4 pts their way in 15 min; futures OI -48k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |    -5.7           |    -3.5 /   -6%                         |      +3                    | 15
+                                          +10 |   -17.8           |   -12.9 /  -24%                         |    -105                    | 9
+                                          +15 |   -10.8           |   -37.1 /  -68%                         |    -253                    | 15
+                                          +20 |   -27.7           |   -30.2 /  -55%                         |    -458                    | 32
+                                          +30 |   -69.7 (stopped) |   -80.9 / -148%                         |   -1696                    | 38
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +5; 'none' = not within 60 min): order flow 5-min -9 | order flow 15-min None | OI Flow 5-min -10 | OI Flow 15-min -10 | write-unwind 15-min -4
+
+--- 2026-10-28 SELL 13:03 (close 13:06; extreme at 13:00) -> alone 40.3, best 86.0, stop None
+  AT TRIGGER  day lead of the pushers +45 (its high so far today +45; they have led for the last ~25 min; 5-min marks today with the OTHER side leading by 20+: 40 of 46) | this is fade no. 3 from this side today
+              order flow going the FADER's way: last-5 delta +22 lots, last-15 -2281 lots; 2 of the last 8 minutes; CVD already given back 0% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +111.0 lakh for the pushers; price moved +28 pts their way in 15 min; futures OI -39k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |    +5.8           |    -7.3 /   -7%                         |    -172                    | 3
+                                          +10 |   +11.0           |    -0.6 /   -1%                         |    -286                    | 16
+                                          +15 |   +12.0           |   -12.8 /  -11%                         |      -5                    | 34
+                                          +20 |   +54.9           |    -0.9 /   -1%                         |    +450                    | 53
+                                          +30 |    +2.4           |   +26.2 /   24%                         |     +42                    | 78
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +6; 'none' = not within 60 min): order flow 5-min -10 | order flow 15-min 21 | OI Flow 5-min 14 | OI Flow 15-min 24 | write-unwind 15-min 25
+
+--- 2026-10-28 SELL 13:15 (close 13:18; extreme at 13:00) -> alone -28.0, best 47.0, stop 13:46
+  AT TRIGGER  day lead of the pushers +47 (its high so far today +47; they have led for the last ~35 min; 5-min marks today with the OTHER side leading by 20+: 40 of 48) | this is fade no. 4 from this side today
+              order flow going the FADER's way: last-5 delta -38 lots, last-15 -384 lots; 1 of the last 8 minutes; CVD already given back 0% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +27.6 lakh for the pushers; price moved -28 pts their way in 15 min; futures OI -8k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +21.7           |    +1.1 /    4%                         |    +674                    | 34
+                                          +10 |    +9.0           |   +38.5 /  140%                         |    +566                    | 53
+                                          +15 |    -8.0           |   +41.2 /  150%                         |    +421                    | 62
+                                          +20 |   -13.0           |   +41.6 /  151%                         |    +325                    | 78
+                                          +30 |   -34.9 (stopped) |   +31.3 /  114%                         |     +43                    | 41
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +18; 'none' = not within 60 min): order flow 5-min -10 | order flow 15-min 21 | OI Flow 5-min 13 | OI Flow 15-min 24 | write-unwind 15-min 25
+
+--- 2026-11-06 SELL 09:57 (close 10:00; extreme at 09:54) -> alone -55.9, best 17.8, stop 10:29
+  AT TRIGGER  day lead of the pushers +53 (its high so far today +53; they have led for the last ~40 min; 5-min marks today with the OTHER side leading by 20+: 0 of 8) | this is fade no. 1 from this side today
+              order flow going the FADER's way: last-5 delta +256 lots, last-15 -542 lots; 5 of the last 8 minutes; CVD already given back 4% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +202.1 lakh for the pushers; price moved +61 pts their way in 15 min; futures OI +34k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +16.5           |   +23.0 /   11%                         |    -135                    |   n/a
+                                          +10 |    +5.8           |   +59.2 /   29%                         |    -322                    |   n/a
+                                          +15 |    -3.7           |   +46.0 /   23%                         |    -447                    |   n/a
+                                          +20 |   -30.2           |   +17.5 /    9%                         |    -650                    |   n/a
+                                          +30 |   -80.4 (stopped) |   -69.4 /  -34%                         |   -1590                    |   n/a
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +6; 'none' = not within 60 min): order flow 5-min 3 | order flow 15-min -10 | OI Flow 5-min 7 | OI Flow 15-min 14 | write-unwind 15-min None
+
+--- 2026-11-06 SELL 10:33 (close 10:36; extreme at 10:30) -> alone -51.0, best 103.4, stop 12:26
+  AT TRIGGER  day lead of the pushers +55 (its high so far today +58; they have led for the last ~80 min; 5-min marks today with the OTHER side leading by 20+: 0 of 16) | this is fade no. 2 from this side today
+              order flow going the FADER's way: last-5 delta +47 lots, last-15 -903 lots; 3 of the last 8 minutes; CVD already given back 1% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +77.1 lakh for the pushers; price moved +14 pts their way in 15 min; futures OI +25k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +18.0           |   +18.5 /   24%                         |    +315                    |   n/a
+                                          +10 |   +45.0           |   +59.9 /   78%                         |    +701                    |   n/a
+                                          +15 |   +36.9           |   +75.6 /   98%                         |    +692                    |   n/a
+                                          +20 |   +50.0           |   +60.5 /   78%                         |    +911                    |   n/a
+                                          +30 |   +36.4           |  +151.9 /  197%                         |   +1184                    |   n/a
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +6; 'none' = not within 60 min): order flow 5-min 5 | order flow 15-min 14 | OI Flow 5-min 6 | OI Flow 15-min 14 | write-unwind 15-min None
+
+--- 2026-11-06 SELL 13:27 (close 13:30; extreme at 13:25) -> alone -31.9, best 7.5, stop 13:38
+  AT TRIGGER  day lead of the pushers +65 (its high so far today +65; they have led for the last ~250 min; 5-min marks today with the OTHER side leading by 20+: 0 of 50) | this is fade no. 3 from this side today
+              order flow going the FADER's way: last-5 delta +377 lots, last-15 +368 lots; 5 of the last 8 minutes; CVD already given back 9% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +124.2 lakh for the pushers; price moved +4 pts their way in 15 min; futures OI -102k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   -20.9           |   +18.8 /   15%                         |     +14                    | 18
+                                          +10 |   -32.4 (stopped) |   -15.8 /  -13%                         |    +429                    | 44
+                                          +15 |   -58.4 (stopped) |   -73.9 /  -60%                         |    +115                    | 35
+                                          +20 |   -78.4 (stopped) |  -172.7 / -139%                         |     +97                    | 25
+                                          +30 |  -114.3 (stopped) |  -198.8 / -160%                         |    -233                    | 31
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +5; 'none' = not within 60 min): order flow 5-min -5 | order flow 15-min 2 | OI Flow 5-min 8 | OI Flow 15-min 45 | write-unwind 15-min 56
+
+--- 2026-11-06 SELL 14:03 (close 14:06; extreme at 14:02) -> alone -43.3, best 25.0, stop 14:25
+  AT TRIGGER  day lead of the pushers +81 (its high so far today +81; they have led for the last ~290 min; 5-min marks today with the OTHER side leading by 20+: 0 of 58) | this is fade no. 4 from this side today
+              order flow going the FADER's way: last-5 delta -101 lots, last-15 -468 lots; 2 of the last 8 minutes; CVD already given back 3% of the day's CVD range from its 15-min extreme
+              the push: OI Flow net last-15 +48.3 lakh for the pushers; price moved -5 pts their way in 15 min; futures OI +27k
+  AFTER (hold read; + = the fade's way)   min | price vs entry | OI Flow net since trigger (lakh) / as % of the push | delta since trigger (lots) | write-unwind share (fader %)
+                                          +5  |   +17.0           |   +33.1 /   69%                         |    +406                    | 47
+                                          +10 |    +2.0           |   +57.7 /  119%                         |    +587                    | 44
+                                          +15 |    -5.8           |   +68.7 /  142%                         |    +715                    | 44
+                                          +20 |   -30.6 (stopped) |   +87.4 /  181%                         |     +45                    | 59
+                                          +30 |   -40.0 (stopped) |    +9.3 /   19%                         |     +21                    | 28
+  ORDER OF THE TURN (minutes from the extreme; the trigger closed at +4; 'none' = not within 60 min): order flow 5-min -10 | order flow 15-min 10 | OI Flow 5-min 7 | OI Flow 15-min 8 | write-unwind 15-min 19

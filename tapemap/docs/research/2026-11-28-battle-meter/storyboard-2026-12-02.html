@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard 2 Dec</title>
+<style>
+  :root {
+    --bg: #f3f4f1; --card: #ffffff; --ink: #14181d; --mut: #5d6672; --line: #dfe2dc;
+    --up: #0b7a43; --upbg: #e4f4ea; --dn: #b3261e; --dnbg: #fbe9e7; --amb: #8a5a00; --ambbg: #fdf1d6;
+    --chip: #eef0ec; --new: #fff8dc; --acc: #1f4fd8;
+    --hit: #1f4fd8; --hitbg: #e7edfb; --opn: #5b3fb0; --opnbg: #ece8f8; --cls: #8a5a00; --clsbg: #fdf1d6; --res: #3d4650; --resbg: #e8eaed;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  .page { display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 16px 40px; max-width: 1040px; margin: 0 auto; align-items: flex-start; }
+  .side { flex: 1 1 320px; min-width: 0; }
+  h1 { font: 600 20px/1.2 "Barlow Condensed", "Segoe UI", sans-serif; letter-spacing: .02em; margin: 0 0 6px; }
+  h2 { font: 600 13px "IBM Plex Mono", Consolas, monospace; letter-spacing: .06em; color: var(--mut); margin: 18px 0 8px; }
+  .side p { margin: 0 0 12px; color: var(--mut); }
+  .times { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .times button { font: 600 13px "IBM Plex Mono", Consolas, monospace; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .times button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); }
+  td, th { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+  th { color: var(--mut); font-weight: 600; }
+  td.n { font: 600 13px "IBM Plex Mono", Consolas, monospace; text-align: right; }
+  .note { font-size: 12px; color: var(--mut); margin-top: 10px; }
+
+  .float { flex: 0 0 440px; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 22px rgba(20,24,29,.10); overflow: hidden; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font: 600 12px "IBM Plex Mono", Consolas, monospace; color: var(--mut); }
+  .bar b { color: var(--ink); }
+  .sec { padding: 12px; border-bottom: 1px solid var(--line); }
+  .lab { font: 600 11px "IBM Plex Mono", Consolas, monospace; letter-spacing: .08em; color: var(--mut); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .story { font: 600 18px/1.3 "Barlow Condensed", "Segoe UI", sans-serif; letter-spacing: .01em; }
+  .wrong { margin-top: 8px; font-size: 12.5px; color: var(--mut); }
+  .wrong b { color: var(--ink); }
+  .meter { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+  .meter .who { font: 600 12px "IBM Plex Mono", Consolas, monospace; }
+  .segs { display: flex; gap: 3px; }
+  .segs i { flex: 1; height: 10px; border-radius: 2px; background: var(--chip); }
+  .segs.up i.f { background: var(--up); } .segs.dn i.f { background: var(--dn); }
+  .meter .word { color: var(--mut); }
+  .evs { max-height: 420px; overflow: auto; }
+  .ev { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 8px 12px 8px 9px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+  .ev:last-child { border-bottom: 0; }
+  .ev.new { background: var(--new); }
+  .ev.chap { border-left-color: var(--ink); }
+  .ev .t { font: 600 12px "IBM Plex Mono", Consolas, monospace; color: var(--mut); padding-top: 2px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 3px; }
+  .act { border-radius: 3px; padding: 0 6px; font: 700 10.5px/17px "IBM Plex Mono", Consolas, monospace; letter-spacing: .04em; }
+  .act.hit { background: var(--hitbg); color: var(--hit); } .act.opn { background: var(--opnbg); color: var(--opn); }
+  .act.cls { background: var(--clsbg); color: var(--cls); } .act.res { background: var(--resbg); color: var(--res); }
+  .act.chp { background: var(--ink); color: #fff; }
+  .size { display: inline-flex; gap: 2px; align-items: flex-end; margin-left: 2px; }
+  .size i { width: 4px; background: var(--line); border-radius: 1px; } .size i.f { background: var(--ink); }
+  .size i:nth-child(1) { height: 6px; } .size i:nth-child(2) { height: 9px; } .size i:nth-child(3) { height: 12px; }
+  .ev .what { font-weight: 600; }
+  .ev .means { color: var(--mut); font-size: 13px; }
+  .chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips span { background: var(--chip); border-radius: 3px; padding: 1px 6px; font: 500 11px "IBM Plex Mono", Consolas, monospace; }
+  .pill { display: inline-block; border-radius: 4px; padding: 1px 8px; font: 700 12px "IBM Plex Mono", Consolas, monospace; margin-left: 6px; }
+  .pill.take { background: var(--upbg); color: var(--up); } .pill.skip { background: var(--dnbg); color: var(--dn); } .pill.exit { background: var(--ambbg); color: var(--amb); }
+  .block { background: #fafbf9; }
+  .block .head { font: 600 16px "Barlow Condensed", "Segoe UI", sans-serif; }
+  .why { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .why li { padding: 2px 0; display: grid; grid-template-columns: 18px 1fr; }
+  .why .y { color: var(--up); font-weight: 700; } .why .x { color: var(--dn); font-weight: 700; } .why .n { color: var(--mut); font-weight: 700; }
+  .foot { padding: 8px 12px; font-size: 11.5px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="float" id="float"></div>
+  <div class="side">
+    <h1>THE STORYBOARD · 2 Dec, NIFTY · up to 13:20</h1>
+    <p>Today's real story in the float we agreed on 30 Nov. Pick a time to see the window as it would have stood then. A line is written when something significant happens; the headline changes only at a chapter.</p>
+    <div class="times" id="times"></div>
+
+    <h2>THE FOUR ACTS</h2>
+    <table>
+      <tr><td><span class="act hit">HIT</span></td><td>Effort: someone hits in size (a huge delta minute, a big print)</td></tr>
+      <tr><td><span class="act opn">OPENED</span></td><td>Commitment: calls or puts written, futures OI rising</td></tr>
+      <tr><td><span class="act cls">CLOSED</span></td><td>Surrender: writers unwinding, futures OI falling with the move</td></tr>
+      <tr><td><span class="act res">GOT PRICE</span> <span class="act res">ABSORBED</span></td><td>Result: did price answer the effort, or not</td></tr>
+      <tr><td><span class="act chp">CHAPTER</span></td><td>The story changed: the headline is rewritten here</td></tr>
+      <tr><td><span class="size"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Size against today's own normal: big, very big, the day's biggest</td></tr>
+    </table>
+
+    <h2>TODAY SO FAR</h2>
+    <table>
+      <tr><td>Lines written</td><td class="n" id="nl"></td></tr>
+      <tr><td>Chapters (headline changes)</td><td class="n" id="nc"></td></tr>
+      <tr><td>Plan signals</td><td class="n">3 · 1 TAKE · 2 SKIP</td></tr>
+    </table>
+    <p class="note">Prices, minutes and sizes are [M], from TapeMap's live NIFTY frame at 13:21 (Dext delta, futures OI, the option chain by strike, the plan log). Significant = at least 3× today's own running normal for that minute; writers from 5-minute chain changes by strike. The story sentence, the meters and every "what it means" line are my read [I]. All prices are futures (f) unless tagged s (spot); basis today ran 102–137. Built by hand from the data: no detector in the tool makes these lines yet. Display only: nothing here places or suggests an order.</p>
+  </div>
+</div>
+<script>
+// [time, acts, size 0-3, what happened, the read, chips, chapter?, signal]
+const EV = [
+  ["09:15", ["hit", "opn"], 3, "Gap down 212 under yesterday's low (25,966f) · sellers hit the first minute, fresh shorts open", "Yesterday's longs out, new shorts in", ["PDL ke neeche khula", "fut OI ▲ naye short"], 1],
+  ["09:20", ["opn"], 2, "Call writers write 25,700s and 25,800s hard · puts written at 25,700s too", "A lid is built over the open", ["CE likh rahe 25,700s", "PE bhi likh rahe"], 0],
+  ["09:33", [], 0, "BUY 25,778f", "First signal of the day", ["stop 25,751f"], 0, "take"],
+  ["09:34", ["hit", "opn", "absorbed"], 2, "Sellers hit into 25,700s PE and open fresh shorts in size · price holds 25,780f", "Sellers' effort absorbed for now: the put wall held", ["TIKI", "fut OI ▲"], 0],
+  ["09:54", ["hit", "opn"], 3, "Biggest sell minute of the morning · big seller at 25,748f (09:50) · fresh shorts again", "The buy is wrong in 21 minutes", ["bada print", "BUY stopped −27"], 0],
+  ["10:00", ["gotprice"], 0, "A whole 15-min candle under the first-15 low (25,762f)", "Sellers hold the first-15 range: no buys from below", ["first-15 TOOTA ▼"], 1],
+  ["10:15", ["opn", "cls"], 2, "Call writers move down to 25,600s · 25,650–25,700s put writers leave", "The lid comes down; the floor walks away", ["CE likh rahe 25,600s", "PE likhne wale bhage"], 0],
+  ["10:24", [], 0, "BUY 25,739f", "Against sellers who hold the first-15 range", ["Plan A: stopped −35"], 0, "skip"],
+  ["10:44", ["hit", "cls"], 3, "25,600s put wall breaks · big seller at 25,686f (10:45) · longs dump in 3 minutes", "Longs give up: the leg's last push", ["TOOT", "bada print", "longs nikal rahe"], 0],
+  ["10:51", ["hit", "gotprice"], 2, "Buyers hit at the low 25,659f three minutes running", "The leg stops · the 10:45 seller is under water · call writers sell the bounce", ["day low 25,659f", "CE 25,600s likh rahe"], 1],
+  ["10:54", [], 0, "BUY 25,695f", "At the low, but the first-15 still belongs to sellers", ["Plan A: liya, open"], 0, "skip"],
+  ["11:05", ["opn"], 1, "Put writers lay 25,500–25,600s", "A floor is being built under the low", ["PE likh rahe"], 0],
+  ["11:42", ["hit", "absorbed"], 1, "Buyers push into 25,700s CE at 25,754f · no answer · VWAP (25,761f) not reached", "A lower high: sellers still own the leg", ["LH 25,754f", "NAHI"], 0],
+  ["12:05", ["hit", "opn"], 2, "All three indices make a new day low together (spot) · NIFTY fut holds 25,662f · call writers write 25,550–25,600s", "Sellers' third push · the fut low holds by 3 points", ["3 index saath naya low", "fut HL · spot LL"], 0],
+  ["12:15", ["hit", "opn"], 3, "Sellers hit (×15) and open fresh shorts in size at 25,676–25,700f · 25,500s PE writers add into it", "Late shorts at the floor · the put writers don't run", ["naye short", "PE 25,500s PHANSE"], 0],
+  ["12:17", ["hit", "absorbed"], 3, "The day's biggest minute: buyers ×30, a big buyer at 25,696f · price barely moves", "Both sides open size at the floor, and the floor holds", ["din ka sabse bada minute", "bada print"], 1],
+  ["12:42", ["cls", "opn"], 2, "Call writers cover 25,500–25,800s · put writers write 25,600–25,700s · fut OI falls as price rises", "The writers turn; shorts covering", ["CE likhne wale bhage", "PE likh rahe", "fut OI ▼"], 0],
+  ["12:46", ["hit", "gotprice"], 3, "Buyers hit (×14) · 25,771f, through VWAP", "Buyers pay up and get price", ["25,700s CE deewar"], 0],
+  ["13:05", ["gotprice"], 0, "First 3-min close above VWAP today (25,759f over 25,752f)", "VWAP back with buyers", ["VWAP wapas"], 1],
+  ["13:11", ["gotprice", "cls"], 1, "3-min close 25,767f above the 11:42 lower high · call writers covering", "The down-leg is broken: TREND ▼ → RANGE · the 12:15 shorts are trapped", ["LH toota", "SENSEX OI: TURN FORMING"], 1],
+  ["13:17", ["hit", "cls"], 1, "25,600s call writers cover, 25,650s puts written · all three indices at their best since 11:00", "The floor moves up under price", ["3 index saath", "next: 25,700s CE ≈25,820f"], 0],
+];
+const ACT = { hit: ["HIT", "hit"], opn: ["OPENED", "opn"], cls: ["CLOSED", "cls"], absorbed: ["ABSORBED", "res"], gotprice: ["GOT PRICE", "res"] };
+const SNAP = [
+  { t: "09:40", prev: "00:00", since: "09:15",
+    story: "A gap down under yesterday's low, with fresh shorts and call writers in from the open. The first buy at d2 is testing whether the 25,700s put writers hold.",
+    wrong: "a 3-min close under 25,751f (the buy's stop)",
+    m: [["BUYERS", "up", 2, "koshish"], ["SELLERS", "dn", 4, "naye short"]],
+    block: { lab: "THE SIGNAL", head: "BUY 09:33 at 25,778f", pill: ["TAKE", "take"],
+      why: [["y", "First signal of the day"], ["y", "First-15 not broken by a whole 15-min candle yet"], ["y", "No earlier stop on this side"], ["y", "Stop 25,751f · first place to look: VWAP 25,807f"]] } },
+  { t: "10:25", prev: "09:40", since: "10:00",
+    story: "Sellers own the morning. A whole 15-min candle is under the first-15 low, the first buy stopped in 21 minutes, and call writers have moved down to 25,600s.",
+    wrong: "a 15-min close back above 25,762f",
+    m: [["BUYERS", "up", 1, "kamzor"], ["SELLERS", "dn", 5, "haavi"]],
+    block: { lab: "THE SIGNAL", head: "BUY 10:24 at 25,739f", pill: ["SKIP", "skip"],
+      why: [["x", "First-15 broken down at 10:00 by a whole 15-min candle"], ["x", "The 09:33 buy was stopped fast (21 min)"], ["x", "Against the ▼ leg: no pullback has held yet"], ["x", "CE likh rahe 25,600s · PE likhne wale bhage"], ["n", "Plan A took it: stopped 10:43, −35"]] } },
+  { t: "11:00", prev: "10:25", since: "10:51",
+    story: "The 270-pt down-leg paused at 25,659f after longs gave up. Buyers hit the low and the 10:45 seller is under water, but call writers are selling the bounce: a pause, not a turn.",
+    wrong: "a 3-min close above VWAP (25,765f)",
+    m: [["BUYERS", "up", 2, "low pe aaye"], ["SELLERS", "dn", 3, "thak rahe"]],
+    block: { lab: "THE SIGNAL", head: "BUY 10:54 at 25,695f", pill: ["SKIP", "skip"],
+      why: [["x", "First-15 still held by sellers since 10:00"], ["x", "Two buys already failed on this side today"], ["x", "Call writers sell the bounce at 25,550–25,600s"], ["y", "One point for it: buyers hit at the low and got price; the 10:45 seller is trapped"]] } },
+  { t: "12:20", prev: "11:00", since: "12:17",
+    story: "All three indices made a new low at 12:05 and late shorts piled in at 12:15. Buyers answered with the day's biggest minute and the 25,660f floor held. The late shorts are the ones at risk now.",
+    wrong: "a 3-min close under 25,659f (the day low)",
+    m: [["BUYERS", "up", 3, "floor bachaya"], ["SELLERS", "dn", 3, "naye short"]],
+    block: { lab: "THE PLAN", head: "No new signal since 10:54", pill: ["OUT", "exit"],
+      why: [["n", "Plan B: the 09:33 buy stopped, −27 · one stop of 3"], ["n", "10:24 and 10:54 buys skipped (first-15 held by sellers)"], ["n", "Plan A still holds the 10:54 buy"]] } },
+  { t: "13:20", prev: "12:20", since: "13:11",
+    story: "The morning sellers' leg is over. Buyers held the 25,660f floor, took VWAP back at 13:05 and broke the 11:42 lower high. The 12:15 shorts and the big sellers at 25,686f and 25,748f are under water.",
+    wrong: "a 3-min close back under VWAP (25,752f) with call writers writing 25,600–25,650s again",
+    next: "25,700s CE wall (≈25,820f), knocked twice (DASTAK ×2), still standing",
+    m: [["BUYERS", "up", 4, "VWAP wapas"], ["SELLERS", "dn", 1, "phanse"]],
+    block: { lab: "THE PLAN", head: "No new signal since 10:54", pill: ["OUT", "exit"],
+      why: [["n", "Plan B: −27 for the day (the 09:33 stop)"], ["n", "Plan A: the 10:54 buy still open, about +70 at 25,766f"], ["n", "No new trade after 15:00 (your rule)"]] } },
+];
+const el = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
+const MARK = { y: "✓", x: "✗", n: "·" };
+function draw(i) {
+  const s = SNAP[i], f = document.getElementById("float");
+  const meters = s.m.map(([who, c, n, w]) => `<div class="meter"><span class="who">${who}</span><span class="segs ${c}">${[0,1,2,3,4].map(k => `<i class="${k < n ? "f" : ""}"></i>`).join("")}</span><span class="word">${w}</span></div>`).join("");
+  const seen = EV.filter(e => e[0] <= s.t);
+  const rows = seen.slice().reverse().map(e => {
+    const [t, acts, size, what, read, chips, chap, sig] = e;
+    const pills = (chap ? `<span class="act chp">CHAPTER</span>` : "") + acts.map(a => `<span class="act ${ACT[a][1]}">${ACT[a][0]}</span>`).join("")
+      + (size ? `<span class="size">${[1,2,3].map(k => `<i class="${k <= size ? "f" : ""}"></i>`).join("")}</span>` : "");
+    const sp = sig ? `<span class="pill ${sig}">${sig.toUpperCase()}</span>` : "";
+    return `<div class="ev ${chap ? "chap" : ""} ${t > s.prev ? "new" : ""}"><div class="t">${t}</div><div>${pills ? `<div class="acts">${pills}</div>` : ""}<div class="what">${what}${sp}</div><div class="means">${read}</div><div class="chips">${chips.map(x => `<span>${x}</span>`).join("")}</div></div></div>`;
+  }).join("");
+  const b = s.block;
+  f.innerHTML = `
+    <div class="bar"><span><b>NIFTY</b> · STORYBOARD</span><span>${s.t}</span></div>
+    <div class="sec"><div class="lab"><span>THE STORY NOW</span><span>since ${s.since}</span></div>
+      <div class="story">${s.story}</div><div class="wrong"><b>Wrong if:</b> ${s.wrong}</div>${s.next ? `<div class="wrong"><b>Next fight:</b> ${s.next}</div>` : ""}${meters}</div>
+    <div class="sec block"><div class="lab"><span>${b.lab}</span></div><div class="head">${b.head}<span class="pill ${b.pill[1]}">${b.pill[0]}</span></div>
+      <ul class="why">${b.why.map(([k, t]) => `<li><span class="${k}">${MARK[k]}</span><span>${t}</span></li>`).join("")}</ul></div>
+    <div class="lab" style="padding:10px 12px 0"><span>WHAT HAPPENED</span><span>${seen.length} lines · ${seen.filter(e => e[6]).length} chapters</span></div>
+    <div class="evs">${rows}</div>
+    <div class="foot">Yellow = new since the time before. Black edge = a chapter. Display only.</div>`;
+  document.querySelectorAll("#times button").forEach((x, k) => x.classList.toggle("on", k === i));
+}
+const tb = document.getElementById("times");
+SNAP.forEach((s, i) => { const b = el(`<button>${s.t}</button>`); b.onclick = () => draw(i); tb.appendChild(b); });
+document.getElementById("nl").textContent = EV.length;
+document.getElementById("nc").textContent = EV.filter(e => e[6]).length;
+draw(SNAP.length - 1);
+</script>
+</body>
+</html>

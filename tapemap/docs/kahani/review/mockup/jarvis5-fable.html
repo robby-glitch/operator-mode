@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis 5 · chart decode</title>
+<!-- MOCKUP ONLY (Fable, 24 Nov 2026). Reads jarvis5-day-<date>.json beside it (built offline from TapeMap's own replay). No server calls, no order path.
+     URL: ?day=2026-11-20 · ?t=11:56 opens at that minute · &pause=1 holds it there -->
+<style>
+:root{
+  --bg:#f4f2ec;--card:#fff;--ink:#1b2030;--mut:#5f6577;--faint:#9aa0ab;--line:#e1ddd2;--line2:#efece5;
+  --up:#13805b;--dn:#c2372d;--upbg:#e7f4ee;--dnbg:#fbecea;--calls:#c2510f;--puts:#0e7468;--ai:#d97757;--vw:#2d6bd1;--you:#8a5a00;--youbg:#fff3d9;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:system-ui,"Segoe UI",Roboto,sans-serif;
+  --fast:150ms;--normal:300ms;--slow:500ms;--out:cubic-bezier(.16,1,.3,1);
+  --spring:linear(0,.06,.24 9%,.52 17%,.78 27%,.93 38%,1.01 50%,1.02 60%,1.005 78%,1);
+  --rail:300px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:42px minmax(0,1fr);height:100vh}
+.in{animation:enter var(--slow) var(--spring) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+header{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--card);border-bottom:1px solid var(--line);min-width:0;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:7px;font:800 13.5px var(--sans);letter-spacing:.06em}
+.orb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9c7,var(--ai) 55%,#a9472a);flex:none}
+.orb.ping{animation:ping 1.1s var(--out)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(217,119,87,.55)}100%{box-shadow:0 0 0 12px rgba(217,119,87,0)}}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font:600 11px var(--mono);color:var(--mut);background:#fbfaf7}
+.chip.bf{border-color:#efd2c4;background:#fdf1eb;color:#97482c}
+.clock{font:700 17px var(--mono);display:flex;align-items:center;gap:7px;min-width:92px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--up);position:relative;flex:none}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--up);animation:pulse 1.6s ease-out infinite}
+.paused .live{background:var(--faint)}.paused .live::after{animation:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(3);opacity:0}}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font:600 11.5px var(--sans);white-space:nowrap;
+  transition:transform var(--fast) var(--out),box-shadow var(--fast) var(--out),background var(--fast)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(30,30,40,.08)}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn:focus-visible,.seg button:focus-visible,.row:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;flex:none}
+.seg button{border:0;background:none;padding:3px 8px;font:600 11px var(--mono);transition:background var(--fast)}
+.seg button.on{background:var(--ink);color:#fff}
+.lab{font:700 9.5px var(--mono);letter-spacing:.07em;color:var(--faint);white-space:nowrap}
+#scrub{flex:1;min-width:40px;accent-color:var(--ai)}
+.qt{display:flex;flex-direction:column;line-height:1.1}
+.qt .v{font:700 12.5px var(--mono)}
+.sp{flex:1}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:8px;padding:8px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.chartc{display:grid;grid-template-rows:30px minmax(0,1fr) 34px;min-height:0;min-width:0;position:relative}
+.ctool{display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid var(--line2);min-width:0}
+#ro{flex:1;min-width:0;font:600 11px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ro b{color:var(--ink)}
+.stage{position:relative;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.navc{position:relative;border-top:1px solid var(--line2)}
+#nav{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+#tip{position:fixed;z-index:30;display:none;max-width:360px;padding:5px 8px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(30,30,40,.14);font:500 11.5px var(--sans);pointer-events:none}
+.pop{position:absolute;right:8px;top:34px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(30,30,40,.16);padding:8px;
+  transform-origin:top right;transition:opacity var(--fast) var(--out),transform var(--normal) var(--spring);opacity:0;transform:scale(.96) translateY(-4px);pointer-events:none;max-height:calc(100% - 44px);overflow-y:auto}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.tg{display:flex;align-items:center;gap:8px;padding:4px;border-radius:8px}
+.tg:hover{background:#f7f5f0}
+.tg .nm{font:600 12px var(--sans)}.tg .ds{font:500 10.5px var(--sans);color:var(--mut)}
+.tg .tx{flex:1;min-width:0}
+.sw{width:30px;height:17px;border-radius:999px;background:#dcd8ce;position:relative;flex:none;border:0;transition:background var(--normal)}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--normal) var(--spring)}
+.sw.on{background:var(--ink)}.sw.on::after{transform:translateX(13px)}
+.grp{font:700 9.5px var(--mono);letter-spacing:.07em;color:var(--faint);padding:6px 4px 2px}
+table.oi{border-collapse:collapse;width:100%;font:600 11px var(--mono)}
+table.oi td,table.oi th{padding:2px 5px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+table.oi th{font:700 9.5px var(--mono);color:var(--faint)}
+table.oi tr.atm td{background:var(--youbg)}
+table.oi label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.c-ce{color:var(--calls)}.c-pe{color:var(--puts)}.c-up{color:var(--up)}.c-dn{color:var(--dn)}.c-mut{color:var(--mut)}
+
+.rail{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(90px,1fr);gap:8px;min-height:0;min-width:0}
+.sec{padding:7px 10px;min-width:0}
+.sech{display:flex;align-items:center;gap:6px;margin-bottom:3px}.sech .lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.sech .pill{flex:none}
+.word{position:relative;transition:background var(--slow) var(--out)}
+.word.up{background:var(--upbg)}.word.down{background:var(--dnbg)}.word.flat{background:#f3f2ee}
+.wordv{font:800 21px var(--sans);letter-spacing:.01em;line-height:1.1}
+.word.up .wordv{color:var(--up)}.word.down .wordv{color:var(--dn)}
+.word.flash .wordv{animation:flip var(--slow) var(--spring)}
+@keyframes flip{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.word::after{content:"";position:absolute;inset:0;border:2px solid var(--ai);border-radius:12px;opacity:0;pointer-events:none}
+.word.flash::after{animation:ring 1.1s var(--out)}
+@keyframes ring{0%{opacity:1}100%{opacity:0}}
+.s1{font:500 11px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrong{margin-top:3px;font:700 11.5px var(--mono);color:var(--you)}
+.tally{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.pill{display:inline-block;padding:0 6px;border-radius:999px;font:700 10px var(--mono);border:1px solid var(--line);background:#fff;color:var(--mut);white-space:nowrap}
+.pill.with{background:var(--upbg);border-color:#bfe2d2;color:var(--up)}.pill.against{background:var(--dnbg);border-color:#f0c8c4;color:var(--dn)}
+.pill.blind{background:#f3f2ee;color:var(--faint);border-style:dashed}.pill.you{background:var(--youbg);border-color:#ecd49a;color:var(--you)}
+.row{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 0;border-top:1px solid var(--line2);min-width:0}
+.row:first-of-type{border-top:0}
+.row .h{display:flex;gap:6px;align-items:baseline;min-width:0}
+.row .k{font:700 9.5px var(--mono);letter-spacing:.06em;color:var(--faint);flex:none;width:56px}
+.row .f{font:700 11.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;border-radius:4px}
+.row .p{display:none;gap:5px;align-items:baseline;font:500 10.5px var(--sans);color:var(--mut);min-width:0;padding-left:62px}
+.row .p span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row.open .p{display:flex}.row.open .p span:last-child,.row.open .f{white-space:normal}.row .pc{display:flex;gap:4px;padding-left:62px}.row.open .pc{display:none}
+.cond{display:flex;gap:6px;align-items:center;font:500 11.5px var(--sans);padding:1px 0}
+.cond i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;background:#fff}
+.cond svg{width:9px;height:9px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+.cond.hit i{background:var(--you);border-color:var(--you)}
+.cond.hit svg{stroke-dashoffset:0;transition:stroke-dashoffset var(--slow) var(--out)}
+.cond.hit{font-weight:700}
+.sig{display:grid;grid-template-columns:38px 1fr auto;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line2);font:600 11px var(--mono);cursor:pointer;border-radius:4px}
+.sig:first-of-type{border-top:0}.sig:hover{background:#f7f5f0}
+.sig .l2{grid-column:2/-1;font:500 10.5px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logc{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 7px;font:600 10.5px var(--sans);color:var(--mut)}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.feed{overflow-y:auto;padding:0 10px 6px;min-height:0}
+.ev{display:grid;grid-template-columns:36px 44px 1fr;gap:5px;padding:3px 0;border-top:1px solid var(--line2);font:500 11.5px var(--sans);cursor:pointer;align-items:baseline}
+.ev:hover{background:#f7f5f0}
+.ev time{font:600 10.5px var(--mono);color:var(--mut)}
+.ev .kd{font:700 9px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.kd.price{color:var(--vw)}.kd.flow{color:var(--up)}.kd.oi{color:var(--calls)}.kd.plan{color:var(--you)}.kd.read{color:var(--ai)}
+.scrim{position:fixed;inset:0;background:rgba(40,35,25,.25);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity var(--normal);z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.modal{position:fixed;left:50%;top:50%;z-index:41;width:min(760px,92vw);max-height:84vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 70px rgba(30,30,40,.25);padding:14px 16px;
+  opacity:0;transform:translate(-50%,-48%) scale(.96);pointer-events:none;transition:opacity var(--fast),transform var(--normal) var(--spring)}
+.modal.open{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.modal h3{margin:0 0 6px;font:800 15px var(--sans)}
+.modal table{border-collapse:collapse;width:100%;font:500 11.5px var(--sans)}
+.modal td,.modal th{padding:3px 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.modal th{font:700 9.5px var(--mono);color:var(--faint)}
+.modal p{margin:5px 0}.modal li{margin:2px 0}
+.err{padding:30px;font:600 14px var(--sans);color:var(--dn)}
+@media (max-width:1420px){:root{--rail:272px}.hidew{display:none}header{gap:6px;padding:0 8px}}
+#sigs{max-height:132px;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <div class="brand in" style="--i:0"><div class="orb" id="orb"></div>JARVIS</div>
+  <span class="chip in" style="--i:1" id="dayChip">—</span>
+  <span class="chip bf in" style="--i:2" id="bfChip" hidden></span>
+  <div class="clock in" style="--i:3"><span class="live"></span><span id="clock">09:15</span></div>
+  <button class="btn in" style="--i:4" id="bPlay" title="space bar">❚❚ pause</button>
+  <div class="seg in" style="--i:4" id="spd" title="replay speed: market minutes per second"><button data-s="1">1</button><button data-s="4" class="on">4</button><button data-s="15">15</button><button data-s="60">60</button></div>
+  <span class="lab hidew">min/sec</span>
+  <input type="range" id="scrub" class="in" style="--i:5" min="0" max="374.9" step="0.1" value="0" aria-label="replay clock, 09:15 to 15:30" title="drag = move the replay clock">
+  <div class="qt in" style="--i:6"><span class="lab">NIFTY fut · spot</span><span class="v"><span id="qF">—</span> · <span id="qS" class="c-mut">—</span></span></div>
+  <div class="qt in" style="--i:6"><span class="lab">f − s</span><span class="v" id="qB">—</span></div>
+  <div class="qt in hidew" style="--i:6" title="ATM straddle and IV, from the chain"><span class="lab">STRADDLE · IV</span><span class="v" id="qO">—</span></div>
+  <button class="btn in" style="--i:7" id="bStory">din ki kahani</button>
+  <button class="btn in" style="--i:7" id="bHealth">kya dikh raha</button>
+  <button class="btn in" style="--i:7" id="bMore">more ▾</button>
+</header>
+<main>
+  <section class="card chartc in" style="--i:8">
+    <div class="ctool">
+      <div id="ro">—</div>
+      <div class="seg" id="tf"><button data-m="1" class="on">1m</button><button data-m="3">3m</button></div>
+      <button class="btn" id="zOut" title="zoom out (mouse wheel down, or −)">−</button>
+      <button class="btn" id="zIn" title="zoom in (mouse wheel up, or +)">+</button>
+      <button class="btn" id="zAll" title="fit the whole day (A)">poora din</button>
+      <button class="btn on" id="zNow" title="jump to now and follow (F, or double-click the chart)">abhi · live</button>
+      <button class="btn" id="bOI" title="which strike lines are on the chart">OI ▾</button>
+      <button class="btn" id="bLy" title="what is drawn on the chart">chart par kya ▾</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="price chart: wheel to zoom, drag to scroll, double-click to follow live"></canvas>
+      <div class="pop" id="oip" style="width:612px"></div>
+      <div class="pop" id="lyp" style="width:320px"></div>
+      <div class="pop" id="morep" style="width:280px"></div>
+    </div>
+    <div class="navc"><canvas id="nav" aria-label="whole day map: click or drag to move the chart"></canvas></div>
+  </section>
+  <aside class="rail">
+    <div class="card sec word flat in" style="--i:9" id="wCard">
+      <div class="sech"><span class="lab">THE WORD · <span id="wSince"></span></span><span class="pill" id="wVol" title="volatility word (range, straddle, VIX, IV, writers)"></span></div>
+      <div class="wordv" id="wordv">—</div>
+      <div class="s1" id="wWhy"></div>
+      <div class="wrong" id="wWrong"></div>
+      <div class="tally" id="tally" title="how many of the tool's 8 checks agree with the word (a count, never a score)"></div>
+    </div>
+    <div class="card sec in" style="--i:10">
+      <div class="sech"><span class="lab">READ · aapke order mein · click = poora</span></div>
+      <div id="stack"></div>
+    </div>
+    <div class="card sec in" style="--i:11">
+      <div class="sech"><span class="lab">KYA BADLEGA · leg ko kya palatega</span><span class="pill you" id="cN">—</span></div>
+      <div class="s1" id="verdict" style="white-space:normal"></div>
+      <div id="conds"></div>
+    </div>
+    <div class="card sec in" style="--i:12">
+      <div class="sech"><span class="lab">AAPKA PLAN · today's signals</span><span class="pill" id="sN">0</span></div>
+      <div id="sigs"></div>
+    </div>
+    <div class="card logc in" style="--i:13">
+      <div class="sec" style="padding-bottom:4px"><div class="sech"><span class="lab">TAPE · kya hua · click = chart wahan</span></div>
+        <div class="filters" id="filt"><button data-f="all" class="on">all</button><button data-f="price">price</button><button data-f="flow">flow</button><button data-f="oi">writers</button><button data-f="plan">plan</button><button data-f="read">read</button></div></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </aside>
+</main>
+</div>
+<div id="tip"></div>
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div><div style="text-align:right;margin-top:10px"><button class="btn" id="mClose">band karo</button></div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const QS = new URLSearchParams(location.search);
+const T = hm => { const [h, m] = hm.split(":").map(Number); return (h - 9) * 60 + m - 15; };
+const HM = m => { m = Math.max(0, Math.floor(m + 1e-6)); const t = 555 + m; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+const nf = x => Math.round(x).toLocaleString("en-IN");
+const F = x => nf(x) + "f", S = x => nf(x) + "s";
+const sg = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const at = (arr, m) => { let r = null; for (const x of arr) { if (x[0] <= m) r = x; else break; } return r; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ================= MY OWN RULES (the mockup's, not the tool's): every threshold lives here ================= */
+const RULE = {
+  writeL: 1.0,        // a strike's writers are "likh rahe" / "chhod rahe" when its OI moved ≥ 1.0 L in 5 min, else "ruke hain"
+  weakOff: 0.10,      // "kamzor": OI 10% off its peak of the day
+  brokenOff: 0.25,    // "toota": price is past the strike AND its OI is 25% off its peak (broken comes from the OI, never from price)
+  brokenShow: 15,     // a toota line stays 15 min, then leaves the chart
+  farPts: 300,        // a crossed strike 300+ pts behind price with quiet writers leaves the chart (450: always)
+  bigWithin: 300,     // "sabse bada" wall looked for within 300 pts of price
+  fastLots: 500,      // FLOW says "zor se" from 500 lots / 5 min (the tool's own FUEL bar)
+  zoneGap: 6,         // one tape row per zone visit: touches closer than 6 min are one visit
+};
+
+let D, N = 375, cvd = [], basisArr = [], KS = [], LSET = [], OCROSS = [], OBREAK = [], EV = [], LIVE_FROM = 0;
+const oiv = (sd, k, m) => { const a = D.chain[sd][k]; return a ? a[clamp(m, 0, N - 1)] ?? null : null; };
+const oiRate = (sd, k, m) => { const a = oiv(sd, k, m), b = oiv(sd, k, Math.max(0, m - 5)); return a == null || b == null ? null : a - b; };
+const oiWord = r => r == null ? "?" : r >= RULE.writeL ? "likh rahe" : r <= -RULE.writeL ? "chhod rahe" : "ruke hain";
+const peakTo = (sd, k, m) => { let p = null; const a = D.chain[sd][k]; if (a) for (let j = 0; j <= m; j++) if (a[j] != null && (p == null || a[j] > p)) p = a[j]; return p; };
+// a strike "counts" as a ceiling / floor if it is a 100, or a 50 whose OI beats both neighbours (same idea as jarvis4, which she approved)
+const cands = (sd, m) => KS.filter(k => { const v = oiv(sd, k, m); if (v == null) return false; if (k % 100 === 0) return true; const a = oiv(sd, k - 50, m), b = oiv(sd, k + 50, m); return a != null && b != null && v > a && v > b; });
+
+function buildLines() {
+  /* HER STRIKE RULE. Price closing past a strike is NOT a break: the strike STAYS with what its writers are doing, and the next one is ADDED.
+     "toota" only when the writers' own OI says so. The put just under price / the call just above is always on. */
+  LSET = []; OCROSS = []; OBREAK = []; const crossed = new Map(), ever = {ce: new Set(), pe: new Set()}; let sp = D.spot.find(x => x != null);
+  for (let m = 0; m < N; m++) {
+    if (D.spot[m] != null) sp = D.spot[m];
+    const cc = cands("ce", m).filter(k => k >= sp), pp = cands("pe", m).filter(k => k <= sp);
+    const ceil = cc.length ? Math.min(...cc) : null, floor = pp.length ? Math.max(...pp) : null;
+    for (const [sd, nxt] of [["ce", ceil], ["pe", floor]]) for (const k of ever[sd]) {     // any strike that has been today's ceiling / floor and price is now past
+      if (crossed.has(sd + k) || (sd === "ce" ? sp <= k : sp >= k)) continue;
+      crossed.set(sd + k, {k, sd, at: m, peak: peakTo(sd, k, m), gone: null, dead: false});
+      if (!OCROSS.some(c => c.k === k && c.sd === sd && m - c.m < 15)) OCROSS.push({m, k, sd, next: nxt});
+    }
+    if (ceil != null) ever.ce.add(ceil); if (floor != null) ever.pe.add(floor);
+    const set = [];
+    for (const [key, c] of [...crossed]) {
+      const dist = c.sd === "ce" ? sp - c.k : c.k - sp;
+      if (dist <= 0) { crossed.delete(key); continue; }                         // price is back on the writers' side: plain ceiling / floor again
+      if (c.dead) continue;
+      const v = oiv(c.sd, c.k, m); if (v != null) c.peak = Math.max(c.peak ?? v, v);
+      if (c.gone == null && v != null && c.peak && v <= (1 - RULE.brokenOff) * c.peak) { c.gone = m; OBREAK.push({m, k: c.k, sd: c.sd, peak: c.peak, v}); }
+      if (c.gone != null && m - c.gone > RULE.brokenShow) { c.dead = true; continue; }
+      const r = oiRate(c.sd, c.k, m), quiet = r == null || Math.abs(r) < RULE.writeL;
+      if (dist > RULE.farPts * 1.5 || (dist > RULE.farPts && quiet)) { c.dead = true; continue; }
+      set.push({k: c.k, sd: c.sd, role: c.gone != null ? "toota" : "paar"});
+    }
+    const anyC = set.some(x => x.sd === "ce"), anyP = set.some(x => x.sd === "pe");
+    if (ceil != null) set.push({k: ceil, sd: "ce", role: anyC ? "agla ceiling" : "ceiling"});
+    if (floor != null) set.push({k: floor, sd: "pe", role: anyP ? "agla floor" : "floor"});
+    for (const [sd, list, near, nm] of [["ce", cc.filter(k => k <= sp + RULE.bigWithin), ceil, "bada ceiling"], ["pe", pp.filter(k => k >= sp - RULE.bigWithin), floor, "bada floor"]]) {
+      const big = list.reduce((b, k) => b == null || oiv(sd, k, m) > oiv(sd, b, m) ? k : b, null);
+      if (big != null && big !== near && !set.some(x => x.k === big && x.sd === sd)) set.push({k: big, sd, role: nm});
+    }
+    LSET.push(set);
+  }
+}
+/* the OI box: auto on by default; what she ticks stays, what she unticks stays off */
+const PICK = {auto: true, on: new Set(), off: new Set(), n: 5};
+const pkey = (k, sd) => sd + k;
+const pickSave = () => { try { localStorage.setItem("jarvis5-oi-" + D.day, JSON.stringify({auto: PICK.auto, on: [...PICK.on], off: [...PICK.off], n: PICK.n})); } catch (e) {} };
+const pickLoad = () => { try { const j = JSON.parse(localStorage.getItem("jarvis5-oi-" + D.day) || "null"); if (j) { PICK.auto = j.auto; PICK.on = new Set(j.on); PICK.off = new Set(j.off); PICK.n = j.n || 5; } } catch (e) {} };
+function linesAt(m) {
+  const out = []; m = clamp(Math.floor(m), 0, N - 1);
+  if (PICK.auto) for (const x of LSET[m]) if (!PICK.off.has(pkey(x.k, x.sd))) out.push(x);
+  for (const key of PICK.on) { const sd = key.slice(0, 2), k = +key.slice(2); if (!out.some(x => x.k === k && x.sd === sd)) out.push({k, sd, role: "aapka"}); }
+  return out;
+}
+function toggleLine(k, sd) { const key = pkey(k, sd), shown = linesAt(nowM()).some(x => x.k === k && x.sd === sd);
+  if (shown) { PICK.on.delete(key); PICK.off.add(key); } else { PICK.off.delete(key); PICK.on.add(key); } pickSave(); dirty = true; if ($("#oip").classList.contains("open")) renderOI(); }
+function lineWords(ln, m) {   // what the writers of this line are doing, in plain words
+  const v = oiv(ln.sd, ln.k, m), r = oiRate(ln.sd, ln.k, m), w = oiWord(r), pk = peakTo(ln.sd, ln.k, m), off = v != null && pk ? 1 - v / pk : 0;
+  let more = "";
+  if (ln.role === "toota") more = `toota · peak ${pk.toFixed(0)}L se ${Math.round(off * 100)}% nikal gaye`;
+  else if (ln.role === "paar") more = w === "chhod rahe" ? (ln.sd === "ce" ? "short covering" : "put writers bhaag rahe") : w === "likh rahe" ? "abhi bhi likh rahe · phanse" : off >= RULE.weakOff ? "kamzor" : "khade hain";
+  else if (ln.sd === "pe" && /floor/.test(ln.role) && w === "likh rahe") more = "floor ban raha";
+  else if (ln.sd === "ce" && /ceiling/.test(ln.role) && w === "likh rahe") more = "ceiling ban raha";
+  else if (off >= RULE.weakOff) more = `kamzor · peak se −${Math.round(off * 100)}%`;
+  return {v, r, w, more, off};
+}
+const ROLEW = {paar: {ce: "upar nikla", pe: "neeche gaya"}};
+const roleText = ln => ROLEW[ln.role] ? ROLEW[ln.role][ln.sd] : ln.role;
+
+/* ================= events for the tape (all from the tool's data; the OI-line rows come from RULE above) ================= */
+const ANS = {TIKI: "deewar tiki (wall held)", TOOT: "deewar toot rahi", PHANS: "writers phanse"};
+const FIGHTW = {DEEWAR: "wall bani", DASTAK: "price ne dastak di", THAKAN: "dhakelne wale thak gaye", PEECHHE: "peechhe chhoota", TOOT: "wall toot rahi", "TOOT?": "wall toot rahi? (pakka nahi)", KHATAM: "move khatam", CHAL: "chal pada", PIN: "price chipka hua", RASAD: "cover se supply"};
+const LEVN = {PDH: "kal ka high", PDC: "kal ka close", PDL: "kal ka low", PWH: "pichhle hafte ka high", PWL: "pichhle hafte ka low", VAH: "kal ki value · upar", VAL: "kal ki value · neeche", POC: "kal ka POC"};
+const hin = s => String(s).replace(/^below /, "neeche ").replace(/^above /, "upar ").replace(/\bHL\b/, "higher low").replace(/\bLH\b/, "lower high").replace(/\bHH\b/, "higher high").replace(/\bLL\b/, "lower low");
+function buildEvents() {
+  EV = []; const add = (m, k, t, px) => EV.push({m, k, t, px});
+  D.words.forEach((w, i) => i && add(w[0], "read", `word badla → ${w[1]}`));
+  D.wrong.forEach((w, i) => i && w[1] !== "—" && add(w[0], "read", `read galat agar ${hin(w[1])} · ${hin(w[2])}`));
+  for (const c of OCROSS) add(c.m, "oi", `price ${S(c.k)} ke ${c.sd === "ce" ? "upar" : "neeche"} band hua · toota nahi kehte: line rahegi, writers dekho` + (c.next ? ` · agla ${c.sd === "ce" ? "ceiling" : "floor"} ${S(c.next)}` : ""), c.k);
+  for (const b of OBREAK) add(b.m, "oi", `TOOTA (OI se) ${S(b.k)} ${b.sd.toUpperCase()} · writers ${b.peak.toFixed(0)}L → ${b.v.toFixed(0)}L`, b.k);
+  for (const p of D.pushes) add(p.am ?? p.m, "flow", `push ${p.dir > 0 ? "▲ buyers" : "▼ sellers"} ${nf(Math.abs(p.lots))} lots → ${S(p.k)} ${p.side} · ${ANS[p.ans] || p.ans}`);
+  for (const s of D.signs) add(s.m, "flow", `${s.hi ? "top" : "bottom"} sign ${F(s.px)} · ${s.items.join(" · ")}`, s.px);
+  for (const b of D.bada) add(b[0], "flow", `bada ${b[2] > 0 ? "buyer" : "seller"} ${nf(b[3])} lots at ${F(b[1])}`, b[1]);
+  for (const r of D.runs) add(r.a, "flow", `futures OI: ${r.meaning} (${sg(r.lots)} lots)`);
+  for (const s of D.signals) { add(s.m, "plan", `SIGNAL ${s.side} ${F(s.px)} · stop ${F(s.stop)} · plan: ${s.word}`, s.px);
+    if (s.x) add(T(s.x), "plan", `${s.side} ${s.t} stop hua · ${sg(s.pts, 1)} pts · plan: ${s.word}`, s.stop); }
+  for (const l of D.lanes) add(l.m, "plan", l.text);
+  for (const f of D.fights) { if (!f[3]) continue; const w = f[1].split(" ")[0]; add(f[0], "oi", `${f[3] ? S(f[3]) + " " : ""}${f[4]} · ${FIGHTW[w] || f[1].toLowerCase()}${/×/.test(f[1]) ? " " + f[1].split(" ").pop() : ""}`, f[3]); }
+  let lz = -99; for (const z of D.zarm) { if (z[0] - lz > RULE.zoneGap) add(z[0], "price", `aapka ${z[1]} zone chhua · ${z[1] === "SELL" ? "u2" : "d2"} ${F(z[2])}`, z[2]); lz = z[0]; }
+  for (const [nm, px] of Object.entries(D.levels)) { if (typeof px !== "number") continue; let last = -99;
+    for (let m = 1; m < N; m++) if ((D.c[m] - px) * (D.c[m - 1] - px) < 0 && m - last > 20) { add(m, "price", `${LEVN[nm] || nm} ${F(px)} ${D.c[m] > px ? "ke upar" : "ke neeche"}`, px); last = m; } }
+  const seen = {}; for (const s of D.story.snaps) for (const c of s[3] || []) if (c[1] && !seen[c[0]]) { seen[c[0]] = 1; add(s[0], "read", `badlav hua: ${c[0]}`); } else if (!c[1]) seen[c[0]] = 0;
+  for (const q of D.notrade) add(q[0], "read", `shaant bazaar · jaagega jab: ${q[3]}`);
+  if (LIVE_FROM > 0) add(LIVE_FROM, "read", `yahan se LIVE record · isse pehle rebuilt (late start)`);
+  add(T("15:00"), "plan", "3 PM · no new trades (your rule)");
+  EV.sort((a, b) => a.m - b.m);
+}
+
+/* ================= state ================= */
+let simT = 0, speed = 4, playing = true, tf = 1, follow = true, dirty = true, hover = null, filt = "all";
+const LY = {lines: 1, zones: 1, story: 1, plan: 1, flip: 1, levels: 1, signs: 1, bada: 1, swings: 0, flow: 1, wf: 1, foi: 1};
+try { Object.assign(LY, JSON.parse(localStorage.getItem("jarvis5-ly") || "{}")); } catch (e) {}
+const V = {a: -2, b: 60, ta: -2, tb: 60, va: 0, vb: 0}, YR = {lo: 25300, hi: 25500, tlo: 25300, thi: 25500, vlo: 0, vhi: 0};
+const nowM = () => Math.min(simT, N - 0.001);
+const cv = $("#cv"), ctx = cv.getContext("2d"), nav = $("#nav"), nctx = nav.getContext("2d");
+let W = 0, H = 0, DPR = 1, GUT = 268, AXW = 56;
+const COL = {ink: "#1b2030", mut: "#5f6577", faint: "#9aa0ab", line: "#e1ddd2", line2: "#efece5", up: "#13805b", dn: "#c2372d", ce: "#c2510f", pe: "#0e7468", ai: "#d97757", vw: "#2d6bd1", you: "#8a5a00"};
+const MONO = 'ui-monospace,"Cascadia Mono",Consolas,monospace', SANS = 'system-ui,"Segoe UI",Roboto,sans-serif';
+const TAX = 20, RIB = 22, PL = 4;
+const laneH = () => (LY.flow ? 60 : 0) + (LY.wf ? 50 : 0) + (LY.foi ? 30 : 0);
+const PR = () => W - GUT, PT = () => (LY.story ? RIB : 0) + 6, PB = () => H - TAX - laneH() - 4;
+const ppm = () => (PR() - PL) / (V.b - V.a);
+const X = t => PL + (t - V.a) * ppm(), XT = x => V.a + (x - PL) / ppm();
+const Y = p => PT() + (YR.hi - p) / (YR.hi - YR.lo) * (PB() - PT()), YP = y => YR.hi - (y - PT()) / (PB() - PT()) * (YR.hi - YR.lo);
+function resize() { const r = $("#stage").getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; GUT = innerWidth < 1420 ? 250 : 268;
+  cv.width = W * DPR; cv.height = H * DPR; const n = nav.getBoundingClientRect(); nav.width = n.width * DPR; nav.height = n.height * DPR; dirty = true; }
+const basisNow = () => { const m = Math.floor(nowM()); const a = basisArr.slice(Math.max(0, m - 14), m + 1).sort((x, y) => x - y); return a[a.length >> 1] || 0; };   // median of the last 15 min: strike lines stay straight
+const b3at = m => at(D.b3, m);
+function barAt(j) { const now = nowM(), o = D.o[j], c = D.c[j], h = D.h[j], l = D.l[j];
+  if (j < Math.floor(now)) return {o, h, l, c, d: D.delta[j]};
+  const f = now - j, cc = o + (c - o) * f;                                      // the last bar is still forming
+  return {o, c: cc, h: Math.max(o, cc) + (h - Math.max(o, c)) * f, l: Math.min(o, cc) - (Math.min(o, c) - l) * f, d: Math.round(D.delta[j] * f)}; }
+function candles(a, b) { const out = [], last = Math.floor(nowM()); a = Math.max(0, Math.floor(a / tf) * tf); b = Math.min(last, Math.ceil(b));
+  for (let j = a; j <= b; j += tf) { let c = null; for (let i = j; i < j + tf && i <= last; i++) { const x = barAt(i); c = c ? {t: j, o: c.o, h: Math.max(c.h, x.h), l: Math.min(c.l, x.l), c: x.c, d: c.d + x.d} : {t: j, ...x}; } if (c) out.push(c); }
+  return out; }
+
+/* ---------- view: zoom, scroll, follow ---------- */
+const SPAN_MIN = 10, SPAN_MAX = 400, GAP = () => 28 / ppm();
+function setView(a, b, anim) { let s = clamp(b - a, SPAN_MIN, SPAN_MAX), mid = (a + b) / 2; a = mid - s / 2; b = mid + s / 2; if (a < -8) { b += -8 - a; a = -8; } if (b > N + 30) { a -= b - N - 30; b = N + 30; }
+  V.ta = a; V.tb = b; if (!anim || RM) { V.a = a; V.b = b; V.va = V.vb = 0; } dirty = true; }
+const setFollow = f => { follow = f; $("#zNow").classList.toggle("on", f); };
+function goNow(anim = true) { const s = V.tb - V.ta, g = s * 28 / Math.max(200, PR() - PL); setView(nowM() + g - s, nowM() + g, anim); setFollow(true); }
+function goAll() { setView(-6, Math.max(60, nowM() + 12), true); setFollow(false); }
+function goTo(m) { const s = Math.min(V.tb - V.ta, 90); setView(m - s * .6, m + s * .4, true); setFollow(false); }
+function zoomAt(f, tx) { setView(tx - (tx - V.ta) * f, tx + (V.tb - tx) * f, true); if (follow) goNow(true); }
+function spring(o, k, tk, vk, dt) { const d = o[tk] - o[k]; if (RM || (Math.abs(d) < 1e-3 && Math.abs(o[vk]) < 1e-3)) { o[k] = o[tk]; o[vk] = 0; return false; }
+  o[vk] += (d * 210 - o[vk] * 25) * dt; o[k] += o[vk] * dt; return true; }                                                    // a light spring: quick, one soft settle
+
+/* ---------- canvas helpers ---------- */
+let placed = [], MARKS = [], HITS = [];
+const font = (w, px, fam = MONO) => { ctx.font = `${w} ${px}px ${fam}`; };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function pill(x, y, text, col, align = "left", bg = "rgba(255,255,255,.94)", bd = null, nudge = true) {
+  font(600, 10.5); const w = ctx.measureText(text).width + 10, h = 15; let px = align === "right" ? x - w : align === "center" ? x - w / 2 : x, py = y - h / 2;
+  if (nudge) { let guard = 0; while (placed.some(q => px < q.x + q.w + 2 && px + w + 2 > q.x && py < q.y + q.h + 1 && py + h + 1 > q.y) && guard++ < 8) py -= h + 2; }
+  placed.push({x: px, y: py, w, h}); rr(px, py, w, h, 5); ctx.fillStyle = bg; ctx.fill(); if (bd) { ctx.strokeStyle = bd; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.fillStyle = col; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(text, px + 5, py + h / 2 + .5); return {x: px, y: py, w, h}; }
+const fit = (t, w) => { if (ctx.measureText(t).width <= w) return t; while (t.length > 1 && ctx.measureText(t + "…").width > w) t = t.slice(0, -1); return t.length > 1 ? t + "…" : ""; };
+const niceStep = (span, px, min) => { for (const s of [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]) if (s / span * px >= min) return s; return 1000; };
+const FLASH = {}, DISP = {}, BORN = {};    // motion memory: line flashes, rolling numbers, mark births
+const roll = (key, target, dt) => { if (target == null) return null; let d = DISP[key]; if (d == null || RM) d = target; else d += (target - d) * Math.min(1, dt * 9); if (Math.abs(target - d) > .04) dirty = true; else d = target; return DISP[key] = d; };
+const pulse = (key, ts) => { if (BORN[key] == null) BORN[key] = started ? ts : -9e9; return RM ? 1 : Math.min(1, (ts - BORN[key]) / 650); };
+let started = false, lastTs = 0, lastMin = -1, prevSet = new Map();
+
+/* ================= the chart ================= */
+function draw(ts) {
+  const dt = Math.min(.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
+  if (playing) { simT = Math.min(N - .001, simT + dt * speed); if (simT >= N - .002) setPlaying(false); dirty = true; }
+  const now = nowM(), mi = Math.floor(now);
+  if (follow && playing) { const s = V.tb - V.ta, g = s * 28 / Math.max(200, PR() - PL); V.ta = now + g - s; V.tb = now + g; }
+  let moving = spring(V, "a", "ta", "va", dt); moving = spring(V, "b", "tb", "vb", dt) || moving;
+  // the price axis fits itself: visible candles + the nearest ceiling and floor if they are close
+  const cs = candles(V.a, V.b); let lo = Infinity, hi = -Infinity; for (const c of cs) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
+  if (cs.length) { const bs = basisNow(), span = Math.max(60, hi - lo), near = Math.min(160, Math.max(span * .9, 120)); if (LY.lines) for (const ln of linesAt(mi)) { const p = ln.k + bs; if (p > hi && p - hi < near) hi = p; if (p < lo && lo - p < near) lo = p; }
+    const pad = Math.max(12, (hi - lo) * .1); YR.tlo = lo - pad; YR.thi = hi + pad; if (YR.thi - YR.tlo < 80) { const m = (YR.thi + YR.tlo) / 2; YR.tlo = m - 40; YR.thi = m + 40; } }
+  moving = spring(YR, "lo", "tlo", "vlo", dt) || moving; moving = spring(YR, "hi", "thi", "vhi", dt) || moving;
+  if (mi !== lastMin) { onMinute(mi, ts); lastMin = mi; }
+  if (!dirty && !moving && !Object.values(FLASH).some(t => t > ts)) { requestAnimationFrame(draw); return; }
+  dirty = false; placed = []; MARKS = []; HITS = [];
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const pr = PR(), pt = PT(), pb = PB(), bs = basisNow(), a0 = Math.max(0, Math.floor(V.a)), b0 = Math.min(mi, Math.ceil(V.b)), xNow = X(now);
+  ctx.save(); ctx.beginPath(); ctx.rect(PL, 0, pr - PL, H); ctx.clip();
+
+  // --- her zones: 3-minute VWAP bands. u2–u3 = look for SELL, d2–d3 = look for BUY
+  if (LY.zones && D.b3.length) { const seg = (f1, f2, col) => { ctx.beginPath(); let st = false; const pts = [];
+      for (const r of D.b3) { if (r[0] > now) break; if (r[0] + 3 < V.a) continue; pts.push(r); }
+      if (!pts.length) return; for (const r of pts) { const x = X(r[0]); st ? ctx.lineTo(x, Y(r[1] + f1 * r[2])) : ctx.moveTo(x, Y(r[1] + f1 * r[2])); st = true; }
+      const l = pts[pts.length - 1]; ctx.lineTo(xNow, Y(l[1] + f1 * l[2])); ctx.lineTo(xNow, Y(l[1] + f2 * l[2]));
+      for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(X(pts[i][0]), Y(pts[i][1] + f2 * pts[i][2])); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+    seg(2, 3, "rgba(194,55,45,.09)"); seg(-2, -3, "rgba(19,128,91,.10)");
+    ctx.beginPath(); let st = false; for (const r of D.b3) { if (r[0] > now) break; const x = X(r[0]), y = Y(r[1]); st ? ctx.lineTo(x, y) : ctx.moveTo(x, y); st = true; }
+    const l = b3at(mi); if (l) { ctx.lineTo(xNow, Y(l[1])); ctx.strokeStyle = COL.vw; ctx.lineWidth = 1.4; ctx.stroke(); } }
+  // --- rebuilt stretch (she started late): a quiet hatch along the bottom of the price pane, never a guess shown as live
+  if (LIVE_FROM > 0 && X(0) < pr && X(LIVE_FROM) > PL) { const x0 = Math.max(PL, X(0)), x1 = Math.min(X(Math.min(LIVE_FROM, now)), pr); ctx.fillStyle = "rgba(217,119,87,.16)"; ctx.fillRect(x0, pb - 3, x1 - x0, 3);
+    font(600, 9.5); ctx.fillStyle = "#97482c"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; if (x1 - x0 > 150) ctx.fillText(`rebuilt till ${HM(LIVE_FROM)} · late start`, x0 + 4, pb - 4); }
+  // --- price grid
+  const stp = niceStep(YR.hi - YR.lo, pb - pt, 34); ctx.strokeStyle = COL.line2; ctx.lineWidth = 1;
+  for (let p = Math.ceil(YR.lo / stp) * stp; p < YR.hi; p += stp) { const y = Math.round(Y(p)) + .5; ctx.beginPath(); ctx.moveTo(PL, y); ctx.lineTo(pr, y); ctx.stroke(); }
+  // --- the writers' lines: every minute a line was on, drawn as thick as its OI was (a wall thinning = writers leaving)
+  const cur = new Map(); if (LY.lines) for (const ln of linesAt(mi)) cur.set(pkey(ln.k, ln.sd), ln);
+  if (LY.lines) { const vmax = Math.max(60, ...[...cur.values()].map(ln => oiv(ln.sd, ln.k, mi) || 0));
+    const seg = (k, sd, j0, j1, alpha, dash) => { const y0 = Y(k + bs); ctx.strokeStyle = sd === "ce" ? COL.ce : COL.pe; ctx.globalAlpha = alpha; ctx.setLineDash(dash ? [5, 4] : []);
+      for (let j = j0; j <= j1; j++) { const v = oiv(sd, k, j); ctx.lineWidth = v == null ? 1 : 1 + 3.2 * Math.min(1, v / vmax); const y = y0 + (sd === "ce" ? -1 : 1) * (ctx.lineWidth / 2 + .5); ctx.beginPath(); ctx.moveTo(X(j), y); ctx.lineTo(Math.min(X(j + 1), xNow) + .5, y); ctx.stroke(); } ctx.globalAlpha = 1; ctx.setLineDash([]); };
+    if (PICK.auto) for (let j = a0; j <= b0; j++) for (const x of LSET[j]) { const key = pkey(x.k, x.sd); if (PICK.off.has(key)) continue; seg(x.k, x.sd, j, j, cur.has(key) ? .9 : .28, x.role === "toota"); }
+    for (const key of PICK.on) { const sd = key.slice(0, 2), k = +key.slice(2); seg(k, sd, a0, b0, .9, false); }
+    for (const [key, ln] of cur) { const y = Y(ln.k + bs) + (ln.sd === "ce" ? -1.5 : 1.5), col = ln.sd === "ce" ? COL.ce : COL.pe;
+      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.globalAlpha = .55; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(xNow, y); ctx.lineTo(pr, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if (FLASH[key] > ts) { const f = (FLASH[key] - ts) / 1200; ctx.strokeStyle = col; ctx.globalAlpha = .28 * f; ctx.lineWidth = 3 + 12 * (1 - f); ctx.beginPath(); ctx.moveTo(Math.max(PL, xNow - 260), y); ctx.lineTo(pr, y); ctx.stroke(); ctx.globalAlpha = 1; } } }
+  // --- the line where the read is wrong
+  const wr = at(D.wrong, mi), flipPx = wr && wr[1] !== "—" ? parseFloat(wr[1].replace(/[^\d.]/g, "")) : null;
+  if (LY.flip && flipPx && flipPx > YR.lo && flipPx < YR.hi) { const y = Y(flipPx); ctx.setLineDash([7, 4]); ctx.strokeStyle = COL.you; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(Math.max(PL, X(wr[0])), y); ctx.lineTo(pr, y); ctx.stroke(); ctx.setLineDash([]);
+    pill(Math.max(PL + 3, Math.min(xNow - 250, pr - 260)), y, `read galat agar ${hin(wr[1])}`, COL.you, "left", "#fff8e6", "#ecd49a"); }
+  // --- candles
+  const bw = Math.max(1, Math.min(14, ppm() * tf * .68));
+  for (const c of cs) { const x = X(c.t + tf / 2), up = c.c >= c.o, col = up ? COL.up : COL.dn; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, Y(c.h)); ctx.lineTo(Math.round(x) + .5, Y(c.l)); ctx.stroke();
+    const y0 = Y(Math.max(c.o, c.c)), hh = Math.max(1, Y(Math.min(c.o, c.c)) - y0); ctx.fillStyle = up ? "#fff" : col; ctx.fillRect(x - bw / 2, y0, bw, hh); if (up && bw > 2) ctx.strokeRect(Math.round(x - bw / 2) + .5, Math.round(y0) + .5, Math.round(bw) - 1, Math.max(1, Math.round(hh) - 1)); }
+  // --- yesterday's levels (futures)
+  if (LY.levels) for (const [nm, px] of Object.entries(D.levels)) { if (typeof px !== "number") continue; const y = Y(px); if (y < pt + 8 || y > pb - 12) continue;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.faint; ctx.beginPath(); ctx.moveTo(PL, y); ctx.lineTo(pr, y); ctx.stroke(); ctx.setLineDash([]);
+    pill(PL + 3, y, `${LEVN[nm] || nm} ${F(px)}`, COL.mut, "left", "rgba(255,255,255,.9)"); }
+  // --- swings (off by default)
+  if (LY.swings) for (const p of D.pa) { if (p[0] > mi) break; const x = X(p[2] + .5), hiP = /^L?H|HH/.test(p[1]) && !/^HL|^L /.test(p[1]); const m = pill(x, Y(p[3]) + (hiP ? -12 : 12), hin(p[1].split(" ")[0]), COL.mut, "center"); MARKS.push({...m, text: `swing: ${hin(p[1])} · known ${HM(p[0])}`}); }
+  // --- top / bottom signs: one plain word at the bar, the detail on hover and in the tape
+  if (LY.signs) for (const s of D.signs) { if (s.m > mi) break; const x = X(s.bm + .5); if (x < PL || x > pr) continue; const y = Y(s.px) + (s.hi ? -9 : 9), k = pulse("sg" + s.m, ts);
+    ctx.fillStyle = s.hi ? COL.dn : COL.up; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); if (k < 1) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = ctx.fillStyle; ctx.beginPath(); ctx.arc(x, y, 3 + 14 * k, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; dirty = true; }
+    const w = /absorption/.test(s.items.join()) ? "sokh liya" : "thakan"; let r = {x: x - 6, y: y - 6, w: 12, h: 12}; if (ppm() >= 5) r = pill(x, y + (s.hi ? -12 : 12), w, s.hi ? COL.dn : COL.up, "center");
+    MARKS.push({...r, text: `${s.hi ? "top" : "bottom"} sign ${F(s.px)} · ${s.items.join(" · ")}`}); }
+  // --- big prints
+  if (LY.bada) for (const b of D.bada) { if (b[0] > mi) break; const x = X(b[0] + .5), y = Y(b[1]); if (x < PL || x > pr) continue; const r = 3 + Math.sqrt(b[3]) / 5, k = pulse("bd" + b[0], ts);
+    ctx.strokeStyle = b[2] > 0 ? COL.up : COL.dn; ctx.lineWidth = 1.6; ctx.fillStyle = b[2] > 0 ? "rgba(19,128,91,.14)" : "rgba(194,55,45,.14)"; ctx.beginPath(); ctx.arc(x, y, r * (.4 + .6 * k), 0, 7); ctx.fill(); ctx.stroke(); if (k < 1) dirty = true;
+    MARKS.push({x: x - r, y: y - r, w: 2 * r, h: 2 * r, text: `bada ${b[2] > 0 ? "buyer" : "seller"} · ${nf(b[3])} lots at ${F(b[1])} · ${HM(b[0])}`}); }
+  // --- her plan: entry, stop line, exit, and the plan's own word
+  if (LY.plan) for (const s of D.signals) { if (s.m > mi) break; const x = X(s.m + .5), xm = s.x ? T(s.x) : null, done = xm != null && xm <= mi, x2 = X((done ? xm : now) + .5), sell = s.side === "SELL", taken = s.word === "TAKEN";
+    ctx.setLineDash([5, 3]); ctx.strokeStyle = COL.dn; ctx.lineWidth = 1.2; ctx.globalAlpha = taken ? 1 : .5; ctx.beginPath(); ctx.moveTo(x, Y(s.stop)); ctx.lineTo(x2, Y(s.stop)); ctx.stroke();
+    ctx.strokeStyle = COL.you; ctx.beginPath(); ctx.moveTo(x, Y(s.px)); ctx.lineTo(x2, Y(s.px)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const y = Y(s.px), k = pulse("sig" + s.m, ts); ctx.fillStyle = taken ? COL.you : "#fff"; ctx.strokeStyle = COL.you; ctx.lineWidth = 1.5; ctx.beginPath(); const d = sell ? 1 : -1, sz = 6 * (.5 + .5 * k);
+    ctx.moveTo(x, y); ctx.lineTo(x - sz, y - d * sz * 1.6); ctx.lineTo(x + sz, y - d * sz * 1.6); ctx.closePath(); ctx.fill(); ctx.stroke(); if (k < 1) dirty = true;
+    const r = pill(x, y - d * 22, ppm() < 4 ? s.word : `${s.side} ${F(s.px)} · ${s.word}`, taken ? "#fff" : COL.you, "center", taken ? COL.you : "#fff", COL.you);
+    MARKS.push({...r, text: `plan signal ${s.t} · ${s.side} ${F(s.px)} · stop ${F(s.stop)} (${s.risk} pts) · grade ${s.grade} · plan: ${s.word} · click the PLAN card for the checks`});
+    if (x2 - Math.max(x, PL) > 150) { font(600, 9.5); ctx.fillStyle = COL.dn; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(`stop ${F(s.stop)}`, Math.max(x, PL) + 4, Y(s.stop) - 2); }
+    if (done) { const ye = Y(s.stop); ctx.strokeStyle = COL.dn; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x2 - 4, ye - 4); ctx.lineTo(x2 + 4, ye + 4); ctx.moveTo(x2 + 4, ye - 4); ctx.lineTo(x2 - 4, ye + 4); ctx.stroke();
+      const r2 = pill(x2, ye + d * -16, ppm() < 4 ? sg(s.pts, 1) : `stop hua ${s.x} · ${sg(s.pts, 1)}`, COL.dn, "center", "#fff", "#f0c8c4"); MARKS.push({...r2, text: `${s.side} ${s.t} stopped at ${F(s.stop)} at ${s.x} · ${sg(s.pts, 1)} pts · plan: ${s.word}`}); } }
+  // --- 3 PM, her practice
+  { const x = X(T("15:00")); if (x > PL && x < pr && mi >= T("15:00") - 30) { ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.faint; ctx.beginPath(); ctx.moveTo(x, pt); ctx.lineTo(x, pb); ctx.stroke(); ctx.setLineDash([]); pill(x + 3, pt + 10, "3 PM · no new trades (your rule)", COL.mut, "left", "#fff", COL.line, false); } }
+  // --- now
+  ctx.strokeStyle = "rgba(217,119,87,.5)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xNow, pt); ctx.lineTo(xNow, H - TAX); ctx.stroke(); ctx.setLineDash([]);
+
+  // --- the day so far: chapters along the top (the day read's own chapters), growing live
+  if (LY.story) { const sn = at(D.story.snaps, mi); ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    if (!sn || !sn[1]) { font(600, 10.5); ctx.fillStyle = COL.faint; ctx.fillText(sn ? `kahani: can't see · ${sn[2]}` : "kahani: din abhi shuru hua · pehla chapter 09:20 par", Math.max(PL, X(0)) + 6, RIB / 2 + 1); }
+    else sn[1].forEach((id, i) => { const c = D.story.chapters[id], x0 = Math.max(PL, X(c[0])), x1 = Math.min(pr, X(c[1] == null ? now : c[1])); if (x1 - x0 < 3) return;
+      rr(x0 + 1, 2, x1 - x0 - 2, RIB - 3, 5); ctx.fillStyle = c[3] > 0 ? "#e7f4ee" : c[3] < 0 ? "#fbecea" : "#f1efe9"; ctx.fill(); if (c[1] == null) { ctx.strokeStyle = COL.ai; ctx.lineWidth = 1.2; ctx.stroke(); }
+      const txt = `${c[3] > 0 ? "▲" : c[3] < 0 ? "▼" : "↔"} ${c[2].replace("INSIDE ", "").replace("MOVE UP", "upar").replace("MOVE DOWN", "neeche").replace(/[()]/g, "")} ${sg(c[4])} · ${c[6]}${c[7] ? " · " + c[7] : ""}`;
+      font(600, 10.5); ctx.fillStyle = c[3] > 0 ? COL.up : c[3] < 0 ? COL.dn : COL.mut; ctx.fillText(fit(txt, x1 - x0 - 10), x0 + 6, RIB / 2 + 1);
+      MARKS.push({x: x0, y: 0, w: x1 - x0, h: RIB, text: `${HM(c[0])}–${c[1] == null ? "abhi" : HM(c[1])} · ${c[2]} ${sg(c[4])} pts · ${c[6]} · futures OI ${c[7] || "?"}${c[9] ? " · " + c[9] : ""}`}); }); }
+
+  // --- lanes under the price: one home for each kind of thing
+  let ly = pb + 4; ctx.textBaseline = "middle";
+  const laneTitle = (t, y) => { font(700, 9); ctx.fillStyle = COL.faint; ctx.textAlign = "left"; ctx.textBaseline = "top"; const x = Math.max(PL, X(0)) + 4; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x - 2, y, ctx.measureText(t).width + 4, 11); ctx.fillStyle = COL.faint; ctx.fillText(t, x, y + 1); };
+  const laneBg = (y, h) => { ctx.fillStyle = "#faf9f5"; ctx.fillRect(PL, y, pr - PL, h); ctx.strokeStyle = COL.line2; ctx.beginPath(); ctx.moveTo(PL, y + .5); ctx.lineTo(pr, y + .5); ctx.stroke(); };
+  const G = {};    // what the gutter says beside each lane
+  if (LY.flow) { const h = 60, mid = ly + h / 2 + 4; laneBg(ly, h); let mx = 50; for (const c of cs) mx = Math.max(mx, Math.abs(c.d)); const sc = (h / 2 - 8) / mx;
+    for (const c of cs) { const x = X(c.t + tf / 2), hh = c.d * sc; ctx.fillStyle = c.d >= 0 ? "rgba(19,128,91,.75)" : "rgba(194,55,45,.75)"; ctx.fillRect(x - bw / 2, hh >= 0 ? mid - hh : mid, bw, Math.abs(hh) || 1); }
+    let cl = Infinity, ch = -Infinity; for (let j = a0; j <= b0; j++) { cl = Math.min(cl, cvd[j]); ch = Math.max(ch, cvd[j]); } const cr = Math.max(1, ch - cl);
+    ctx.beginPath(); for (let j = a0; j <= b0; j++) { const x = X(j + (j === mi ? now - mi : 1)), y = ly + h - 5 - (cvd[j] - cl) / cr * (h - 18); j === a0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.3; ctx.stroke();
+    let lastPx = -999; for (const p of D.pushes) { if (p.m > mi) break; const x = X(p.m + .5); if (x < PL || x > pr) continue; const known = (p.am ?? p.m) <= mi, up = p.dir > 0, k = pulse("ps" + p.m, ts);
+      ctx.fillStyle = up ? COL.up : COL.dn; ctx.beginPath(); const yy = up ? ly + 23 : ly + h - 3, d = up ? -1 : 1, z = 5 * (.5 + .5 * k); ctx.moveTo(x, yy + d * z * 1.5); ctx.lineTo(x - z, yy); ctx.lineTo(x + z, yy); ctx.closePath(); ctx.fill(); if (k < 1) dirty = true;
+      const t = `push ${up ? "▲ buyers" : "▼ sellers"} ${nf(Math.abs(p.lots))} lots ${HM(p.m)} → ${S(p.k)} ${p.side}: ${known ? ANS[p.ans] : "OI ka jawab aa raha…"}`; let r = {x: x - 6, y: yy - 8, w: 12, h: 12};
+      if (ppm() >= 7 && known && x > lastPx + 110) { lastPx = x; font(600, 9.5); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = up ? COL.up : COL.dn; const s = (ANS[p.ans] || "").split(" (")[0]; ctx.fillText(s, x + 7, yy + d * 3); r.w += ctx.measureText(s).width + 6; }
+      MARKS.push({...r, text: t}); }
+    laneTitle("ORDER FLOW · bars = buyers − sellers (lots / candle) · kaali line = CVD · ▲▼ = bada push aur OI ka jawab", ly + 1);
+    let s5 = 0; for (let j = Math.max(0, mi - 4); j <= mi; j++) s5 += barAt(j).d; G.flow = [ly, h, [[`5 min ${s5 >= 0 ? "buyers" : "sellers"} ${sg(s5)}`, s5 >= 0 ? COL.up : COL.dn], [`CVD ${sg(cvd[mi])}`, COL.ink]]]; ly += h; }
+  if (LY.wf) { const h = 50; laneBg(ly, h); const hh = (h - 14) / 2, y0 = ly + 13 + hh; let mx = 5; for (let j = a0; j <= b0; j++) mx = Math.max(mx, Math.abs(D.wf.ce[j] || 0), Math.abs(D.wf.pe[j] || 0));
+    const first = D.wf.ce.findIndex(x => x != null), wb = Math.max(1, ppm() / 2 - .5);
+    ctx.strokeStyle = COL.line; ctx.beginPath(); ctx.moveTo(PL, y0 + .5); ctx.lineTo(pr, y0 + .5); ctx.stroke();
+    for (const [sd, off, col] of [["ce", 0, COL.ce], ["pe", ppm() / 2, COL.pe]]) { ctx.fillStyle = col;
+      for (let j = a0; j <= b0; j++) { const v = D.wf[sd][j]; if (v == null) continue; const d = v / mx * hh; ctx.fillRect(X(j) + off, d >= 0 ? y0 - d : y0, wb, Math.abs(d) || 1); } }
+    if (first > 0 && X(first) > PL) { ctx.fillStyle = "rgba(154,160,171,.12)"; ctx.fillRect(Math.max(PL, X(0)), ly + 13, Math.min(X(Math.min(first, now)), pr) - Math.max(PL, X(0)), h - 13); font(600, 9.5); ctx.fillStyle = COL.faint; ctx.textAlign = "left"; ctx.textBaseline = "middle"; if (X(first) - X(0) > 120) ctx.fillText(`can't see · not in this replay before ${HM(first)}`, Math.max(PL, X(0)) + 6, y0); }
+    laneTitle("WRITERS · 7 strikes dono taraf · lakh / 3 min · narangi = calls · hara-neela = puts · upar = likh rahe · neeche = chhod rahe", ly + 1);
+    const w = sd => { const v = D.wf[sd][mi]; return v == null ? [`${sd.toUpperCase()} can't see`, COL.faint] : [`${sd === "ce" ? "calls" : "puts"} ${sg(v, 1)}L ${v >= RULE.writeL ? "likh rahe" : v <= -RULE.writeL ? "chhod rahe" : "ruke"}`, sd === "ce" ? COL.ce : COL.pe]; }; G.wf = [ly, h, [w("ce"), w("pe")]]; ly += h; }
+  if (LY.foi) { const h = 30; laneBg(ly, h); let lo2 = Infinity, hi2 = -Infinity; for (let j = a0; j <= b0; j++) if (D.oi[j] != null) { lo2 = Math.min(lo2, D.oi[j]); hi2 = Math.max(hi2, D.oi[j]); } const r = Math.max(1, hi2 - lo2);
+    for (const run of D.runs) { if (run.a > mi) break; const x0 = Math.max(PL, X(run.a)), x1 = Math.min(pr, X(Math.min(run.b ?? now, now))); if (x1 <= x0) continue; ctx.fillStyle = run.kind === "FRESH" ? "rgba(45,107,209,.12)" : "rgba(138,90,0,.12)"; ctx.fillRect(x0, ly + 1, x1 - x0, h - 1);
+      font(600, 9.5); ctx.fillStyle = run.kind === "FRESH" ? COL.vw : COL.you; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; if (ppm() >= 3) ctx.fillText(run.meaning, x0 + 3, ly + h - 1); MARKS.push({x: x0, y: ly, w: x1 - x0, h, text: `futures OI ${HM(run.a)}: ${run.meaning} · ${sg(run.lots)} lots`}); }
+    ctx.beginPath(); let st = false; for (let j = a0; j <= b0; j++) { if (D.oi[j] == null) continue; const x = X(j + .5), y = ly + h - 4 - (D.oi[j] - lo2) / r * (h - 16); st ? ctx.lineTo(x, y) : ctx.moveTo(x, y); st = true; } ctx.strokeStyle = COL.mut; ctx.lineWidth = 1.2; ctx.stroke();
+    laneTitle("FUTURES OI · upar = nayi positions · neeche = positions band", ly + 1);
+    const d30 = mi >= 30 && D.oi[mi] != null && D.oi[mi - 30] != null ? D.oi[mi] - D.oi[mi - 30] : null; G.foi = [ly, h, [[d30 == null ? "can't see · needs 30 min" : `30 min ${sg(d30)} lots`, d30 == null ? COL.faint : COL.ink]]]; ly += h; }
+  // --- time axis
+  { const span = V.b - V.a, st = [1, 2, 5, 10, 15, 30, 60].find(s => s / span * (pr - PL) >= 58) || 120; font(600, 10); ctx.fillStyle = COL.mut; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let m = Math.ceil(Math.max(0, V.a) / st) * st; m <= Math.min(N, V.b); m += st) ctx.fillText(HM(m), X(m), H - TAX / 2); }
+  // --- crosshair
+  if (hover && hover.x > PL && hover.x < pr) { ctx.strokeStyle = "rgba(27,32,48,.35)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hover.x + .5, pt); ctx.lineTo(hover.x + .5, H - TAX); if (hover.y > pt && hover.y < pb) { ctx.moveTo(PL, hover.y + .5); ctx.lineTo(pr, hover.y + .5); } ctx.stroke(); ctx.setLineDash([]);
+    const tm = clamp(Math.floor(XT(hover.x)), 0, N - 1); font(700, 10); const tw = 44; rr(clamp(hover.x - tw / 2, PL, pr - tw), H - TAX + 2, tw, 16, 4); ctx.fillStyle = COL.ink; ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(HM(tm), clamp(hover.x, PL + tw / 2, pr - tw / 2), H - TAX + 10.5); }
+  ctx.restore();
+  { const x = clamp(xNow, PL + 28, pr - 28); if (!hover || Math.abs(hover.x - x) > 60) { font(700, 10); rr(x - 28, H - TAX + 2, 56, 16, 4); ctx.fillStyle = "#fdf1eb"; ctx.fill(); ctx.fillStyle = "#97482c"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("abhi " + HM(now), x, H - TAX + 10.5); } }
+
+  /* --- right gutter: the price axis, then THE WRITERS' LADDER on the same scale. A line on the chart ends in its own row here. --- */
+  ctx.fillStyle = "#fff"; ctx.fillRect(pr, 0, GUT, H); ctx.strokeStyle = COL.line; ctx.beginPath(); ctx.moveTo(pr + .5, 0); ctx.lineTo(pr + .5, H); ctx.moveTo(pr + AXW + .5, 0); ctx.lineTo(pr + AXW + .5, H); ctx.stroke();
+  font(600, 10); ctx.fillStyle = COL.mut; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (let p = Math.ceil(YR.lo / stp) * stp; p < YR.hi; p += stp) ctx.fillText(nf(p), pr + 6, Y(p));
+  font(700, 9); ctx.fillStyle = COL.faint; ctx.fillText("f = fut", pr + 6, 8);
+  const cb = barAt(mi), yl = clamp(Y(cb.c), pt, pb); rr(pr + 1, yl - 8, AXW - 2, 16, 4); ctx.fillStyle = cb.c >= cb.o ? COL.up : COL.dn; ctx.fill(); font(700, 10.5); ctx.fillStyle = "#fff"; ctx.fillText(F(cb.c), pr + 5, yl + .5);
+  if (LY.zones) { const l = b3at(mi); if (l && l[2] > 0) for (const [f, t, col] of [[2.5, "SELL zone", COL.dn], [-2.5, "BUY zone", COL.up], [0, "VWAP", COL.vw]]) { const y = Y(l[1] + f * l[2]); if (y < pt + 6 || y > pb - 6 || Math.abs(y - yl) < 14) continue; font(700, 8.5); ctx.fillStyle = col; ctx.fillText(t, pr + 4, y); } }
+  if (hover && hover.x < pr && hover.y > pt && hover.y < pb) { rr(pr + 1, hover.y - 8, AXW - 2, 16, 4); ctx.fillStyle = COL.ink; ctx.fill(); font(700, 10.5); ctx.fillStyle = "#fff"; ctx.fillText(F(YP(hover.y)), pr + 5, hover.y + .5); }
+  // ladder
+  const lx = pr + AXW + 4, lw = GUT - AXW - 8; font(700, 9); ctx.fillStyle = COL.faint; ctx.textBaseline = "middle"; ctx.fillText(`WRITERS · lakh · 5 min · s = spot`, lx, 8);
+  if (!LY.lines) { font(600, 10.5); ctx.fillStyle = COL.faint; ctx.fillText("OI lines off (chart par kya ▾)", lx, pt + 20); }
+  else { const rowsK = KS.filter(k => { const y = Y(k + bs); return y > pt + 14 && y < pb - 8; }), ROWH = 41, taken = [];
+    const pri = k => (cur.has("ce" + k) || cur.has("pe" + k) ? 0 : k % 100 === 0 ? 1 : 2) * 1e6 + Math.abs(k + bs - cb.c);
+    let vmax = 40; for (const k of rowsK) vmax = Math.max(vmax, oiv("ce", k, mi) || 0, oiv("pe", k, mi) || 0);
+    for (const k of rowsK.slice().sort((a, b) => pri(a) - pri(b))) { const y = Y(k + bs); if (taken.some(t => Math.abs(t - y) < ROWH)) continue; taken.push(y);
+      const act = cur.has("ce" + k) || cur.has("pe" + k), atm = Math.abs(k + bs - cb.c) <= 25;
+      if (atm) { ctx.fillStyle = "#fff8e6"; ctx.fillRect(pr + AXW + 1, y - 20, GUT - AXW - 1, 40); }
+      const roles = ["ce", "pe"].map(sd => cur.get(sd + k)).filter(Boolean).map(ln => `${ln.sd.toUpperCase()} ${roleText(ln)}`).join(" · ");
+      font(700, 10.5); ctx.fillStyle = act ? COL.ink : COL.faint; ctx.textAlign = "left"; ctx.fillText(S(k), lx, y + .5); const sw = ctx.measureText(S(k)).width;
+      if (roles) { font(700, 9.5); ctx.fillStyle = COL.you; ctx.fillText(fit(roles, lw - sw - 8), lx + sw + 6, y + .5); }
+      else { ctx.strokeStyle = COL.line2; ctx.beginPath(); ctx.moveTo(lx + sw + 6, y + .5); ctx.lineTo(pr + GUT - 4, y + .5); ctx.stroke(); }
+      for (const [sd, dy, col] of [["ce", -13, COL.ce], ["pe", 13, COL.pe]]) { const yy = y + dy, key = sd + k, ln = cur.get(key), v = roll(key, oiv(sd, k, mi), dt), r = oiRate(sd, k, mi), on = !!ln;
+        if (FLASH[key] > ts) { ctx.fillStyle = col; ctx.globalAlpha = .16 * (FLASH[key] - ts) / 1200; ctx.fillRect(pr + AXW + 1, yy - 7, GUT - AXW - 1, 14); ctx.globalAlpha = 1; dirty = true; }
+        ctx.strokeStyle = on ? col : COL.faint; ctx.lineWidth = 1.2; rr(lx + .5, yy - 4.5, 9, 9, 2); ctx.fillStyle = on ? col : "#fff"; ctx.fill(); ctx.stroke();
+        if (on) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lx + 2.5, yy); ctx.lineTo(lx + 4.3, yy + 2); ctx.lineTo(lx + 7.2, yy - 2.2); ctx.stroke(); }
+        HITS.push({x: lx - 3, y: yy - 7, w: 46, h: 14, k, sd});
+        font(700, 9.5); ctx.fillStyle = col; ctx.globalAlpha = on ? 1 : .6; ctx.fillText(sd.toUpperCase(), lx + 13, yy + .5);
+        if (v == null) { font(600, 9.5); ctx.fillStyle = COL.faint; ctx.fillText("not in the chain", lx + 32, yy + .5); ctx.globalAlpha = 1; continue; }
+        const bx = lx + 30, bwid = 34, len = Math.max(1, v / vmax * bwid), was = r == null ? len : Math.max(1, (v - r) / vmax * bwid);
+        ctx.fillStyle = col; ctx.fillRect(bx, yy - 4, Math.min(len, was), 8); if (len > was) { ctx.globalAlpha = on ? .55 : .35; ctx.fillRect(bx + was, yy - 4, len - was, 8); ctx.globalAlpha = on ? 1 : .6; }
+        else if (was > len) { ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.strokeRect(bx + len + .5, yy - 3.5, was - len - 1, 7); ctx.setLineDash([]); }
+        font(700, 10.5); ctx.fillStyle = on ? COL.ink : COL.mut; ctx.fillText(v.toFixed(v >= 100 ? 0 : 1), bx + bwid + 4, yy + .5);
+        const w = oiWord(r), lwd = on ? lineWords(ln, mi) : null, txt = on && lwd.more ? lwd.more : w === "?" ? "?" : `${w} ${r ? sg(r, 1) : ""}`;
+        font(600, 9.5); ctx.fillStyle = w === "likh rahe" ? col : w === "chhod rahe" ? COL.dn : COL.mut; if (lwd && ln.role === "toota") ctx.fillStyle = COL.dn; ctx.fillText(fit(txt, lw - 96), bx + bwid + 32, yy + .5); ctx.globalAlpha = 1;
+        MARKS.push({x: lx + 44, y: yy - 7, w: lw - 44, h: 14, text: `${S(k)} ${sd.toUpperCase()} · ${v.toFixed(1)}L · 5 min ${r == null ? "?" : sg(r, 1) + "L"} · ${w}${ln ? " · " + roleText(ln) + (lwd.more ? " · " + lwd.more : "") : ""} · peak aaj ${(peakTo(sd, k, mi) || 0).toFixed(0)}L · click the box = line on / off`}); } } }
+  // lane values beside the lanes
+  for (const g of Object.values(G)) { const [y, h, rows] = g; ctx.fillStyle = "#faf9f5"; ctx.fillRect(pr + 1, y, GUT - 1, h); ctx.strokeStyle = COL.line2; ctx.beginPath(); ctx.moveTo(pr, y + .5); ctx.lineTo(W, y + .5); ctx.stroke();
+    rows.forEach((r, i) => { font(700, 10.5); ctx.fillStyle = r[1]; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(fit(r[0], GUT - 14), pr + 8, y + h / 2 + (i - (rows.length - 1) / 2) * 14); }); }
+  drawNav(); readout(); started = true;
+  requestAnimationFrame(draw);
+}
+
+/* ---------- the day map: where the chart is looking; the rest of the day stays unseen in a replay ---------- */
+function drawNav() { const w = nav.clientWidth, h = nav.clientHeight, now = nowM(), mi = Math.floor(now), NX = m => 6 + m / N * (w - 12); nctx.setTransform(DPR, 0, 0, DPR, 0, 0); nctx.clearRect(0, 0, w, h);
+  let lo = Infinity, hi = -Infinity; for (let j = 0; j <= mi; j++) { lo = Math.min(lo, D.l[j]); hi = Math.max(hi, D.h[j]); } const r = Math.max(20, hi - lo);
+  nctx.fillStyle = "#f6f4ee"; nctx.fillRect(NX(now), 2, w - 6 - NX(now), h - 4); nctx.font = `600 9.5px ${MONO}`; nctx.fillStyle = COL.faint; nctx.textBaseline = "middle"; nctx.textAlign = "left"; if (w - NX(now) > 90) nctx.fillText("baaki din", NX(now) + 8, h / 2);
+  for (let i = 0; i < D.words.length; i++) { const a = D.words[i][0], b = Math.min(now, D.words[i + 1] ? D.words[i + 1][0] : N); if (a > now) break; nctx.fillStyle = D.words[i][3] > 0 ? COL.up : D.words[i][3] < 0 ? COL.dn : COL.faint; nctx.fillRect(NX(a), h - 4, NX(b) - NX(a), 2.5); }
+  nctx.beginPath(); for (let j = 0; j <= mi; j++) { const y = 4 + (hi - D.c[j]) / r * (h - 12); j ? nctx.lineTo(NX(j + .5), y) : nctx.moveTo(NX(j + .5), y); } nctx.strokeStyle = COL.ink; nctx.lineWidth = 1.1; nctx.stroke();
+  for (const s of D.signals) if (s.m <= mi) { nctx.fillStyle = COL.you; nctx.fillRect(NX(s.m) - 1, 2, 2.5, h - 8); }
+  const a = NX(Math.max(0, V.a)), b = NX(Math.min(N, V.b)); nctx.fillStyle = "rgba(217,119,87,.12)"; nctx.fillRect(a, 1, b - a, h - 2); nctx.strokeStyle = COL.ai; nctx.lineWidth = 1.3; nctx.strokeRect(a + .5, 1.5, b - a - 1, h - 3); }
+{ let nd = false; const mv = e => { const r = nav.getBoundingClientRect(), m = (e.clientX - r.left - 6) / (r.width - 12) * N, s = V.tb - V.ta; setView(m - s / 2, m + s / 2, false); setFollow(false); };
+  nav.addEventListener("pointerdown", e => { nd = true; nav.setPointerCapture(e.pointerId); mv(e); }); nav.addEventListener("pointermove", e => nd && mv(e)); nav.addEventListener("pointerup", () => nd = false); }
+
+function readout() { const m = hover && hover.x < PR() ? clamp(Math.floor(XT(hover.x)), 0, Math.floor(nowM())) : Math.floor(nowM()), b = barAt(m), l = b3at(m);
+  $("#ro").innerHTML = `<b>${HM(m)}</b> · O ${nf(b.o)} H ${nf(b.h)} L ${nf(b.l)} C <b>${F(b.c)}</b> · delta <span class="${b.d >= 0 ? "c-up" : "c-dn"}">${sg(b.d)}</span> · CVD ${sg(cvd[m])}` + (l ? ` · VWAP ${F(l[1])}` : "") + (D.spot[m] != null ? ` · spot ${S(D.spot[m])}` : ""); }
+
+/* ================= the rail: everything is a function of the minute ================= */
+function flash(el, dir) { if (RM || !el) return; el.animate([{background: dir > 0 ? "rgba(19,128,91,.25)" : dir < 0 ? "rgba(194,55,45,.22)" : "rgba(217,119,87,.25)"}, {background: "transparent"}], {duration: 900, easing: "ease-out"}); }
+function setTxt(el, s, dir = 0) { if (el.textContent === s) return; const had = el.textContent && el.textContent !== "—"; el.textContent = s; if (had && started) flash(el, dir); }
+const STW = {with: "saath", against: "khilaaf", flat: "flat", blind: "can't see"};
+const ROWS = [["PRICE", "price", []], ["FLOW", "flow", ["speed", "answer"]], ["WRITERS", "wr", ["wf7", "sides", "trapped", "wall_ahead"]], ["FUT OI", "fo", ["fut_oi"]], ["TEENO", "a3", ["all3"]]];
+let curWord = null, openRow = null;
+function facts(m) {
+  const c = barAt(m).c, l = b3at(m), o = {};
+  if (l && l[2] > 0) { const s = (c - l[1]) / l[2], dayLo = Math.min(...D.l.slice(0, m + 1)), dayHi = Math.max(...D.h.slice(0, m + 1));
+    const z = s >= 3 ? ["u3 ke paar · bands phail rahe?", "against"] : s >= 2 ? ["aapke SELL zone mein", "you"] : s <= -3 ? ["d3 ke paar", "against"] : s <= -2 ? ["aapke BUY zone mein", "you"] : Math.abs(s) < .5 ? ["VWAP ke paas", ""] : [`beech mein · ${s > 0 ? "SELL" : "BUY"} zone ${Math.round(Math.abs(l[1] + (s > 0 ? 2 : -2) * l[2] - c))} pts door`, ""];
+    o.price = [`${sg(s, 1)}σ · ${z[0]}`, z[1], [["", `${F(c)} · VWAP ${F(l[1])} · 3-min bands`], ["", `din ki range ${nf(dayHi - dayLo)} pts` + (D.em ? ` · expected move ${nf(D.em.em)} (09:20 straddle) · ${((dayHi - dayLo) / D.em.em).toFixed(1)}× use hua` : "")]]]; }
+  else o.price = ["can't see · bands need the first 3-min bar", "blind", []];
+  let s5 = 0; for (let j = Math.max(0, m - 4); j <= m; j++) s5 += barAt(j).d;
+  o.flow = [`${s5 >= 0 ? "buyers" : "sellers"} ${sg(s5)} lots / 5 min${Math.abs(s5) >= RULE.fastLots ? " · zor se" : ""}`, s5 > 0 ? "with-up" : "with-dn", []];
+  const ce = D.wf.ce[m], pe = D.wf.pe[m], ww = v => v >= RULE.writeL ? "likh rahe" : v <= -RULE.writeL ? "chhod rahe" : "ruke";
+  o.wr = ce == null ? ["can't see · not in this replay yet", "blind", []] : [`calls ${ww(ce)} ${sg(ce, 1)}L · puts ${ww(pe)} ${sg(pe, 1)}L`, "", []];
+  if (m >= 30 && D.oi[m] != null && D.oi[m - 30] != null) { const d = D.oi[m] - D.oi[m - 30], p = D.c[m] - D.c[m - 30]; o.fo = [`${sg(d)} lots / 30 min · ${p >= 0 ? (d >= 0 ? "naye long" : "short covering") : (d >= 0 ? "naye short" : "longs nikal rahe")}`, "", []]; }
+  else o.fo = ["can't see · needs 30 min of OI", "blind", []];
+  const ch = a => m >= 5 && a[m] != null && a[m - 5] != null ? a[m] - a[m - 5] : null, n5 = ch(D.spot), b5 = ch(D.bnf), x5 = ch(D.sx), ar = v => v > 0 ? "▲" : v < 0 ? "▼" : "→";
+  o.a3 = b5 == null || x5 == null ? [`N ${n5 == null ? "?" : sg(n5)} · BANKNIFTY / SENSEX can't see`, "blind", [["", "not in this replay yet (rebuilt morning has NIFTY only)"]]] : [`N ${ar(n5)}${sg(n5)} · BN ${ar(b5)}${sg(b5)} · SX ${ar(x5)}${sg(x5)}`, "", []];
+  return o;
+}
+function renderRail(m, ts) {
+  const w = at(D.words, m), wr = at(D.wrong, m), why = at(D.mwhy, m), ag = at(D.agree, m), card = $("#wCard");
+  if (w && w[1] !== curWord) { const first = curWord == null; curWord = w[1]; $("#wordv").textContent = w[1].replace(/\s*\(.*\)/, ""); card.className = "card sec word " + (w[3] > 0 ? "up" : w[3] < 0 ? "down" : "flat");
+    if (!first && !RM) { card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1200); const o = $("#orb"); o.classList.remove("ping"); void o.offsetWidth; o.classList.add("ping"); } }
+  $("#wSince").textContent = w ? "since " + w[2] + (/unconfirmed/.test(w[1]) ? " · abhi pakka nahi" : "") : "";
+  const wy = why ? why[1].replace(/^[A-Z▲▼ ]+: /, "") : ""; $("#wWhy").textContent = hin(wy); $("#wWhy").title = wy;
+  $("#wVol").textContent = why && why[2] && why[2] !== "?" ? "vol " + why[2] : "vol can't see"; $("#wVol").classList.toggle("blind", !(why && why[2] && why[2] !== "?"));
+  setTxt($("#wWrong"), wr && wr[1] !== "—" ? `galat agar ${hin(wr[1])} · ${hin(wr[2])}` : "galat-line abhi nahi · no swing yet");
+  const pcs = ag ? ag[2] : [], cnt = {with: 0, against: 0, flat: 0, blind: 0}; for (const p of pcs) cnt[p[2]] = (cnt[p[2]] || 0) + 1;
+  const dec = at(D.decode, m); $("#tally").innerHTML = ["with", "against", "flat", "blind"].map(k => `<span class="pill ${k}">${cnt[k]} ${STW[k]}</span>`).join("") + (dec ? `<span class="pill" title="${esc(dec[2].join(" · "))}">${esc(dec[1].replace(/(\d)\/(\d)/, "$1 of $2 signs"))}</span>` : "");
+  const f = facts(m); $("#stack").innerHTML = ROWS.map(([lab, key, ks]) => { const [fact, st, extra] = f[key], ps = pcs.filter(p => ks.includes(p[0]));
+    const cls = st === "with-up" ? "c-up" : st === "with-dn" ? "c-dn" : st === "you" ? "" : st === "blind" ? "c-mut" : "";
+    return `<button class="row${openRow === key ? " open" : ""}" data-k="${key}"><div class="h"><span class="k">${lab}</span><span class="f ${cls}" ${st === "you" ? 'style="background:var(--youbg);padding:0 4px"' : ""}>${esc(fact)}</span></div>${ps.length ? `<div class="pc">${["with", "against", "flat", "blind"].map(k => { const c = ps.filter(p => p[2] === k).length; return c ? `<span class="pill ${k}">${c > 1 ? c + " " : ""}${STW[k]}</span>` : ""; }).join("")}</div>` : ""}` +
+      extra.concat(ps.map(p => [p[2], p[1]])).map(([s, t]) => `<div class="p">${s ? `<span class="pill ${s}">${STW[s]}</span>` : ""}<span title="${esc(t)}">${esc(t)}</span></div>`).join("") + `</button>`; }).join("");
+  const sn = at(D.story.snaps, m), cd = sn && sn[3] ? sn[3] : [];
+  $("#verdict").textContent = !sn ? "can't see · the day read starts at 09:20" : !sn[1] ? "can't see · " + sn[2] : sn[2] || "";
+  $("#conds").innerHTML = cd.length ? cd.map(c => `<div class="cond${c[1] ? " hit" : ""}"><i><svg viewBox="0 0 12 12"><path d="M2 6.5l3 3 5-6"/></svg></i><span>${esc(c[0])}${c[1] ? " · ho gaya" : ""}</span></div>`).join("") : `<div class="s1">no list yet · needs a leg to read</div>`;
+  $("#cN").textContent = cd.length ? `${cd.filter(c => c[1]).length} of ${cd.length} hua` : "—";
+  const sg_ = D.signals.filter(s => s.m <= m); $("#sN").textContent = sg_.length;
+  $("#sigs").innerHTML = sg_.length ? sg_.map(s => { const done = s.x && T(s.x) <= m, tr = D.trade[m], live = !done && tr && tr[0] === s.t;
+    const l2 = `stop ${F(s.stop)} · ` + (done ? `stop hua ${s.x} · <b class="c-dn">${sg(s.pts, 1)} pts</b>` : live ? `abhi <b class="${tr[2] >= 0 ? "c-up" : "c-dn"}">${sg(tr[2], 1)} pts</b> · tool: ${esc(tr[1] || "abhi kuch nahi kaha")}${tr[3] ? ` · trail ${tr[3][0]} ${F(tr[3][1])}` : ""}` : `open`);
+    return `<div class="sig" data-t="${s.t}"><span>${s.t}</span><span>${s.side} ${F(s.px)}</span><span class="pill ${s.word === "TAKEN" ? "you" : ""}">${s.word}</span><span></span><span class="l2">${l2}</span></div>`; }).join("") : `<div class="s1">koi signal nahi abhi tak · zone: ${D.zarm.some(z => z[0] <= m && m - z[0] <= 6) ? "armed (band chhua)" : "not armed"}</div>`;
+  setTxt($("#clock"), HM(m)); const b = barAt(m); setTxt($("#qF"), F(b.c), b.c - b.o); if (D.spot[m] != null) { $("#qS").textContent = S(D.spot[m]); setTxt($("#qB"), sg(Math.round(basisNow()))); }
+  const op = at(D.opt, m); $("#qO").textContent = op ? `${(op[2] + op[3]).toFixed(0)} · ${op[4]}%` : "can't see"; $("#qO").title = op ? `${S(op[1])} straddle = CE ${op[2]} + PE ${op[3]}` : `not in this replay before ${D.opt.length ? HM(D.opt[0][0]) : "?"}`; $("#qO").classList.toggle("c-mut", !op);
+}
+/* tape */
+const evShown = () => EV.filter(e => e.m <= Math.floor(nowM()) && (filt === "all" || e.k === filt));
+const KW = {price: "price", flow: "flow", oi: "writers", plan: "plan", read: "read"};
+const evRow = e => { const d = document.createElement("div"); d.className = "ev"; d.dataset.m = e.m; d.innerHTML = `<time>${HM(e.m)}${e.m < LIVE_FROM ? "*" : ""}</time><span class="kd ${e.k}">${KW[e.k]}</span><span>${esc(e.t)}</span>`; d.title = e.m < LIVE_FROM ? "* rebuilt stretch (not seen live)" : ""; return d; };
+let tapeN = -1, tapeKey = "";
+function renderTape(force) { const list = evShown(), f = $("#feed"), key = filt;
+  if (force || key !== tapeKey || list.length < tapeN) { f.innerHTML = ""; for (const e of list.slice(-80).reverse()) f.append(evRow(e)); }
+  else for (const e of list.slice(tapeN)) { const d = evRow(e), olds = [...f.children], tops = olds.map(x => x.getBoundingClientRect().top); f.prepend(d);
+    if (!RM) { olds.forEach((x, i) => { const dy = tops[i] - x.getBoundingClientRect().top; if (dy) x.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 380, easing: "cubic-bezier(.16,1,.3,1)"}); });   // FLIP
+      d.animate([{opacity: 0, transform: "translateY(-10px)", background: "rgba(217,119,87,.22)"}, {opacity: 1, transform: "none", background: "transparent"}], {duration: 700, easing: "cubic-bezier(.16,1,.3,1)"}); } }
+  tapeN = list.length; tapeKey = key; }
+function onMinute(m, ts) {
+  renderRail(m, ts); renderTape(false); $("#scrub").value = nowM();
+  const cur = new Map(); for (const ln of linesAt(m)) cur.set(pkey(ln.k, ln.sd), ln.role + "|" + oiWord(oiRate(ln.sd, ln.k, m)));
+  if (started) for (const [k, v] of cur) if (prevSet.get(k) !== v) FLASH[k] = ts + 1200;     // a line pulses once when its role or its writers' word changes
+  prevSet = cur; if ($("#oip").classList.contains("open")) renderOI(); dirty = true;
+}
+
+/* ================= OI box, layers, more, modals ================= */
+function renderOI() { const m = Math.floor(nowM()), sp = D.spot[m] ?? D.c[m], atm = Math.round(sp / 50) * 50, shown = linesAt(m), on = (k, sd) => shown.some(x => x.k === k && x.sd === sd);
+  const ks = KS.filter(k => Math.abs(k - atm) <= PICK.n * 50).reverse(), cell = (k, sd) => { const v = oiv(sd, k, m), r = oiRate(sd, k, m), w = oiWord(r), ln = shown.find(x => x.k === k && x.sd === sd);
+    return `<td><label class="c-${sd}"><input type="checkbox" data-k="${k}" data-sd="${sd}" ${on(k, sd) ? "checked" : ""}>${v == null ? "—" : v.toFixed(1) + "L"}</label></td><td class="${w === "chhod rahe" ? "c-dn" : w === "likh rahe" ? "c-" + sd : "c-mut"}" style="text-align:left">${ln ? `<b>${roleText(ln)}</b> · ` : ""}${w}${r ? " " + sg(r, 1) : ""}</td>`; };
+  $("#oip").innerHTML = `<div class="tg"><div class="tx"><div class="nm">Auto · aapka strike rule</div><div class="ds">ceiling + floor + paar hue strikes (writers ke saath) + sabse bada wall</div></div><button class="sw ${PICK.auto ? "on" : ""}" id="oiAuto" aria-label="auto"></button></div>
+    <div class="tg"><div class="tx"><div class="ds">strikes each side of ATM ${S(atm)}</div></div><div class="seg" id="oiN"><button data-n="5" class="${PICK.n === 5 ? "on" : ""}">5</button><button data-n="10" class="${PICK.n === 10 ? "on" : ""}">10</button></div><button class="btn" id="oiReset">reset</button></div>
+    <table class="oi"><tr><th>STRIKE</th><th>CALLS</th><th style="text-align:left">call writers · 5 min</th><th>PUTS</th><th style="text-align:left">put writers · 5 min</th></tr>${ks.map(k => `<tr class="${k === atm ? "atm" : ""}"><td>${S(k)}</td>${cell(k, "ce")}${cell(k, "pe")}</tr>`).join("")}</table>
+    <div class="ds" style="padding:5px 4px 0;font-size:10.5px;color:var(--mut)">tick = line chart par rahegi · untick = hategi (auto bhi nahi laayega) · ${HM(m)} ka chain</div>`; }
+$("#oip").addEventListener("click", e => { const t = e.target; if (t.matches("input[type=checkbox]")) toggleLine(+t.dataset.k, t.dataset.sd);
+  else if (t.closest("#oiAuto")) { PICK.auto = !PICK.auto; pickSave(); renderOI(); dirty = true; } else if (t.closest("#oiN button")) { PICK.n = +t.closest("button").dataset.n; pickSave(); renderOI(); }
+  else if (t.closest("#oiReset")) { PICK.auto = true; PICK.on.clear(); PICK.off.clear(); pickSave(); renderOI(); dirty = true; } });
+const LAYERS = [["CHART PAR · on the price", null], ["lines", "Writers' lines + ladder", "strike lines by your rule, as thick as the OI was"], ["zones", "Aapke zones + VWAP", "3-min bands · u2–u3 SELL · d2–d3 BUY"], ["story", "Din ki kahani patti", "the day read's chapters along the top"], ["plan", "Plan ke signals", "entry, stop line, exit, TAKEN / SKIP"],
+  ["flip", "Galat-line", "where the read is wrong"], ["levels", "Kal ke levels", "high, low, close, value area, POC (futures)"], ["signs", "Top / bottom signs", "thakan = exhaustion · sokh liya = absorption"], ["bada", "Bada print", "one big buyer / seller at a price"], ["swings", "Swings", "higher high, higher low …"],
+  ["NEECHE · lanes under the price", null], ["flow", "Order flow", "delta bars, CVD line, pushes and the OI answer"], ["wf", "Writers 7 strikes", "calls vs puts: who is writing, who is leaving"], ["foi", "Futures OI", "naye long / short covering / naye short / longs nikal rahe"]];
+function renderLy() { $("#lyp").innerHTML = LAYERS.map(l => l[1] == null ? `<div class="grp">${l[0]}</div>` : `<div class="tg"><div class="tx"><div class="nm">${l[1]}</div><div class="ds">${l[2]}</div></div><button class="sw ${LY[l[0]] ? "on" : ""}" data-ly="${l[0]}" aria-label="${l[1]}"></button></div>`).join(""); }
+$("#lyp").addEventListener("click", e => { const b = e.target.closest("[data-ly]"); if (!b) return; LY[b.dataset.ly] = LY[b.dataset.ly] ? 0 : 1; try { localStorage.setItem("jarvis5-ly", JSON.stringify(LY)); } catch (e) {} renderLy(); dirty = true; });
+$("#morep").innerHTML = `<div class="grp">EK CLICK DOOR · not wired in this mockup</div>` + [["Jarvis bolo · voice", "speaks the word flips and the line changes only"], ["Walk me through the day", "the moments that mattered, one by one"], ["Ask Jarvis · command line", "line 25400f · go 13:05 · why?"], ["Shaam ka review", "the evening tables, after 15:30"], ["AI · Jarvis's brain", "which model words the read"], ["Past reads", "what the page said at an earlier minute: drag the replay clock"]]
+  .map(x => `<div class="tg"><div class="tx"><div class="nm">${x[0]}</div><div class="ds">${x[1]}</div></div><span class="c-mut">›</span></div>`).join("");
+const POPS = {bOI: "oip", bLy: "lyp", bMore: "morep"};
+for (const [b, p] of Object.entries(POPS)) $("#" + b).addEventListener("click", e => { e.stopPropagation(); const open = !$("#" + p).classList.contains("open"); for (const q of Object.values(POPS)) $("#" + q).classList.remove("open"); if (open) { if (p === "oip") renderOI(); if (p === "lyp") renderLy(); $("#" + p).classList.add("open"); } });
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) for (const q of Object.values(POPS)) $("#" + q).classList.remove("open"); });
+function modal(html) { $("#mbody").innerHTML = html; $("#modal").classList.add("open"); $("#scrim").classList.add("open"); $("#mClose").focus(); }
+const closeModal = () => { $("#modal").classList.remove("open"); $("#scrim").classList.remove("open"); };
+$("#mClose").onclick = closeModal; $("#scrim").onclick = closeModal;
+$("#bStory").onclick = () => { const m = Math.floor(nowM()), sn = at(D.story.snaps, m); if (!sn || !sn[1]) return modal(`<h3>Din ki kahani · ${HM(m)}</h3><p>can't see · ${sn ? esc(sn[2]) : "the day read starts at 09:20"}</p>`);
+  modal(`<h3>Din ki kahani · the day read as of ${HM(sn[0])}</h3><table><tr><th>KAB</th><th>KYA</th><th>PTS</th><th>KISNE DHAKELA</th><th>FUTURES OI</th><th>KAHAN TAK</th><th>LEVELS</th></tr>` +
+    sn[1].map(id => { const c = D.story.chapters[id]; return `<tr><td>${HM(c[0])}–${c[1] == null ? "abhi" : HM(c[1])}</td><td class="${c[3] > 0 ? "c-up" : c[3] < 0 ? "c-dn" : ""}"><b>${esc(c[2])}</b></td><td>${sg(c[4])}</td><td>${esc(c[6])}</td><td>${esc(c[7])}</td><td>${esc(c[8])}</td><td>${esc(c[9])}</td></tr>`; }).join("") +
+    `</table><p><b>Saath mein:</b></p><ul>${(sn[4] || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul><p><b>Kahan khada hai:</b> ${esc(sn[2] || "—")}</p><p><b>Kya badlega:</b></p><ul>${(sn[3] || []).map(c => `<li>${esc(c[0])}${c[1] ? " · <b>ho gaya</b>" : ""}</li>`).join("")}</ul><p class="c-mut">source: daybook.dayread, re-read every 5 min · [I] = inference, as the tool tags it</p>`); };
+$("#bHealth").onclick = () => modal(`<h3>Kya dikh raha, kya nahi</h3><ul>${D.health.map(x => `<li>${esc(x)}</li>`).join("")}${Object.values(D.missing).map(x => `<li>can't see · ${esc(x)}</li>`).join("")}${D.not_read.map(x => `<li>not read · ${esc(x)}</li>`).join("")}</ul>
+  <p class="c-mut">data: ${esc(D.src)} · built ${esc(D.built)} · days to expiry ${D.dte ?? "?"}</p><p><b>Mockup ke apne rules</b> (the tool's numbers are untouched): writers "likh / chhod rahe" from ±${RULE.writeL}L in 5 min · "kamzor" ${RULE.weakOff * 100}% off the day's peak · "toota" = price past the strike AND OI ${RULE.brokenOff * 100}% off its peak · a toota line stays ${RULE.brokenShow} min · FLOW "zor se" from ${RULE.fastLots} lots / 5 min (the tool's FUEL bar).</p>`);
+$("#sigs").addEventListener("click", e => { const r = e.target.closest(".sig"); if (!r) return; const s = D.signals.find(x => x.t === r.dataset.t), z = D.zcards.find(x => x.t === s.t), m = Math.floor(nowM()), ln = D.lanes.filter(l => l.trade === s.t && l.m <= m); goTo(s.m);
+  modal(`<h3>${s.side} ${s.t} · ${F(s.px)} · plan: ${s.word}</h3><p>stop ${F(s.stop)} · risk ${s.risk} pts · grade ${s.grade} · ${esc(s.label || "")}</p><p><b>Plan ke checks:</b> ${(s.checks || []).map(c => `<span class="pill">${esc(c)}</span>`).join(" ")}</p>` +
+    (z ? `<p><b>Zone card:</b> ${esc(z.why)}</p><ul>${z.signs.map(x => `<li>${x[0] === true ? "✓ haan" : x[0] === false ? "✗ nahi" : "? can't see"} · ${esc(x[1])}</li>`).join("")}</ul>` + (z.targets ? `<p>targets: ${z.targets.map(t => `${t[0]} ${F(t[1])}`).join(" · ")}</p>` : "") : "") +
+    (ln.length ? `<p><b>Trade ke dauraan (ab tak):</b></p><ul>${ln.map(l => `<li>${HM(l.m)} · ${esc(l.text)}${l.why ? ` <span class="c-mut">(${esc(l.why)})</span>` : ""}</li>`).join("")}</ul>` : "") + `<p class="c-mut">advisory only · you place and move your own stop</p>`); });
+$("#stack").addEventListener("click", e => { const r = e.target.closest(".row"); if (!r) return; openRow = openRow === r.dataset.k ? null : r.dataset.k; renderRail(Math.floor(nowM())); });
+$("#feed").addEventListener("click", e => { const r = e.target.closest(".ev"); if (r) goTo(+r.dataset.m); });
+$("#filt").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filt = b.dataset.f; for (const x of $("#filt").children) x.classList.toggle("on", x === b); renderTape(true); });
+
+/* ================= controls ================= */
+function setPlaying(p) { playing = p; $("#bPlay").textContent = p ? "❚❚ pause" : "▶ play"; $("#app").classList.toggle("paused", !p); }
+function seek(m) { simT = clamp(m, 0, N - .001); lastMin = -1; tapeN = 1e9; if (follow) goNow(false); dirty = true; }
+$("#bPlay").onclick = () => { if (!playing && simT >= N - 1) seek(0); setPlaying(!playing); };
+$("#spd").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; speed = +b.dataset.s; for (const x of $("#spd").children) x.classList.toggle("on", x === b); });
+$("#scrub").addEventListener("input", e => seek(+e.target.value));
+$("#tf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tf = +b.dataset.m; for (const x of $("#tf").children) x.classList.toggle("on", x === b); dirty = true; });
+$("#zIn").onclick = () => zoomAt(.7, follow ? nowM() : (V.ta + V.tb) / 2); $("#zOut").onclick = () => zoomAt(1 / .7, follow ? nowM() : (V.ta + V.tb) / 2);
+$("#zAll").onclick = goAll; $("#zNow").onclick = () => goNow(true);
+cv.addEventListener("wheel", e => { e.preventDefault(); if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const d = (e.deltaX || e.deltaY) / ppm(); setView(V.ta + d, V.tb + d, false); setFollow(false); } else zoomAt(e.deltaY > 0 ? 1.18 : 1 / 1.18, follow ? nowM() : XT(e.offsetX)); }, {passive: false});
+{ let drag = null; cv.addEventListener("pointerdown", e => { const h = HITS.find(q => e.offsetX >= q.x && e.offsetX <= q.x + q.w && e.offsetY >= q.y && e.offsetY <= q.y + q.h); if (h) return toggleLine(h.k, h.sd);
+    if (e.offsetX < PR()) { drag = {x: e.clientX, a: V.ta, b: V.tb, moved: false}; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener("pointermove", e => { hover = {x: e.offsetX, y: e.offsetY}; dirty = true;
+    if (drag) { const d = (drag.x - e.clientX) / ppm(); if (Math.abs(drag.x - e.clientX) > 3) { drag.moved = true; cv.style.cursor = "grabbing"; setView(drag.a + d, drag.b + d, false); setFollow(false); } }
+    const t = $("#tip"), mk = drag ? null : MARKS.filter(q => e.offsetX >= q.x - 2 && e.offsetX <= q.x + q.w + 2 && e.offsetY >= q.y - 2 && e.offsetY <= q.y + q.h + 2).pop();
+    cv.style.cursor = HITS.some(q => e.offsetX >= q.x && e.offsetX <= q.x + q.w && e.offsetY >= q.y && e.offsetY <= q.y + q.h) ? "pointer" : drag && drag.moved ? "grabbing" : "crosshair";
+    if (mk) { t.textContent = mk.text; t.style.display = "block"; const r = t.getBoundingClientRect(); t.style.left = clamp(e.clientX + 12, 4, innerWidth - r.width - 6) + "px"; t.style.top = clamp(e.clientY + 14, 4, innerHeight - r.height - 6) + "px"; } else t.style.display = "none"; });
+  const end = () => { drag = null; cv.style.cursor = "crosshair"; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", () => { hover = null; $("#tip").style.display = "none"; dirty = true; }); cv.addEventListener("dblclick", e => { if (e.offsetX < PR()) goNow(true); }); }
+addEventListener("keydown", e => { if (e.target.matches("input:not([type=range])")) return; const k = e.key;
+  if (k === " ") { e.preventDefault(); $("#bPlay").click(); } else if (k === "ArrowRight") seek(Math.floor(simT) + 1); else if (k === "ArrowLeft") seek(Math.floor(simT) - 1 + .99); else if (k === "f" || k === "F") goNow(true); else if (k === "a" || k === "A") goAll();
+  else if (k === "+" || k === "=") $("#zIn").click(); else if (k === "-") $("#zOut").click(); else if (k === "Escape") { closeModal(); for (const q of Object.values(POPS)) $("#" + q).classList.remove("open"); } });
+addEventListener("resize", resize);
+
+/* ================= load ================= */
+(async function () {
+  const day = QS.get("day") || "2026-11-20";
+  try { D = await (await fetch(`jarvis5-day-${day}.json`)).json(); } catch (e) { $("main").innerHTML = `<div class="err">can't see · jarvis5-day-${esc(day)}.json did not load (${esc(e.message)}). Open this page from the mockup folder's server, not as a file.</div>`; return; }
+  N = D.c.length; KS = D.chain.ks; LIVE_FROM = D.live_from ? T(D.live_from) : 0; $("#scrub").max = N - .1;
+  let s = 0, lb = 0; cvd = D.delta.map(d => s += d); basisArr = D.c.map((c, i) => D.spot[i] != null ? lb = c - D.spot[i] : lb);
+  buildLines(); buildEvents(); pickLoad();
+  const dt = new Date(D.day + "T00:00"); $("#dayChip").textContent = `${D.idx} · ${dt.toLocaleDateString("en-IN", {day: "numeric", month: "short", weekday: "short"})} · REPLAY` + (D.dte === 0 ? " · EXPIRY DAY (no rules from today)" : D.dte != null ? ` · expiry ${D.dte} din door` : "");
+  if (LIVE_FROM > 0) { $("#bfChip").hidden = false; $("#bfChip").textContent = `rebuilt till ${D.live_from}`; $("#bfChip").title = D.health.join(" · "); }
+  resize(); if (QS.get("t")) simT = clamp(T(QS.get("t")) + .99, 0, N - .001); if (QS.get("pause")) setPlaying(false);
+  setView(simT - 52, simT + 8, false); goNow(false); requestAnimationFrame(draw);
+  // the one check that fails if her strike rule breaks: a strike price has closed past is still on the chart the minute after, with the next one added
+  console.assert(OCROSS.every(c => LSET[c.m].some(x => x.k === c.k && x.sd === c.sd && x.role === "paar") && (c.next == null || LSET[c.m].some(x => x.k === c.next && x.sd === c.sd))), "strike rule: a crossed strike must stay and the next be added");
+  console.assert(LSET.every((set, m) => set.filter(x => x.role === "paar").every(x => x.sd === "ce" ? D.spot[m] == null || D.spot[m] > x.k : D.spot[m] == null || D.spot[m] < x.k)), "paar only while price is past the strike");
+  console.assert(OBREAK.every(b => b.v <= (1 - RULE.brokenOff) * b.peak), "toota must come from the OI");
+})();
+</script>
+</body>
+</html>

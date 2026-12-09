@@ -1,0 +1,34 @@
+CHECKPOINT 11:14, 78 minutes in. Price -44.4. The trade is +54.4 points; best so far +133.0. The stop is 84.4 points away.
+VWAP -44.0; price is -0.01 sigma from it. Day so far: high +40.0, low -123.0.
+DELTA: since the entry -512, since the last checkpoint +817, day total -297.
+FUTURES OI: since the entry +269,880, since the last checkpoint -20,995.
+
+15-MIN CANDLES COMPLETED SINCE THE LAST CHECKPOINT
+ time    open    high     low   close   volume    delta   fut OI chg
+ 11:00   -43.0   -10.0   -49.7   -44.4    2,289     +817    -19,110
+
+3-MIN BARS SINCE THE LAST CHECKPOINT (volume and delta in lots)
+ time    open    high     low   close    vwap     z   volume    delta   OI since entry
+ 11:00   -43.0   -15.1   -49.7   -24.0   -44.6 +0.61      950     +644   +275,925
+ 11:03   -25.0   -10.0   -30.0   -18.4   -44.3 +0.77      592      +68   +265,915
+ 11:06   -24.2   -10.0   -29.1   -18.0   -44.1 +0.78      264     +148   +262,925
+ 11:09   -14.6   -14.6   -44.4   -26.2   -44.0 +0.53      331      -85   +263,185
+ 11:12   -26.2   -26.2   -44.4   -44.4   -44.0 -0.01      152      +42   +269,880
+
+OPTION WRITERS (+ = written, - = unwound)
+ entry -> now               calls   +8,700,120   puts   +1,552,785
+ since the last checkpoint  calls   -4,358,120   puts   +3,383,185
+ by strike (the same strikes as the first packet):   calls since entry / since last checkpoint      puts since entry / since last checkpoint
+   money  -150:       +245,115 /     -160,680          +485,615 /     +286,130
+   money  -100:       +333,905 /      -75,595          +455,325 /     +124,215
+   money   -50:     +1,362,595 /     -656,435        +1,516,450 /     +187,785
+   money    +0:     +1,496,300 /     -783,250          +607,750 /     +348,920
+   money   +50:     +2,081,690 /     -732,095          -217,685 /     +998,790
+   money  +100:        -11,830 /     -237,250          -682,955 /     +218,725
+   money  +150:     +1,497,080 /     -474,695          -295,360 /     +337,285
+
+THE OTHER INDICES
+ SENSEX: now -0.42 sigma from its VWAP; since the last checkpoint a new day high: no, a new day low: no
+ BANKNIFTY: now +1.13 sigma from its VWAP; since the last checkpoint a new day high: yes, a new day low: no
+
+NEW PLAN SIGNALS SINCE THE LAST CHECKPOINT: none

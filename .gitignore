@@ -1,6 +1,10 @@
-# Nested repos with their own GitHub remotes (tapemap/ -> robby-glitch/tapemap);
-# adding them here would store only a gitlink, not their contents.
-tapemap/
+# tapemap/ was merged into this repo 2026-12-09 (single repo). Its former
+# nested history is preserved at robby-glitch/tapemap and in
+# Desktop\tapemap-repo-backup-2026-12-09.bundle. Untracked bulk data under
+# tapemap/data/ stays local (tracked data files already in the repo are
+# unaffected by ignore rules).
+tapemap/data/
+tapemap/docs/setup-review/candles/
 .claude/
 .claude-flow/
 .superpowers/

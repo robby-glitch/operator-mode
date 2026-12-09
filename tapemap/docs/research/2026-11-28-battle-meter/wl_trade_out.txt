@@ -1,0 +1,209 @@
+
+2026-09-30
+  09:33 SELL NO TARGET alone   -25.0 best 29.9 | LEAVE nobody to target                   | counted -
+  09:51 SELL NO TARGET alone   -32.0 best 13.0 | LEAVE nobody to target                   | counted -
+  09:57 BUY  ROTATION  alone   -37.7 best 44.3 | TAKE  ROTATION                           | counted -37.7
+  10:30 SELL NO TARGET alone   -17.0 best 103.4 | LEAVE holding the leg                    | counted -
+  10:51 BUY  ROTATION  alone   -14.0 best 12.0 | TAKE  ROTATION                           | counted -14.0
+  11:30 BUY  ROTATION  alone   -42.9 best 115.5 | TAKE  ROTATION                           | counted -42.9
+  13:06 SELL ROTATION  alone   176.7 best 211.0 | LEAVE holding the leg                    | counted -
+  14:48 BUY  NO TARGET alone     9.3 best 26.9 | LEAVE nobody to target                   | counted -
+
+2026-10-01
+  09:30 BUY  TURN      alone   -38.4 best 58.4 | TAKE  TURN                               | counted -38.4
+  10:15 SELL TURN      alone   173.0 best 335.8 | LEAVE holding the leg                    | counted -
+  10:42 SELL TURN      alone   185.6 best 348.4 | LEAVE holding the leg                    | counted -
+  13:03 BUY  NO TARGET alone   -79.9 best 38.1 | LEAVE nobody to target                   | counted -
+
+2026-10-05
+  09:54 SELL TURN      alone    93.0 best 201.8 | TAKE  TURN                               | counted 93.0
+  10:33 BUY  ROTATION  alone   -62.0 best 3.3 | LEAVE holding the leg                    | counted -
+  11:00 BUY  NO TARGET alone   -44.1 best 1.8 | LEAVE holding the leg                    | counted -
+  11:30 BUY  NO TARGET alone   -49.7 best 25.1 | LEAVE holding the leg                    | counted -
+  11:57 BUY  ROTATION  alone   -28.4 best 7.5 | LEAVE holding the leg                    | counted -
+  12:30 BUY  NO TARGET alone    43.0 best 109.0 | LEAVE holding the leg                    | counted -
+
+2026-10-06 EXPIRY
+  09:45 SELL TURN      alone   -23.6 best 0.1 | TAKE  TURN                               | counted -23.6
+  10:06 SELL TURN      alone   -31.3 best 37.8 | TAKE  TURN                               | counted -31.3
+  12:57 SELL TURN      alone    37.7 best 42.0 | TAKE  TURN                               | counted 37.7
+
+2026-10-07
+  09:30 BUY  TURN      alone   -17.8 best 16.2 | TAKE  TURN -> flipped out                | counted -9.1
+  09:36 SELL ROTATION  alone   -25.3 best 49.7 | TAKE  flip (ROTATION)                    | counted -25.3
+  09:45 BUY  NO TARGET alone   -40.2 best 4.8 | LEAVE nobody to target                   | counted -
+  10:12 BUY  NO TARGET alone   -56.5 best 104.4 | LEAVE nobody to target                   | counted -
+  10:18 BUY  NO TARGET alone   -58.1 best 76.5 | LEAVE nobody to target                   | counted -
+  10:36 SELL NO TARGET alone   -49.0 best 25.9 | LEAVE nobody to target                   | counted -
+  11:12 SELL NO TARGET alone   -18.2 best 34.5 | LEAVE nobody to target                   | counted -
+  12:12 SELL NO TARGET alone    94.6 best 147.5 | LEAVE nobody to target                   | counted -
+  13:18 BUY  ROTATION  alone     5.4 best 83.1 | TAKE  ROTATION                           | counted 5.4
+
+2026-10-08
+  09:33 BUY  TURN      alone   -38.0 best 9.0 | TAKE  TURN                               | counted -38.0
+  09:51 BUY  TURN      alone   -34.4 best 29.1 | TAKE  TURN                               | counted -34.4
+  10:48 BUY  TURN      alone   -40.0 best 5.0 | TAKE  TURN                               | counted -40.0
+  11:33 BUY  TURN      alone   -37.6 best 10.3 | LEAVE stand-down                         | counted -
+  12:30 BUY  TURN      alone   -26.9 best 0.0 | LEAVE stand-down                         | counted -
+  12:45 BUY  TURN      alone   -23.2 best 19.4 | LEAVE stand-down                         | counted -
+
+2026-10-09
+  09:30 BUY  TURN      alone   185.0 best 219.0 | TAKE  TURN                               | counted 185.0
+  10:18 SELL NO TARGET alone   -48.5 best 6.0 | LEAVE holding the leg                    | counted -
+  14:30 SELL TURN      alone     8.9 best 23.8 | LEAVE holding the leg                    | counted -
+
+2026-10-12
+  09:30 BUY  TURN      alone     n/a best None | LEAVE no outcome on record               | counted -
+  10:36 BUY  TURN      alone     n/a best None | LEAVE no outcome on record               | counted -
+  11:24 BUY  TURN      alone     n/a best None | LEAVE no outcome on record               | counted -
+
+2026-10-13 EXPIRY
+  10:21 SELL TURN      alone   -37.0 best 74.0 | TAKE  TURN                               | counted -37.0
+
+2026-10-16
+  09:42 BUY  TURN      alone     n/a best None | LEAVE no outcome on record               | counted -
+  10:39 SELL NO TARGET alone     n/a best None | LEAVE no outcome on record               | counted -
+
+2026-10-19 EXPIRY
+  09:33 BUY  TURN      alone   -93.3 best 103.7 | TAKE  TURN                               | counted -93.3
+  12:27 BUY  TURN      alone   -31.4 best 9.1 | TAKE  TURN                               | counted -31.4
+  13:42 BUY  TURN      alone   -30.0 best 5.5 | TAKE  TURN                               | counted -30.0
+
+2026-10-21
+  09:48 SELL TURN      alone   383.8 best 426.2 | TAKE  TURN                               | counted 383.8
+  10:30 BUY  NO TARGET alone   -39.9 best 48.9 | LEAVE holding the leg                    | counted -
+  12:33 BUY  NO TARGET alone   -62.9 best 25.6 | LEAVE holding the leg                    | counted -
+  12:57 BUY  NO TARGET alone   -53.3 best 4.8 | LEAVE holding the leg                    | counted -
+  13:18 BUY  NO TARGET alone   -30.0 best 15.0 | LEAVE holding the leg                    | counted -
+  14:03 BUY  NO TARGET alone   -52.9 best 3.0 | LEAVE holding the leg                    | counted -
+
+2026-10-22
+  09:30 BUY  TURN      alone   106.3 best 210.5 | TAKE  TURN -> flipped out                | counted -21.2
+  09:36 SELL ROTATION  alone   -61.1 best 10.0 | TAKE  flip (ROTATION) -> flipped out     | counted -16.7
+  09:39 BUY  ROTATION  alone   110.8 best 215.0 | TAKE  flip (ROTATION)                    | counted 110.8
+  10:03 SELL NO TARGET alone   -78.3 best 20.7 | LEAVE holding the leg                    | counted -
+  10:45 SELL NO TARGET alone   -58.2 best 35.0 | LEAVE holding the leg                    | counted -
+  11:21 SELL ROTATION  alone    52.7 best 165.7 | LEAVE holding the leg                    | counted -
+
+2026-10-26
+  09:30 BUY  TURN      alone   215.1 best 255.9 | TAKE  TURN                               | counted 215.1
+  10:39 SELL NO TARGET alone   -74.2 best 97.0 | LEAVE holding the leg                    | counted -
+
+2026-10-27 EXPIRY
+  09:30 BUY  TURN      alone   -76.8 best 89.9 | TAKE  TURN -> flipped out                | counted -20.5
+  09:57 SELL TURN      alone   -47.7 best 1.2 | TAKE  flip (TURN)                        | counted -47.7
+  10:09 SELL TURN      alone   -48.0 best 94.0 | TAKE  TURN                               | counted -48.0
+  12:54 SELL TURN      alone    -3.1 best 149.9 | TAKE  TURN                               | counted -3.1
+  13:36 BUY  ROTATION  alone   -51.0 best 0.0 | LEAVE holding the leg                    | counted -
+  14:21 BUY  ROTATION  alone   115.3 best 127.5 | LEAVE holding the leg                    | counted -
+
+2026-10-28
+  09:45 BUY  NO TARGET alone   -69.6 best 50.4 | LEAVE nobody to target                   | counted -
+  09:57 SELL NO TARGET alone   -30.0 best 133.0 | LEAVE nobody to target                   | counted -
+  10:27 BUY  NO TARGET alone   178.7 best 273.5 | LEAVE nobody to target                   | counted -
+  12:15 SELL ROTATION  alone   -41.7 best 14.3 | TAKE  ROTATION                           | counted -41.7
+  13:06 SELL NO TARGET alone    40.3 best 86.0 | LEAVE nobody to target                   | counted -
+  13:18 SELL NO TARGET alone   -28.0 best 47.0 | LEAVE nobody to target                   | counted -
+
+2026-10-29
+  09:33 SELL TURN      alone   -33.5 best 3.1 | TAKE  TURN                               | counted -33.5
+  09:45 SELL TURN      alone   -29.5 best 26.0 | TAKE  TURN                               | counted -29.5
+  10:51 SELL NO TARGET alone   -27.9 best 64.9 | LEAVE nobody to target                   | counted -
+  14:42 SELL TURN      alone   -22.3 best 7.2 | TAKE  TURN                               | counted -22.3
+
+2026-10-30
+  09:36 BUY  ROTATION  alone   -68.4 best 31.9 | TAKE  ROTATION                           | counted -68.4
+  09:45 SELL NO TARGET alone   -44.0 best 9.0 | LEAVE nobody to target                   | counted -
+  09:57 SELL NO TARGET alone   -55.3 best 69.7 | LEAVE nobody to target                   | counted -
+  10:39 BUY  ROTATION  alone    98.8 best 178.0 | TAKE  ROTATION                           | counted 98.8
+  12:15 SELL NO TARGET alone    32.3 best 76.1 | LEAVE holding the leg                    | counted -
+
+2026-11-02
+  10:00 SELL NO TARGET alone   -24.4 best 30.1 | LEAVE nobody to target                   | counted -
+  13:21 BUY  ROTATION  alone   -55.1 best 0.0 | TAKE  ROTATION                           | counted -55.1
+  13:45 BUY  ROTATION  alone    68.5 best 96.5 | TAKE  ROTATION                           | counted 68.5
+
+2026-11-03 EXPIRY
+  09:42 SELL TURN      alone   -18.9 best 18.8 | TAKE  TURN                               | counted -18.9
+  10:45 SELL TURN      alone   -27.5 best 27.5 | TAKE  TURN                               | counted -27.5
+  13:45 SELL TURN      alone    44.7 best 65.5 | TAKE  TURN                               | counted 44.7
+
+2026-11-04
+  11:15 BUY  TURN      alone   -60.0 best 38.9 | TAKE  TURN                               | counted -60.0
+  12:03 BUY  TURN      alone   -27.3 best 5.5 | TAKE  TURN                               | counted -27.3
+  12:24 BUY  TURN      alone   183.3 best 196.1 | TAKE  TURN                               | counted 183.3
+
+2026-11-06
+  10:00 SELL NO TARGET alone   -55.9 best 17.8 | LEAVE nobody to target                   | counted -
+  10:36 SELL NO TARGET alone   -51.0 best 103.4 | LEAVE nobody to target                   | counted -
+  13:30 SELL TURN      alone   -31.9 best 7.5 | TAKE  TURN                               | counted -31.9
+  14:06 SELL NO TARGET alone   -43.3 best 25.0 | LEAVE nobody to target                   | counted -
+
+2026-11-11
+  09:51 SELL NO TARGET alone   220.3 best 224.8 | LEAVE nobody to target                   | counted -
+  12:51 BUY  ROTATION  alone   -52.4 best 5.3 | TAKE  ROTATION                           | counted -52.4
+  13:18 BUY  ROTATION  alone   -28.0 best 10.3 | TAKE  ROTATION                           | counted -28.0
+  13:45 BUY  NO TARGET alone   -25.0 best 3.6 | LEAVE nobody to target                   | counted -
+  13:57 BUY  NO TARGET alone   -27.1 best 93.5 | LEAVE nobody to target                   | counted -
+  14:03 BUY  NO TARGET alone   -49.7 best 44.0 | LEAVE nobody to target                   | counted -
+
+2026-11-12
+  10:09 SELL TURN      alone   126.0 best 167.0 | TAKE  TURN                               | counted 126.0
+  12:21 BUY  TURN      alone   -31.8 best 15.1 | LEAVE holding the leg                    | counted -
+
+2026-11-13
+  10:21 SELL TURN      alone   -58.4 best 0.6 | TAKE  TURN                               | counted -58.4
+  10:57 SELL TURN      alone   107.3 best 167.5 | TAKE  TURN                               | counted 107.3
+
+2026-11-16
+  09:33 BUY  TURN      alone   -55.7 best 80.0 | TAKE  TURN                               | counted -55.7
+  10:03 SELL NO TARGET alone    71.5 best 119.8 | LEAVE holding the leg                    | counted -
+  11:00 BUY  ROTATION  alone   -42.1 best 71.0 | TAKE  ROTATION                           | counted -42.1
+  14:18 BUY  ROTATION  alone     5.5 best 30.0 | TAKE  ROTATION                           | counted 5.5
+
+2026-11-17 EXPIRY
+  09:42 BUY  TURN      alone    46.6 best 175.6 | TAKE  TURN                               | counted 46.6
+  10:03 SELL ROTATION  alone   -18.7 best 5.1 | LEAVE holding the leg                    | counted -
+  10:33 SELL ROTATION  alone   -40.0 best 6.6 | LEAVE holding the leg                    | counted -
+  11:39 SELL ROTATION  alone   -18.9 best 4.7 | LEAVE holding the leg                    | counted -
+  12:06 SELL NO TARGET alone   100.4 best 152.0 | LEAVE holding the leg                    | counted -
+
+2026-11-18
+  09:30 SELL TURN      alone    50.2 best 150.2 | TAKE  TURN -> flipped out                | counted -32.8
+  09:33 BUY  TURN      alone   -46.0 best 6.6 | TAKE  flip (TURN)                        | counted -46.0
+  09:54 BUY  TURN      alone   -73.9 best 32.0 | TAKE  TURN                               | counted -73.9
+  12:57 BUY  TURN      alone   -29.2 best 10.0 | TAKE  TURN                               | counted -29.2
+  13:21 BUY  TURN      alone    34.7 best 78.7 | LEAVE stand-down                         | counted -
+
+2026-11-19
+  09:36 BUY  TURN      alone   332.1 best 386.9 | TAKE  TURN                               | counted 332.1
+  10:24 SELL TURN      alone   -44.9 best 28.0 | LEAVE holding the leg                    | counted -
+  14:42 SELL TURN      alone    25.8 best 32.8 | LEAVE holding the leg                    | counted -
+
+2026-11-20
+  10:06 SELL NO TARGET alone   -60.7 best 12.0 | LEAVE nobody to target                   | counted -
+  11:00 SELL NO TARGET alone   -40.2 best 37.4 | LEAVE nobody to target                   | counted -
+  11:51 SELL NO TARGET alone   -31.0 best 0.0 | LEAVE nobody to target                   | counted -
+  12:21 SELL NO TARGET alone   -18.9 best 0.0 | LEAVE nobody to target                   | counted -
+
+2026-11-23 EXPIRY
+  09:39 BUY  NO TARGET alone  -144.7 best 8.2 | LEAVE nobody to target                   | counted -
+
+2026-11-25
+  09:39 SELL NO TARGET alone   -51.0 best 24.0 | LEAVE nobody to target                   | counted -
+  10:03 SELL NO TARGET alone   -28.8 best 45.0 | LEAVE nobody to target                   | counted -
+  11:15 SELL NO TARGET alone   -17.2 best 0.3 | LEAVE nobody to target                   | counted -
+  11:27 SELL NO TARGET alone   -35.0 best 15.0 | LEAVE nobody to target                   | counted -
+
+2026-11-26
+  09:30 BUY  TURN      alone   -43.7 best 36.1 | TAKE  TURN                               | counted -43.7
+  09:51 BUY  TURN      alone   141.0 best 204.0 | TAKE  TURN                               | counted 141.0
+  11:06 SELL NO TARGET alone    36.7 best 185.2 | LEAVE holding the leg                    | counted -
+
+2026-11-27
+  09:33 BUY  NO TARGET alone   -25.0 best 45.0 | LEAVE nobody to target                   | counted -
+  10:00 BUY  NO TARGET alone   -24.8 best 54.0 | LEAVE nobody to target                   | counted -
+  10:18 SELL ROTATION  alone   199.8 best 205.0 | TAKE  ROTATION                           | counted 199.8
+  10:45 BUY  NO TARGET alone   -40.0 best 9.3 | LEAVE holding the leg                    | counted -
+  11:06 BUY  NO TARGET alone   -33.2 best 16.0 | LEAVE holding the leg                    | counted -
+  11:39 BUY  NO TARGET alone   -42.7 best 37.5 | LEAVE holding the leg                    | counted -

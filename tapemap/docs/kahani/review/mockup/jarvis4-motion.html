@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · motion mockup</title>
+<!-- MOCKUP ONLY. Inline sample data for 23 Nov 2026 NIFTY (monthly expiry). No server calls, no order path. -->
+<style>
+:root{
+  --bg:#f5f3ee;--card:#fff;--ink:#1c2130;--mut:#62677a;--faint:#9aa0ab;--line:#e2ded4;--line2:#efece6;
+  --up:#13805b;--dn:#c2372d;--upbg:#e6f4ee;--dnbg:#fbeceb;--calls:#c2510f;--puts:#0e7468;--ai:#d97757;--vw:#2d6bd1;--you:#8a5a00;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:system-ui,"Segoe UI",Roboto,sans-serif;
+  /* motion tokens */
+  --fast:150ms;--normal:300ms;--slow:500ms;--out:cubic-bezier(.16,1,.3,1);
+  --spring:linear(0,.06,.24 9%,.52 17%,.78 27%,.93 38%,1.01 50%,1.02 60%,1.005 78%,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:48px 1fr;height:100vh}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+.brand{display:flex;align-items:center;gap:8px;font:800 14px var(--sans);letter-spacing:.06em}
+.orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9c7,var(--ai) 55%,#a9472a);box-shadow:0 0 0 0 rgba(217,119,87,.5);flex:none}
+.orb.ping{animation:ping 1.2s var(--out)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(217,119,87,.55)}100%{box-shadow:0 0 0 12px rgba(217,119,87,0)}}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font:600 11px var(--mono);color:var(--mut);background:#fbfaf7;white-space:nowrap}
+.chip.warn{border-color:#ecc9a8;background:#fff6ec;color:#8a4a12}
+.chip.bf{border-color:#efd2c4;background:#fdf1eb;color:#97482c}
+.clock{font:700 18px var(--mono);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--up);position:relative}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--up);animation:pulse 1.6s ease-out infinite}
+.paused .live{background:var(--faint)}.paused .live::after{animation:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(3);opacity:0}}
+.quotes{display:flex;gap:12px;margin-left:auto;min-width:0;overflow:hidden}
+.qt{display:flex;flex-direction:column;line-height:1.1}
+.qt .k{font:600 9.5px var(--mono);color:var(--faint);letter-spacing:.04em;white-space:nowrap}
+.qt .v{font:700 13px var(--mono);white-space:nowrap}
+.ctl{display:flex;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:600 11.5px var(--sans);white-space:nowrap;
+  transition:transform var(--fast) var(--out),box-shadow var(--fast) var(--out),background var(--fast);position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(30,30,40,.08)}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.acc{background:var(--ai);color:#fff;border-color:var(--ai)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:4px 8px;font:600 11px var(--mono);transition:background var(--fast)}
+.seg button.on{background:var(--ink);color:#fff}
+.ripple{position:absolute;border-radius:50%;background:rgba(0,0,0,.12);pointer-events:none;transform:scale(0);animation:rip .45s var(--out) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+/* ---------- main grid ---------- */
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;padding:10px;min-height:0}
+.left{display:grid;grid-template-rows:auto 1fr 62px;gap:8px;min-height:0;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+
+/* ---------- the word bar ---------- */
+.wordbar{display:grid;grid-template-columns:minmax(200px,1.25fr) minmax(150px,1fr) minmax(130px,.9fr) minmax(150px,1fr) minmax(260px,1.7fr);min-width:0;overflow:hidden}
+.wb{padding:7px 12px;border-right:1px solid var(--line2);min-width:0}
+.wb:last-child{border-right:0}
+.lab{font:700 9.5px var(--mono);letter-spacing:.07em;color:var(--faint);white-space:nowrap}
+.wb .v{font:700 15px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb .s{font:500 11px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.word{position:relative;transition:background var(--slow) var(--out)}
+.word.down{background:var(--dnbg)}.word.up{background:var(--upbg)}.word.flat{background:#f3f2ee}
+.wordv{position:relative;height:24px;overflow:hidden;font:800 19px var(--sans);letter-spacing:.01em}
+.wordv span{position:absolute;left:0;top:0;white-space:nowrap}
+.word.down .wordv{color:var(--dn)}.word.up .wordv{color:var(--up)}
+.word::after{content:"";position:absolute;inset:0;border:2px solid var(--ai);border-radius:12px 0 0 12px;opacity:0;pointer-events:none}
+.word.flash::after{animation:ring 1.1s var(--out)}
+@keyframes ring{0%{opacity:1;transform:scale(.97)}100%{opacity:0;transform:scale(1)}}
+.vpill{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;background:#fff;border:1px solid #ecc9a8;color:#8a4a12;font:600 10.5px var(--sans);white-space:nowrap}
+.track{display:flex;align-items:center;gap:0;margin-top:3px}
+.step{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;position:relative}
+.step i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:#fff;z-index:1;transition:background var(--normal),border-color var(--normal),transform var(--normal) var(--spring)}
+.step b{font:700 10px var(--sans);color:var(--faint);margin-top:1px;white-space:nowrap}
+.step em{font:500 9.5px var(--mono);color:var(--faint);font-style:normal;height:12px}
+.step::before{content:"";position:absolute;top:5px;left:-50%;right:50%;height:2px;background:var(--line)}
+.step:first-child::before{display:none}
+.step.done i{background:var(--mut);border-color:var(--mut)}.step.done b{color:var(--mut)}
+.step.done::before{background:var(--mut)}
+.step.now i{transform:scale(1.25);background:var(--ai);border-color:var(--ai)}.step.now b{color:var(--ink)}
+.step.now.bad i{background:var(--dn);border-color:var(--dn)}
+.wtitle{display:flex;gap:6px;align-items:baseline;min-width:0}
+.wtitle .v{font-size:12.5px}
+
+/* ---------- chart card ---------- */
+.chartc{display:grid;grid-template-rows:32px 1fr;min-height:0;min-width:0;position:relative}
+.ctool{display:flex;align-items:center;gap:8px;padding:0 8px;border-bottom:1px solid var(--line2);min-width:0}
+.ctool .t{font:700 11px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctool .sp{flex:1}
+.stage{position:relative;min-height:0;overflow:hidden;border-radius:0 0 12px 12px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.shard{position:absolute;width:6px;height:3px;border-radius:1px}
+#ro{position:absolute;left:8px;top:6px;font:600 11px var(--mono);color:var(--mut);background:rgba(255,255,255,.88);padding:2px 6px;border-radius:6px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 100px);overflow:hidden}
+#ro b{color:var(--ink)}
+#away{position:absolute;right:86px;top:6px;display:none;align-items:center;gap:8px;padding:4px 6px 4px 10px;background:#fff;border:1px solid #ecc9a8;border-radius:999px;box-shadow:0 4px 14px rgba(40,30,20,.12);font:600 11.5px var(--sans);color:#8a4a12}
+#away.show{display:flex;animation:pop var(--normal) var(--spring)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.toasts{display:flex;flex-direction:column;gap:6px;pointer-events:none;padding:0 8px}.toasts:empty{display:none}
+#mtip{position:absolute;z-index:6;display:none;max-width:340px;padding:5px 8px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(30,30,40,.14);font:500 11.5px var(--sans);pointer-events:none}
+.toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ai);border-radius:10px;padding:7px 10px;box-shadow:0 8px 22px rgba(30,30,40,.12);font:500 12px var(--sans);
+  animation:tin var(--slow) var(--spring)}
+.toast .h{font:700 10px var(--mono);color:var(--mut);letter-spacing:.05em}
+.toast.out{animation:tout var(--normal) var(--out) forwards}
+.toast.dn{border-left-color:var(--dn)}.toast.wall{border-left-color:var(--puts)}
+@keyframes tin{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(-24px)}}
+.pop{position:absolute;right:8px;top:34px;z-index:20;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(30,30,40,.16);padding:8px;
+  transform-origin:top right;transition:opacity var(--fast) var(--out),transform var(--normal) var(--spring);opacity:0;transform:scale(.96) translateY(-4px);pointer-events:none}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.tg{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px}
+.tg:hover{background:#f7f5f0}
+.tg .nm{font:600 12px var(--sans)}.tg .ds{font:500 10.5px var(--sans);color:var(--mut)}
+.tg .tx{flex:1;min-width:0}
+.sw{width:30px;height:17px;border-radius:999px;background:#dcd8ce;position:relative;flex:none;border:0;transition:background var(--normal)}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--normal) var(--spring)}
+.sw.on{background:var(--ink)}.sw.on::after{transform:translateX(13px)}
+.sw[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ---------- navigator ---------- */
+.navc{position:relative;min-width:0}
+#nav{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+
+/* ---------- rail ---------- */
+.rail{display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;min-height:0}
+.sec{padding:8px 10px}
+.sech{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.sech .lab{flex:1}
+.cells{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.cell{border:1px solid var(--line2);border-radius:9px;padding:5px 8px;min-width:0;position:relative;transition:background var(--slow)}
+.cell .lab{overflow:hidden;text-overflow:ellipsis}
+.cell .v{font:700 12.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .s{font:500 10.5px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.blind .v{color:var(--mut);font-weight:600}
+.cell.nt{grid-column:1/-1;border-color:#ecc9a8;background:#fff6ec}
+.meter{height:4px;border-radius:2px;background:var(--line2);margin:3px 0 1px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(0);background:var(--dn);transition:transform var(--slow) var(--out)}
+.meter em{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--ink);opacity:.5}
+.agree{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center}
+.agree .n{font:600 11px var(--sans);color:var(--mut);white-space:nowrap}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font:700 10.5px var(--sans);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.p-dn{background:var(--dnbg);color:var(--dn)}.p-up{background:var(--upbg);color:var(--up)}
+.p-q{background:#f1efe9;color:var(--mut)}.p-mix{background:#fff3e3;color:#8a4a12}
+.logc{display:grid;grid-template-rows:auto auto 1fr;min-height:0}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;font:600 10.5px var(--sans);transition:background var(--fast),transform var(--fast)}
+.filters button:active{transform:scale(.97)}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.feed{overflow-y:auto;min-height:0;padding:0 6px 6px}
+.ev{display:grid;grid-template-columns:38px auto 1fr;gap:6px;align-items:start;padding:5px 4px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:6px;transition:background var(--fast)}
+.ev:hover{background:#f8f6f1}
+.ev .tm{font:600 11px var(--mono);color:var(--mut)}
+.ev .tx{font:500 12px var(--sans);min-width:0}
+.ev .bfl{font:600 9.5px var(--mono);color:#97482c}
+.ev.fresh{animation:evin var(--slow) var(--spring),evbg 2.4s var(--out)}
+@keyframes evin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes evbg{from{background:#fdf1eb}to{background:transparent}}
+.kp{font:700 9.5px var(--mono);padding:1px 5px;border-radius:5px;white-space:nowrap;letter-spacing:.03em}
+.k-word{background:#fdf1eb;color:#97482c}.k-move{background:var(--dnbg);color:var(--dn)}.k-wall{background:#e3f1ef;color:var(--puts)}
+.k-level{background:#e8effb;color:var(--vw)}.k-print{background:#f3ecdf;color:var(--you)}.k-sys{background:#f1efe9;color:var(--mut)}.k-trade{background:#fff3e3;color:#8a4a12}.k-push{background:var(--dnbg);color:var(--dn)}.k-lane{background:#fff3e3;color:#8a4a12}
+#days button{white-space:nowrap;padding:4px 6px;font-size:10.5px}@media (max-width:1420px){#days button{padding:4px 4px}.clock{font-size:16px}}.word{overflow:hidden}.word .lab{overflow:hidden;text-overflow:ellipsis}.k-fight{background:#f3ecdf;color:var(--you)}
+.conds{display:flex;align-items:center;gap:4px;margin-top:2px;font:600 10.5px var(--sans);color:var(--mut);white-space:nowrap}
+.cd{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center;background:#fff;position:relative}
+.cd.on{border-color:var(--up);background:var(--upbg)}
+.cd svg{width:10px;height:10px}.cd path{stroke:var(--up);stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24}
+.cd.on path{animation:draw .6s var(--out) forwards}
+.oih{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;border-bottom:1px solid var(--line2);margin-bottom:4px;flex-wrap:wrap}
+.oih .seg button{padding:2px 7px}
+.oit{width:100%;border-collapse:collapse;font:600 11px var(--mono)}
+.oit td{padding:2px 3px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.oit td.k{color:var(--ink);font-weight:700}.oit tr.atm td{background:#fdf1eb}
+.oit label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.oit input{accent-color:var(--ai);margin:0}
+.oit .l{min-width:40px;text-align:right}.oit td{max-width:150px;overflow:hidden}.oit .w{font:600 9.5px var(--sans);color:var(--mut)}
+.oit .w.up{color:var(--up)}.oit .w.dn{color:var(--dn)}.oit .tag{font:700 8.5px var(--mono);color:var(--ai);border:1px solid #efd2c4;border-radius:4px;padding:0 3px}
+.oit .nd{font:500 9.5px var(--sans);color:var(--faint)}
+.grp{font:700 9.5px var(--mono);letter-spacing:.07em;color:var(--faint);padding:8px 4px 2px}
+.empty{padding:16px 6px;color:var(--mut);font:500 12px var(--sans)}
+.jbar{display:flex;gap:6px;align-items:center;padding:8px}
+.jbar .btn{flex:1}
+
+/* ---------- drawer, modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(245,243,238,.4);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity var(--normal) var(--out);z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:58px;right:10px;bottom:10px;width:380px;z-index:41;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px rgba(30,30,40,.18);
+  transform:translateX(410px);transition:transform var(--slow) var(--spring);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.drawer.open{transform:none}
+.dh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.dh b{flex:1;font:800 13px var(--sans);letter-spacing:.05em}
+.db{overflow-y:auto;padding:10px 12px}
+.msg{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.msg .h{font:700 10px var(--mono);color:var(--mut);display:flex;gap:6px}
+.msg.you{background:#faf8f3}
+.msg .nx{font:600 11.5px var(--sans);color:var(--mut);margin-top:4px}
+.shim{height:12px;border-radius:6px;margin:6px 0;background:linear-gradient(90deg,#f0ede6 25%,#faf8f3 50%,#f0ede6 75%);background-size:200% 100%;animation:shim 1s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.cmd{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.cmd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:500 12.5px var(--mono);outline:none;transition:box-shadow var(--normal) var(--out),border-color var(--normal)}
+.cmd input:focus{border-color:var(--ai);box-shadow:0 0 0 3px rgba(217,119,87,.2)}
+.cmd input.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.reads{display:flex;gap:5px;align-items:center;width:100%;flex-wrap:wrap}
+.reads .lab{margin-left:4px}
+.tick svg{width:14px;height:14px;vertical-align:-2px}
+.tick path{stroke:var(--up);stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s var(--out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.modal{position:fixed;left:50%;top:50%;z-index:42;width:min(560px,92vw);max-height:80vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(30,30,40,.22);padding:16px 18px;
+  opacity:0;transform:translate(-50%,-48%) scale(.95);pointer-events:none;transition:opacity var(--normal) var(--out),transform var(--slow) var(--spring)}
+.modal.open{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.modal h2{margin:0 0 8px;font:800 15px var(--sans)}
+.modal table{width:100%;border-collapse:collapse;font:500 12px var(--sans)}
+.modal td{padding:4px 6px;border-bottom:1px solid var(--line2)}
+.modal td:first-child{font:600 11.5px var(--mono);color:var(--mut);white-space:nowrap}
+
+/* ---------- entrance ---------- */
+.in{opacity:0;transform:translateY(10px)}
+.entered .in{animation:enter var(--slow) var(--spring) forwards;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes enter{to{opacity:1;transform:none}}
+
+.rail>*{min-width:0}.agree{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:1420px){main{grid-template-columns:minmax(0,1fr) 300px}header{gap:7px}.quotes{gap:9px}.ctl{gap:4px}.ctool .wide{display:none}.ctool{gap:5px}.ctool .btn{padding:4px 7px}.qt.opt{display:none}.wordbar{grid-template-columns:minmax(180px,1.2fr) minmax(130px,1fr) minmax(120px,.9fr) minmax(140px,1fr) minmax(230px,1.6fr)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}
+  .in{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <div class="brand in" style="--i:0"><div class="orb" id="horb"></div>JARVIS</div>
+  <div class="seg in" style="--i:1" id="days" title="which day the replay plays: a sample day, or a real recorded day from TapeMap"></div>
+  <span class="chip warn in" style="--i:1" id="cExp" title="expiry day: nothing from today becomes a rule">expiry</span>
+  <div class="clock in" style="--i:2" id="clk"><span class="live"></span><span id="clock">09:15</span></div>
+  <span class="chip bf in" style="--i:3" id="cBf" title="the laptop came on at 11:32; the morning was rebuilt from the tape (flow from Dext, chain from Upstox)">backfilled till 11:32</span>
+  <div class="quotes in" style="--i:4">
+    <div class="qt"><span class="k">NIFTY fut · spot</span><span class="v"><span id="qF">—</span> · <span id="qS" style="color:var(--mut)">—</span></span></div>
+    <div class="qt"><span class="k">BASIS f−s</span><span class="v" id="qB">+8</span></div>
+    <div class="qt opt"><span class="k">BANKNIFTY · SENSEX</span><span class="v"><span id="qBN">—</span> · <span id="qSX">—</span></span></div>
+    <div class="qt"><span class="k">DAY hi–lo</span><span class="v" id="qD">—</span></div>
+  </div>
+  <div class="ctl in" style="--i:5">
+    <button class="btn" id="bPlay" title="pause / play the simulated session">❚❚ pause</button>
+    <div class="seg" id="spd" title="simulation speed"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="5">5×</button><button data-s="10">10×</button></div>
+    <button class="btn" id="bAgain" title="replay the entrance animation">↺ entrance</button>
+    <button class="btn" id="bMore" title="voice, walk-through, AI">more ▾</button>
+    <button class="btn acc" id="bJar"><span>Jarvis bolo</span></button>
+  </div>
+</header>
+<div class="pop" id="morePop" style="top:44px;right:12px;width:250px">
+  <div class="tg" style="cursor:pointer" id="bDay0"><div class="tx"><div class="nm">Din shuru se chalao</div><div class="ds">mockup: play from 09:15, watch chapters open</div></div>▶</div>
+  <div class="tg" style="cursor:pointer" id="bDay"><div class="tx"><div class="nm">Late start dikhao</div><div class="ds">mockup: jump to 11:28, just before the laptop came on</div></div>⟲</div>
+  <div class="tg"><div class="tx"><div class="nm">Voice</div><div class="ds">speak major lines only</div></div><button class="sw" id="swVoice" aria-label="voice"></button></div>
+  <div class="tg" style="cursor:pointer" id="mWalk"><div class="tx"><div class="nm">Walk me through the day</div><div class="ds">the moments that mattered, spoken</div></div>›</div>
+  <div class="tg" style="cursor:pointer" id="mAI"><div class="tx"><div class="nm">AI · Jarvis's brain</div><div class="ds">which AI reads for him</div></div>›</div>
+  <div class="tg" style="cursor:pointer" id="mRev"><div class="tx"><div class="nm">Shaam ka review</div><div class="ds">the evening tables (after 15:30)</div></div>›</div>
+</div>
+
+<main>
+  <section class="left">
+    <!-- the word bar: the read, always in view -->
+    <div class="card wordbar in" style="--i:6" id="wordbar">
+      <div class="wb word flat" id="wW"><div class="lab">THE WORD <span id="wSince" style="color:var(--mut)"></span></div><div class="wordv" id="wordv"><span>—</span></div>
+        <div class="conds" id="conds" title="the three things that would change the leg (day read)"><span>badlav</span>
+          <span class="cd" title="1 · call writers stop or cover"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg></span>
+          <span class="cd" title="2 · put writers come back"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg></span>
+          <span class="cd" title="3 · a push against the leg that price follows"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg></span>
+          <span id="condT">0 of 3</span></div></div>
+      <div class="wb"><div class="lab">ACTION</div><div class="v" id="wAct" style="font-size:13.5px">—</div><div class="s" id="wPA">—</div></div>
+      <div class="wb"><div class="lab">WRONG IF</div><div class="v" id="wWrong">—</div><div class="s" id="wWrong2">—</div></div>
+      <div class="wb"><div class="lab">ROOM TO</div><div class="v" id="wRoom">—</div><div class="s" id="wRoom2">—</div></div>
+      <div class="wb"><div class="wtitle"><span class="lab">WALL IN PLAY</span><span class="v" id="wWall" style="font:700 11.5px var(--mono)">—</span></div>
+        <div class="track" id="track">
+          <div class="step" data-s="khada" title="standing"><i></i><b>khada</b><em></em></div>
+          <div class="step" data-s="test" title="price came to it"><i></i><b>test hua</b><em></em></div>
+          <div class="step" data-s="kamzor" title="weakening: writers covering"><i></i><b>kamzor</b><em></em></div>
+          <div class="step" data-s="toota" title="broken"><i></i><b>toota</b><em></em></div>
+        </div></div>
+    </div>
+
+    <!-- the chart -->
+    <div class="card chartc in" style="--i:7">
+      <div class="ctool">
+        <span class="t">NIFTY fut · <span id="tfLab">1-min</span><span class="wide"> candles · f = futures · s = spot</span></span>
+        <div class="seg" id="tf"><button data-m="1" class="on">1m</button><button data-m="3">3m</button></div>
+        <span class="lab" style="margin-left:6px">KAHANI</span>
+        <div class="seg" id="kh" title="how the story so far is drawn on the chart"><button data-k="patti" class="on">patti</button><button data-k="cards">cards</button><button data-k="raasta">raasta</button><button data-k="off">off</button></div>
+        <span class="sp"></span>
+        <button class="btn" id="zOut" title="zoom out (or mouse wheel down)">− zoom out</button>
+        <button class="btn" id="zIn" title="zoom in (or mouse wheel up)">+ zoom in</button>
+        <button class="btn" id="zAll" title="fit the whole day">poora din</button>
+        <button class="btn on" id="zNow" title="jump to now and follow live">abhi · live</button>
+        <span style="width:1px;height:18px;background:var(--line)"></span>
+        <button class="btn" id="bOI" title="which OI strike lines are on the chart">OI · 0 ▾</button>
+        <button class="btn" id="bMarks">chart par kya dikhe ▾</button>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="price chart: wheel to zoom, drag to scroll"></canvas>
+        <div id="fx"></div>
+        <div id="ro">—</div><div id="mtip"></div>
+        <div id="away"><span id="awayT">you are at 12:10 · live is 13:40</span><button class="btn acc" id="awayB" style="padding:2px 9px">abhi →</button></div>
+        <div class="pop" id="oip" style="width:384px;right:196px;overflow-x:hidden;max-height:min(560px,72vh);overflow-y:auto"></div>
+        <div class="pop" id="marks" style="width:330px;max-height:min(520px,70vh);overflow-y:auto">
+          <div class="lab" style="padding:2px 4px 2px">ON THE CHART · every mark carries its own words</div>
+          <div class="grp">HAMESHA · always</div>
+          <div class="tg"><div class="tx"><div class="nm">Walls + writers</div><div class="ds">lakh, likh rahe / ruk gaye / chhod rahe, speed per 5 min</div></div><button class="sw on" data-ly="walls"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Zones + VWAP</div><div class="ds">your 3-min bands: d2–d3 buy · u2–u3 sell</div></div><button class="sw on" data-ly="zones"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">FLIP line</div><div class="ds">where the read is wrong (THE READ)</div></div><button class="sw on" data-ly="flip"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Levels</div><div class="ds">PDH · PDC · kal ka value area · LVN</div></div><button class="sw on" data-ly="lvls"></button></div>
+          <div class="grp">JAB ZAROORI · when it matters</div>
+          <div class="tg"><div class="tx"><div class="nm">Push + OI answer</div><div class="ds">TOOT · TIKI · PHANS · NAHI (handshake)</div></div><button class="sw on" data-ly="push"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Ladai at your zone</div><div class="ds">AAYA → DABAAV / PEHAL / THAKAAN → TIKA / PHANSE</div></div><button class="sw on" data-ly="fight"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Her plan · signals</div><div class="ds">entry, stop line, exit, TAKEN / SKIP as the plan wrote it</div></div><button class="sw on" data-ly="plan"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Bada print</div><div class="ds">who, size, under water or not, live</div></div><button class="sw on" data-ly="bada"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Level paar · toota</div><div class="ds">a level crossed, a wall broken</div></div><button class="sw on" data-ly="marks"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Price action</div><div class="ds">swings: LH lower high · LL lower low</div></div><button class="sw on" data-ly="pa"></button></div>
+          <div class="grp">NEECHE KA PANE · under the candles</div>
+          <div class="tg"><div class="tx"><div class="nm">CVD line</div><div class="ds">delta's running total over the bars</div></div><button class="sw on" data-ly="cvd"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Trending OI strip</div><div class="ds">calls − puts added per 5 min (OI Flow tab)</div></div><button class="sw on" data-ly="toi"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Sync lane</div><div class="ds">N · BN · SX moving together? per 3 min</div></div><button class="sw" data-ly="sync"></button></div>
+          <div class="tg"><div class="tx"><div class="nm">History</div><div class="ds">off = marks before 11:15 drawn faint</div></div><button class="sw" data-ly="hist"></button></div>
+          <div class="grp">ABHI NAHI · not here yet</div>
+          <div class="tg"><div class="tx"><div class="nm">FADE · RIDE · FADE-D</div><div class="ds">none armed today (sample day)</div></div><button class="sw" disabled></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Your trade lines</div><div class="ds">no marked trade today · entry, stop, pullback zone</div></div><button class="sw" disabled></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Move bands</div><div class="ds">can't see · not live yet</div></div><button class="sw" disabled></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Option flow (Dext)</div><div class="ds">can't see · not sent to this page</div></div><button class="sw" disabled></button></div>
+          <div class="tg"><div class="tx"><div class="nm">Strength %</div><div class="ds">proposed cut: it reads like a score</div></div><button class="sw" disabled></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- din ka naksha: the day map, now the chart's navigator -->
+    <div class="card navc in" style="--i:8"><canvas id="nav" aria-label="whole day map: click or drag the box to move the chart"></canvas></div>
+  </section>
+
+  <aside class="rail">
+    <div class="card sec in" style="--i:9">
+      <div class="sech"><span class="lab">ABHI · NOW</span><span class="chip" id="pollT" title="the real page asks every 20 s; values flash only when they change">updated 09:15</span></div>
+      <div class="cells" id="cells">
+        <div class="cell" id="cFuel"><div class="lab">FUEL · lots / 5 min</div><div class="v">—</div><div class="meter"><i></i><em style="left:40%"></em></div><div class="s">line = bar 500</div></div>
+        <div class="cell" id="cSpd"><div class="lab">SPEED · 3-min delta</div><div class="v">—</div><div class="meter"><i></i><em style="left:33%"></em></div><div class="s">line = its normal</div></div>
+        <div class="cell" id="cSync"><div class="lab">ALL 3 · N BN SX</div><div class="v">—</div><div class="s">last 5 min</div></div>
+        <div class="cell" id="cZone"><div class="lab">ZONE · your rules</div><div class="v">—</div><div class="s">—</div></div>
+        <div class="cell" id="cDec"><div class="lab">DECODE · the leg</div><div class="v">—</div><div class="s">signs out of 7</div></div>
+        <div class="cell" id="cDin"><div class="lab">DIN · one-sided meter</div><div class="v">—</div><div class="s">—</div></div>
+        <div class="cell" id="cHealth" style="grid-column:1/-1"><div class="lab">HEALTH · what Jarvis can see</div><div class="v">—</div><div class="s">—</div></div>
+        <div class="cell nt" id="cNT" hidden><div class="lab">NO TRADE</div><div class="v">after 3 PM · your rule</div><div class="s">close by 15:00, nothing new after</div></div>
+      </div>
+    </div>
+    <div class="card sec in" style="--i:10">
+      <div class="sech"><span class="lab">WHO AGREES with the word</span><span class="pill p-q" id="gAll">—</span></div>
+      <div class="agree" id="agree"></div>
+    </div>
+    <div class="card logc in" style="--i:11">
+      <div class="sec" style="padding-bottom:4px"><div class="sech"><span class="lab">EVENT LOG · click to jump the chart</span><span class="chip" id="nEv">0</span></div>
+        <div class="filters" id="filt"><button data-f="all" class="on">all</button><button data-f="moves">moves</button><button data-f="walls">walls</button><button data-f="opt">option flow</button><button data-f="trade">trade</button></div></div>
+      <div class="toasts" id="toasts"></div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div class="card jbar in" style="--i:12">
+      <button class="btn" id="bStory">DAY STORY · din ki kahani</button>
+      <button class="btn" id="bAsk">ask Jarvis ›</button>
+    </div>
+  </aside>
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><div class="orb"></div><b>JARVIS</b><span class="chip" id="dSrc">LIVE</span><button class="btn" id="dClose">close ✕</button></div>
+  <div class="db" id="dbody"></div>
+  <form class="cmd" id="cmd" autocomplete="off">
+    <input id="cin" placeholder="line 25400f · go 13:05 · why? · help" aria-label="command">
+    <button class="btn" type="submit">send</button>
+    <div class="reads"><button type="button" class="btn" id="dStory">DAY STORY</button><span class="lab">PAST READS</span><span id="past"></span></div>
+  </form>
+</div>
+<div class="modal" id="modal"><div id="mbody"></div><div style="text-align:right;margin-top:10px"><button class="btn" id="mClose">close</button></div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T = hm => { const [h, m] = hm.split(":").map(Number); return (h - 9) * 60 + m - 15; };
+const HM = m => { m = Math.max(0, Math.floor(m + 1e-6)); const t = 555 + m; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+const nf = x => Math.round(x).toLocaleString("en-IN");
+const F = x => nf(x) + "f", S = x => nf(x) + "s";
+let BASIS = 8, LIVE_FROM = T("11:32"), LATE = T("11:28"), HIST_FROM = 120; const N = 375, START = T("09:15");   // a replay opens at 09:15; LATE = just before the laptop came on
+
+/* ================= sample day: 23 Nov 2026, NIFTY fut ================= */
+let seed = 23112026; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const AN = [[0,25985],[9,25809],[11,25780],[18,25629],[24,25688],[29,25640],[34,25682],[39,25655],[60,25610],[85,25575],[108,25530],[120,25624],[139,25590],[150,25556],[155,25552],[170,25522],[175,25514],[187,25545],[205,25520],[230,25490],[255,25455],[285,25470],[305,25430],[330,25396],[350,25362],[365,25348],[370,25336],[374,25352]];
+const C = new Array(N);
+for (let k = 0; k < AN.length - 1; k++) {
+  const [m0, p0] = AN[k], [m1, p1] = AN[k + 1], L = m1 - m0, amp = (m0 >= 18 && m1 <= 39) ? 7 : 4;
+  const w = [0]; for (let j = 1; j <= L; j++) w.push(w[j - 1] + (rnd() - .5) * 2);
+  for (let j = 0; j <= L; j++) C[m0 + j] = p0 + (p1 - p0) * j / L + amp * (w[j] - w[L] * j / L);
+}
+const bars = [];
+for (let m = 0; m < N; m++) {
+  const o = m ? C[m - 1] : 25985, c = C[m];
+  let h = Math.max(o, c) + rnd() * 3.5, l = Math.min(o, c) - rnd() * 3.5;
+  h = Math.min(h, 25999.5); l = Math.max(l, 25337);
+  bars.push({o, h, l, c});
+}
+bars[0].h = 26000; bars[370].l = 25336;
+const vol = [], delta = [], vwap = [], sd = [];
+{ let sv = 0, spv = 0, sp2 = 0;
+  for (let m = 0; m < N; m++) { const b = bars[m];
+    const v = 900 * (1 + 2.2 * Math.exp(-m / 25)) * (.7 + .6 * rnd()) + Math.abs(b.c - b.o) * 25; vol.push(v);
+    delta.push(Math.round((b.c - b.o) * 9 + (rnd() - .5) * 70));
+    const p = (b.h + b.l + b.c) / 3; sv += v; spv += p * v; sp2 += p * p * v;
+    const vw = spv / sv; vwap.push(vw); sd.push(Math.sqrt(Math.max(1, sp2 / sv - vw * vw))); } }
+// each chapter's delta sums to the day read's figure (ch 2 and 4 sums are sample, the read gives only their words)
+for (const [a, b, tgt] of [[0,18,-2570],[18,39,-300],[39,108,-2294],[108,120,-150],[120,N,583]]) {
+  let s = 0; for (let m = a; m < b; m++) s += delta[m]; const add = (tgt - s) / (b - a); for (let m = a; m < b; m++) delta[m] = Math.round(delta[m] + add); }
+{ const adj = 25573 - vwap[N - 1]; for (let m = 0; m < N; m++) vwap[m] += adj * m / (N - 1); }
+const cvd = []; { let s = 0; for (let m = 0; m < N; m++) { s += delta[m]; cvd.push(s); } }
+// her bands: sigma from 3-minute bars (ZONE-3M, §1r); each minute carries its 3-min bar's value
+const sd3 = []; { let sv = 0, spv = 0, sp2 = 0;
+  for (let g = 0; g < N; g += 3) { let h = -1e9, l = 1e9, v = 0; const e = Math.min(g + 2, N - 1); for (let m = g; m <= e; m++) { h = Math.max(h, bars[m].h); l = Math.min(l, bars[m].l); v += vol[m]; }
+    const p = (h + l + bars[e].c) / 3; sv += v; spv += p * v; sp2 += p * p * v; const vw = spv / sv, s = Math.sqrt(Math.max(1, sp2 / sv - vw * vw)); for (let m = g; m <= e; m++) sd3[m] = s; } }
+for (let m = 0; m < N; m++) sd[m] = sd3[m];
+let VAL = 25517, VAH = 25846, LEV = [[25809, "PDH", "kal ka high"], [25780, "PDC", "kal ka close"]]; const LVN = [25440, 25458];   // yesterday's value area + a low-volume node (sample numbers except VAL)
+const sync = []; for (let k = 0; k < N; k += 3) { const d = bars[Math.min(k + 2, N - 1)].c - bars[k].o; sync.push([d, d + (rnd() - .5) * 12, d + (rnd() - .55) * 14].map(x => x < -2 ? -1 : x > 2 ? 1 : 0)); }
+
+/* the word, minute by minute */
+const WORDS = [[0,"OPENING","flat"],[9,"TREND ▼ down","down"],[18,"RANGE","flat"],[43,"TREND ▼ down","down"],[113,"RANGE","flat"],[139,"TREND ▼ down","down"]];
+const ACTION = {"OPENING":["wait · opening noise","first 9 min"],"RANGE":["wait · edges only","inside 25,530–25,624f"],"TREND ▼ down":["ride · no chase","pullbacks fade below VWAP"]};
+const WRONG = [[0,"—","no swing yet"],[18,"above 25,690f","range top"],[43,"above 25,690f","range top"],[113,"below 25,530f","range low"],[139,"above 25,624f","bounce top · LH"],[187,"above 25,546f","last LH"],[232,"over 25,508f","back above the toota wall"],[332,"over 25,408f","back above the toota wall"]];
+const PA = [[0,"no swing confirmed yet"],[120,"LL 25,530f → LH 25,624f"],[187,"LH 25,545f · below VWAP"],[232,"LL 25,490f · broke the wall"],[332,"LL 25,396f · below d2"],[370,"LL 25,336f · day low"]];
+const at = (arr, m) => { let r = arr[0]; for (const x of arr) if (x[0] <= m) r = x; return r; };
+
+/* walls: spot strikes; on the futures chart they sit at strike + basis */
+const WALLS = [
+  // from the open (sample values): put walls break one by one as price falls, call writers step down behind it
+  {id:"c0",k:26000,side:"calls",pts:[[0,162],[18,196],[120,204],[374,208]],st:[[0,"khada"]]},
+  {id:"p9",k:25900,side:"puts",pts:[[0,118],[2,118],[4,82]],st:[[0,"khada"],[2,"test"],[3,"kamzor"],[4,"toota"]]},
+  {id:"p8",k:25800,side:"puts",pts:[[0,150],[7,150],[10,104]],st:[[0,"khada"],[7,"test"],[8,"kamzor"],[10,"toota"]]},
+  {id:"c9",k:25900,side:"calls",pts:[[6,58],[18,148],[60,160],[374,163]],st:[[6,"khada"]]},
+  {id:"p7",k:25700,side:"puts",pts:[[0,128],[12,128],[15,88]],st:[[0,"khada"],[12,"test"],[13,"kamzor"],[15,"toota"]]},
+  {id:"c8",k:25800,side:"calls",pts:[[12,52],[30,138],[108,152],[374,155]],st:[[12,"khada"]]},
+  {id:"c7",k:25700,side:"calls",pts:[[18,74],[43,126],[108,176],[374,181]],st:[[18,"khada"]]},
+  {id:"c6",k:25600,side:"calls",pts:[[62,66],[108,148],[139,170],[374,176]],st:[[62,"khada"]]},
+  {id:"p6",k:25600,side:"puts",pts:[[14,124],[18,140],[50,140],[57,96]],st:[[14,"khada"],[39,"test"],[50,"kamzor"],[57,"toota"]]},
+  {id:"p5",k:25500,side:"puts",pts:[[120,190],[205,190],[230,142]],st:[[120,"khada"],[175,"test"],[205,"kamzor"],[230,"toota"]]},
+  {id:"c5",k:25500,side:"calls",pts:[[235,150],[374,171.5]],st:[[235,"khada"]]},
+  {id:"p4",k:25400,side:"puts",pts:[[230,165],[320,165],[330,118]],st:[[230,"khada"],[305,"test"],[320,"kamzor"],[330,"toota"]]},
+  {id:"c4",k:25400,side:"calls",pts:[[335,120],[365,232.2],[374,232.2]],st:[[335,"khada"]]},
+  {id:"p3",k:25300,side:"puts",pts:[[335,150],[374,179.4]],st:[[335,"khada"],[370,"test"]]},
+];
+const HIN = {khada:"khada",test:"test hua",kamzor:"kamzor",toota:"toota"};
+const wState = (w, m) => { let s = null; for (const x of w.st) if (x[0] <= m) s = x; return s; };
+const wLakh = (w, m) => { const p = w.pts; if (m <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (m <= p[i][0]) return p[i-1][1] + (p[i][1] - p[i-1][1]) * (m - p[i-1][0]) / (p[i][0] - p[i-1][0]); return p[p.length-1][1]; };
+const wF = w => w.k + BASIS;
+// the writers' speed at a wall over the last 5 min (Speed tab) and its word (Board: LIKH RAHE / RUK GAYE / CHHOD RAHE)
+const wRate = (w, m) => wLakh(w, m) - wLakh(w, Math.max(w.st[0][0], m - 5));
+const FW = {BUILDING: "likh rahe", STALLED: "ruk gaye", UNWINDING: "chhod rahe"};
+const wFlow = (w, m) => { if (w.fw) return FW[at(w.fw, m)[1]] || "?";      // a real day: the tool's own front state (fronts.read)
+  const r = wRate(w, m); return r > .4 ? "likh rahe" : r < -.4 ? "chhod rahe" : "ruk gaye"; };
+const wLive = (w, m) => { const s = wState(w, m); return s && !/toota|phanse/.test(s[1]) && (w.end == null || w.end >= m); };   // a standing wall now
+
+/* THE STORY: daybook.dayread's chapters for 23 Nov (her words, the tool's figures). The open chapter's numbers are live. */
+const STORY = [
+  {pts:-356, a:0, b:18, kind:"MOVE ▼", k:"dn", who:"sellers ne dhakela", oi:"long unwinding", wr:"calls likhe · writers saath", extra:"PDH, PDC paar", eff:"13.9 pts / 100 lots"},
+  {pts:23, a:18, b:39, kind:"INSIDE", k:"q", who:"price ↑ par delta ▼", oi:"short covering, not buying", wr:"writers khilaaf", extra:"range"},
+  {pts:-122, a:39, b:108, kind:"MOVE ▼", k:"dn", who:"sellers ne dhakela", oi:"long unwinding", wr:"writers saath", extra:""},
+  {pts:94, a:108, b:120, kind:"INSIDE · bounce", k:"up", who:"short covering, not buying", oi:"short covering", wr:"calls likhe", extra:"kal ka value low 25,517f test"},
+  {pts:-272, a:120, b:N, kind:"MOVE ▼", k:"dn", who:"price ▼ par delta ▲", oi:"long unwinding, not fresh selling", wr:"calls likhe", extra:"", eff:"5.3 pts / 100 lots · mehenga = absorbed"},
+];
+const chNow = m => STORY.filter(c => c.a <= m);
+const chPts = (c, m) => { if (c.b <= m + 1) return c.pts;    // a closed chapter carries the day read's own figure
+  const e = Math.min(Math.floor(m) + 1, c.b); return Math.round(C[Math.max(c.a, e - 1)] - (c.a ? C[c.a - 1] : 25985)); };
+const chDelta = (c, m) => { let s = 0; for (let j = c.a; j < Math.min(m + 1, c.b); j++) s += delta[j]; return s; };
+const sg = x => (x >= 0 ? "+" : "−") + nf(Math.abs(x));
+/* the three things that would change the leg (dayread "WHAT WOULD CHANGE IT") */
+const CONDS = [{t:"call writers ruk / kaat", at:T("15:20")}, {t:"put writers wapas likhein", at:null}, {t:"ulta push, price saath jaaye", at:null}];
+
+/* events: k = kind; pin = what sits on the chart */
+const EV = [
+  [0,"sys","open 25,985f · high 26,000f at 09:15",null],
+  [0,"wall","open par walls · 26,000s calls 162L upar · 25,900s puts 118L neeche",null],
+  [4,"wall","25,900s puts wall toota · 118→82L",{t:"break",p:25908,l:"25,900s puts toota"}],
+  [6,"wall","25,900s calls likhe ja rahe · ceiling neeche aaya",null],
+  [9,"level","PDH 25,809f paar ▼ (crossed down)",{t:"cross",p:25809,l:"PDH 25,809f paar ▼"}],
+  [10,"wall","25,800s puts wall toota · 150→104L",{t:"break",p:25808,l:"25,800s puts toota"}],
+  [11,"level","PDC 25,780f paar ▼",{t:"cross",p:25780,l:"PDC paar ▼"}],
+  [12,"wall","25,800s calls likhe ja rahe · ceiling neeche aaya",null],
+  [15,"wall","25,700s puts wall toota · 128→88L",{t:"break",p:25708,l:"25,700s puts toota"}],
+  [18,"wall","25,700s calls wall khada above · range ka ceiling",null],
+  [18,"move","sellers pushed −2,570 lots · 25,985→25,629f",{t:"push",p:25640,l:"sellers pushed −2,570 lots"}],
+  [18,"word","word → RANGE",{t:"word",l:"RANGE"}],
+  [39,"move","range toota ▼ · move down starts",null],
+  [43,"word","word → TREND ▼ down",{t:"word",l:"TREND ▼"}],
+  [57,"wall","25,600s puts wall toota · 140→96L",{t:"break",p:25608,l:"25,600s puts toota"}],
+  [62,"wall","25,600s calls likhe ja rahe · ceiling neeche aaya",null],
+  [108,"move","low 25,530f · bounce starts",{t:"swing",p:25530,l:"LL 25,530f",dn:1}],
+  [113,"word","word → RANGE",{t:"word",l:"RANGE"}],
+  [120,"move","bounce ends 25,624f · short covering, not buying",{t:"swing",p:25624,l:"LH 25,624f"}],
+  [120,"wall","25,500s puts wall khada · 190.0L below",null],
+  [137,"sys","laptop on · live from here (morning backfilled)",null],
+  [139,"word","word RANGE → TREND ▼ down",{t:"word",l:"TREND ▼ down"},1],
+  [150,"print","bada print · buyer 319 lots at 25,550f",{t:"print",p:25550,side:1,lots:319},1],
+  [170,"print","bada print · buyer 459 lots at 25,524f",{t:"print",p:25524,side:1,lots:459},1],
+  [173,"push","push ▼ into the 25,500s puts → TIKI · deewar tiki (OI did not give way)",{t:"push",p:25516,l:"push ▼ → TIKI · deewar tiki"}],
+  [167,"sys","futures OI warm · 30 min seen",null],
+  [175,"wall","25,500s puts wall test hua · held at 25,514f",{t:"swing",p:25510,l:"wall test · held",dn:1},1],
+  [187,"move","pullback stops 25,545f · new LH",{t:"swing",p:25546,l:"LH 25,545f"}],
+  [205,"wall","25,500s puts kamzor · 190→142L · writers covering",null,1],
+  [230,"wall","25,500s puts TOOTA · 25,508f broken ▼",{t:"break",p:25508,l:"25,500s puts toota"},1],
+  [230,"wall","naya floor · 25,400s puts 165L",null],
+  [235,"wall","25,500s calls wall khada above · 150L (ceiling)",null],
+  [255,"move","the move ▼ is long unwinding, not fresh selling · OI ↓",null,1],
+  [226,"push","push ▼ into the 25,500s puts → TOOT · deewar toot rahi (puts OI falling)",{t:"push",p:25498,l:"push ▼ → TOOT · deewar toot rahi"},1],
+  [276,"push","push ▲ by buyers → NAHI · OI did not answer",{t:"push",p:25472,l:"push ▲ → NAHI · OI chup",up:1}],
+  [327,"push","push ▼ into the 25,400s puts → TOOT",{t:"push",p:25402,l:"push ▼ → TOOT"}],
+  [285,"trade","3 PM is 45 min away · close by 15:00 (your rule)",null],
+  [305,"wall","25,400s puts wall test hua at 25,430f",null],
+  [320,"wall","25,400s puts kamzor · 165→118L",null,1],
+  [330,"wall","25,400s puts TOOTA · 25,408f broken ▼",{t:"break",p:25408,l:"25,400s puts toota"},1],
+  [330,"level","25,400s (25,408f) paar ▼",null],
+  [335,"wall","25,400s calls wall khada above · grows to 232.2L",null],
+  [335,"wall","naya floor · 25,300s puts 150L (179.4L by close)",null],
+  [345,"trade","15:00 · NO TRADE · nothing new after 3 PM (your rule)",null,1],
+  [365,"word","first sign against the down-leg (defending writers stopped) · not a turn yet · 1 of 3",{t:"cond",l:"✓ call writers ruk gaye · 1 of 3"},1],
+  [370,"move","day low 25,336f",{t:"swing",p:25336,l:"day low 25,336f",dn:1}],
+  [374,"sys","close 25,352f · VWAP 25,573f falling",null],
+].map(([m,k,t,pin,toast]) => ({m,k,t,pin,toast:!!toast,fired:false}));
+// the fight at her zone (LADAI, docs/fight): the first visit to the d2→d3 buy zone after 11:15, read in its own words
+{ let m0 = -1; for (let m = 125; m < N; m++) if (bars[m].l <= vwap[m] - 2 * sd[m]) { m0 = m; break; }
+  if (m0 > 0) { const p = vwap[m0] - 2 * sd[m0];
+    EV.push({m:m0, k:"fight", t:`ladai at d2 ${F(p)} · AAYA (zone reached)`, pin:{t:"fight", p, l:"ladai d2 · AAYA"}, fired:false, toast:true});
+    EV.push({m:m0+4, k:"fight", t:"ladai · PEHAL · sellers travel easily (effort ≤ 0.5×)", pin:{t:"fight", p:p - 6, l:"PEHAL · sellers aaram se", dn:1}, fired:false});
+    EV.push({m:m0+9, k:"fight", t:"ladai · zone not held (no TIKA) · trend side wins", pin:{t:"fight", p:p - 14, l:"TIKA nahi · zone nahi tika", dn:1}, fired:false, toast:true});
+    EV.sort((a, b) => a.m - b.m); } }
+const FILT = {all:()=>1, moves:e=>/move|level|word|print|push|fight/.test(e.k), walls:e=>e.k==="wall", opt:e=>e.k==="opt", trade:e=>e.k==="trade"||e.k==="lane"};
+
+/* ================= OI LINES that follow price (her rule, 20 Nov review) =================
+   Calls: the nearest 100-point strike above spot. Puts: the nearest 100-point strike below, plus the biggest put wall below while it
+   is bigger. A 50 strike counts only when its OI beats both 100s beside it. A strike price closes past STAYS with its writers' word
+   ("agla ceiling" / "agla floor" is added beyond it); "toota" only from its OI. Strikes are spot; drawn at strike + basis.        */
+let OI = null, SPOT = [], LSET = [], OBREAK = [], OCROSS = [];
+const oiv = (side, k, m) => { const a = OI && OI[side][k]; return a ? a[m] ?? null : null; };
+const oiRate = (side, k, m) => { const a = oiv(side, k, m), b = oiv(side, k, Math.max(0, m - 5)); return a == null || b == null ? null : a - b; };
+const oiWord = r => r == null ? "?" : r > .4 ? "likh rahe" : r < -.4 ? "chhod rahe" : "ruk gaye";   // ±0.4 L per 5 min: the mockup's own line
+function cands(side, m) { return OI.ks.filter(k => { if (k % 100 === 0) return true; const v = oiv(side, k, m), a = oiv(side, k - 50, m), b = oiv(side, k + 50, m); return v != null && a != null && b != null && v > a && v > b; }); }
+function runStart(ln, m) { let j = m; while (j > 0 && (LSET[j - 1] || []).some(x => x.k === ln.k && x.side === ln.side)) j--; return j; }
+function buildLines() {   // her rule (20 Nov, corrected): a strike price crosses STAYS, with its writers' word; the next one is added
+  LSET = []; OBREAK = []; OCROSS = []; let sp = SPOT.find(x => x != null), prevCeil = null, prevFloor = null; const crossed = new Map();
+  const peakTo = (sd, k, m) => { let p = null; for (let j = 0; j <= m; j++) { const v = oiv(sd, k, j); if (v != null) p = Math.max(p ?? v, v); } return p; };
+  for (let m = 0; m < N; m++) { if (SPOT[m] != null) sp = SPOT[m];
+    const ceil = cands("ce", m).filter(k => k > sp).sort((a, b) => a - b)[0];
+    const below = cands("pe", m).filter(k => k < sp && k >= sp - 500).sort((a, b) => b - a), floor = below[0];
+    for (const [side, prev] of [["calls", prevCeil], ["puts", prevFloor]]) {        // price closed past the line: it becomes "crossed", no verdict
+      if (prev == null || (side === "calls" ? sp <= prev : sp >= prev) || crossed.has(side + prev)) continue;
+      const sd = side === "calls" ? "ce" : "pe"; crossed.set(side + prev, {k: prev, side, at: m, peak: peakTo(sd, prev, m)});
+      if (!OCROSS.some(c => c.k === prev && c.side === side && m - c.m < 15)) OCROSS.push({m, k: prev, side, next: side === "calls" ? ceil : floor}); }   // one log row per 15 min when price saws across a strike
+    const set = [];
+    for (const [key, c] of [...crossed]) { const sd = c.side === "calls" ? "ce" : "pe", dist = c.side === "calls" ? sp - c.k : c.k - sp;
+      if (dist <= 0) { crossed.delete(key); continue; }                 // back on the writers' side: it is the ceiling / floor again
+      const v = oiv(sd, c.k, m); if (v != null) c.peak = Math.max(c.peak ?? v, v);
+      if (c.gone == null && v != null && c.peak && v <= .75 * c.peak) { c.gone = m; OBREAK.push({m, k: c.k, side: c.side, peak: c.peak, v}); }   // toota from the OI: 25% off its peak (the mockup's line)
+      if (c.gone != null && m - c.gone > 10) { crossed.delete(key); continue; }                       // a toota line shows 10 min, then a stub
+      const r = oiRate(sd, c.k, m), flat = r == null || Math.abs(r) <= .4;
+      if (dist > 400 || (dist > 300 && flat)) { crossed.delete(key); continue; }                    // far past it and quiet: off the chart
+      set.push({k: c.k, side: c.side, role: c.gone != null ? "toota" : "crossed", faint: dist > 200 && flat}); }   // never dropped within one strike
+    const anyC = set.some(x => x.side === "calls"), anyP = set.some(x => x.side === "puts");
+    if (ceil != null) set.push({k: ceil, side: "calls", role: anyC ? "agla ceiling" : "ceiling"});
+    if (floor != null) set.push({k: floor, side: "puts", role: anyP ? "agla floor" : "floor"});
+    const main = below.reduce((best, k) => (oiv("pe", k, m) ?? -1) > (oiv("pe", best, m) ?? -1) ? k : best, floor);
+    if (main != null && main !== floor && !set.some(x => x.k === main && x.side === "puts") && (oiv("pe", main, m) ?? -1) > (oiv("pe", floor, m) ?? -1)) set.push({k: main, side: "puts", role: "main floor"});
+    prevCeil = ceil; prevFloor = floor; LSET.push(set); } }
+function lineLabel(ln, m) {
+  const side = ln.side === "calls" ? "ce" : "pe", v = oiv(side, ln.k, m), r = oiRate(side, ln.k, m), w = oiWord(r), rr = r == null ? "" : " " + (r > 0 ? "+" : "−") + Math.abs(r).toFixed(1) + "L/5m";
+  if (v == null) { const g = OI.gaps.find(([a, b]) => a <= m && m <= b); return `${S(ln.k)} ${ln.side} · ${g ? `chain gap ${HM(g[0])}–${HM(g[1])}` : "not in the chain"}`; }
+  let t;
+  if (ln.role === "toota") { const b = OBREAK.filter(x => x.k === ln.k && x.side === ln.side && x.m <= m).pop();
+    t = `${S(ln.k)} ${ln.side} ${v.toFixed(1)}L · toota · writers covered ${b ? Math.round((1 - v / b.peak) * 100) + "% off peak " + b.peak.toFixed(0) + "L" : ""}`; }
+  else if (ln.role === "crossed") t = `${S(ln.k)} ${ln.side} ${v.toFixed(1)}L · ${ln.side === "calls" ? "upar nikla" : "neeche gaya"} · ` +
+    (w === "chhod rahe" ? `writers chhod rahe${rr} (${ln.side === "calls" ? "short covering" : "put writers covering"})` : w === "likh rahe" ? `writers abhi bhi likh rahe${rr} (phanse)` : w === "?" ? "writers ? (needs 5 min)" : "writers ruk gaye");
+  else { t = `${ln.role} ${S(ln.k)} ${ln.side} ${v.toFixed(1)}L · ${w}${w !== "ruk gaye" ? rr : ""}`;
+    if (ln.side === "puts" && /^(agla )?floor/.test(ln.role)) t += w === "likh rahe" ? " · naya floor ban raha" : " · floor nahi bana"; }
+  if (REAL) { const P_ = REAL.pushes.filter(p => p.k === ln.k && (p.side === "CE") === (ln.side === "calls") && (p.am ?? p.m) <= m && m - (p.am ?? p.m) <= 30).pop();
+    if (P_) t += ` · push ${P_.dir > 0 ? "▲" : "▼"} → ${P_.ans}`;
+    const fg = REAL.fights.filter(x => x[3] === ln.k && (x[4] === "CE") === (ln.side === "calls") && x[0] <= m && m - x[0] <= 30).pop();
+    if (fg) t += ` · ${FIGHTW[fg[1].split(" ")[0].replace("?", "")] || fg[1]}`; }
+  return t; }
+const FIGHTW = {DEEWAR: "wall bani", DASTAK: "price knocked", THAKAN: "pushers thak gaye", PEECHHE: "peechhe chhoota", TOOT: "toot rahi", KHATAM: "move khatam", RASAD: "cover supply", PIN: "pinned", CHAL: "chal pada", TIKA: "tika", PHANSE: "phanse"};
+function sampleOI() {   // the sample day: its sample walls where it has them, a plain sample level elsewhere (sample values stay sample)
+  const ks = []; for (let k = 25100; k <= 26200; k += 100) ks.push(k);
+  const o = {ks, gaps: [], ce: {}, pe: {}};
+  for (const side of ["ce", "pe"]) for (const k of ks) { const w = WALLS.find(x => x.k === k && (x.side === "calls") === (side === "ce")), arr = [];
+    for (let m = 0; m < N; m++) { let v = (side === "ce" ? 34 : 28) + (k / 100 % 3) * 9 + Math.sin((k + m) / 37) * 3 + m * .02;
+      if (w) { const s0 = w.st[0][0]; v = m < s0 ? wLakh(w, s0) * (.55 + .45 * m / Math.max(1, s0)) : wLakh(w, m); }
+      arr.push(Math.round(v * 10) / 10); }
+    o[side][k] = arr; }
+  return o; }
+
+/* ================= HER OI PICKS (the "OI" box): auto follows price; she adds or hides strikes; saved per day ================= */
+const PICK = {auto: true, on: new Set(), off: new Set(), n: 5};
+const pkey = (k, side) => side + "|" + k;
+function pickLoad() { PICK.auto = true; PICK.on = new Set(); PICK.off = new Set(); PICK.n = 5;
+  try { const j = JSON.parse(localStorage.getItem("jarvis4-oi-" + DAYKEY) || "null"); if (j) { PICK.auto = j.auto !== false; PICK.on = new Set(j.on || []); PICK.off = new Set(j.off || []); PICK.n = j.n === 10 ? 10 : 5; } } catch (_) {} }
+function pickSave() { try { localStorage.setItem("jarvis4-oi-" + DAYKEY, JSON.stringify({auto: PICK.auto, on: [...PICK.on], off: [...PICK.off], n: PICK.n})); } catch (_) {} }
+function linesAt(m) {
+  const auto = PICK.auto ? (LSET[m] || []).filter(x => !PICK.off.has(pkey(x.k, x.side))) : [];
+  const mine = [...PICK.on].map(s => { const [side, k] = s.split("|"); return {k: +k, side}; }).filter(x => !auto.some(a => a.k === x.k && a.side === x.side)).map(x => ({...x, role: "pinned"}));
+  return auto.concat(mine); }
+function oiButton() { $("#bOI").textContent = `OI · ${linesAt(Math.floor(nowM())).length} ▾`; }
+function renderOI() {
+  const m = Math.floor(nowM()), sp = SPOT[m] ?? (C[m] - BASIS), atm = Math.round(sp / 100) * 100, auto = LSET[m] || [];
+  const ks = []; for (let k = atm + PICK.n * 100; k >= atm - PICK.n * 100; k -= 100) ks.push(k);
+  auto.forEach(a => { if (!ks.includes(a.k)) ks.push(a.k); }); ks.sort((a, b) => b - a);
+  const cell = (k, side) => { const sd = side === "calls" ? "ce" : "pe", key = pkey(k, side), isAuto = PICK.auto && auto.some(a => a.k === k && a.side === side);
+    const on = (isAuto && !PICK.off.has(key)) || PICK.on.has(key), has = OI && OI[sd][k], v = has ? oiv(sd, k, m) : null, w = oiWord(oiRate(sd, k, m));
+    const num = !has ? `<span class="nd">no data for this strike</span>` : v == null ? `<span class="nd">${OI.gaps.some(([a, b]) => a <= m && m <= b) ? "chain gap" : "no data for this strike"}</span>` : `<span class="l">${v.toFixed(1)}L</span><span class="w ${w === "likh rahe" ? "up" : w === "chhod rahe" ? "dn" : ""}">${w === "likh rahe" ? "likh ▲" : w === "chhod rahe" ? "chhod ▼" : w === "ruk gaye" ? "ruk ·" : "?"}</span>`;
+    return `<td><label><input type="checkbox" data-k="${k}" data-side="${side}" ${on ? "checked" : ""}>${num}${isAuto && !PICK.off.has(key) ? '<span class="tag">auto</span>' : ""}</label></td>`; };
+  const pinned = [...PICK.on].filter(s => !ks.includes(+s.split("|")[1]));
+  $("#oip").innerHTML = `<div class="oih"><span class="lab">OI LINES</span><span class="tg" style="padding:0;gap:4px"><span class="ds">auto</span><button class="sw ${PICK.auto ? "on" : ""}" id="oiAuto" aria-label="auto"></button></span>
+      <div class="seg" id="oiN"><button data-n="5" class="${PICK.n === 5 ? "on" : ""}">5</button><button data-n="10" class="${PICK.n === 10 ? "on" : ""}">10</button></div>
+      <button class="btn" id="oiReset" style="padding:2px 7px">reset to auto</button></div>`
+    + (pinned.length ? `<div class="grp" style="padding-top:2px">PINNED · you checked these</div><table class="oit">` + pinned.map(s => { const [side, k] = s.split("|");
+        return `<tr><td class="k">${S(+k)}</td>${side === "calls" ? cell(+k, "calls") + "<td></td>" : "<td></td>" + cell(+k, "puts")}</tr>`; }).join("") + `</table>` : "")
+    + `<table class="oit"><tr><td class="w">strike · s</td><td class="w">CE · calls</td><td class="w">PE · puts</td></tr>`
+    + ks.map(k => `<tr class="${k === atm ? "atm" : ""}"><td class="k">${S(k)}${k === atm ? ' <span class="tag">ATM</span>' : ""}</td>${cell(k, "calls")}${cell(k, "puts")}</tr>`).join("") + `</table>`
+    + `<div class="ds" style="padding:6px 2px 0">checked = on the chart · auto = Jarvis picked it (follows price) · uncheck an auto line to hide it until you check it or reset</div>`;
+}
+$("#oip").addEventListener("click", e => { e.stopPropagation();
+  const cb = e.target.closest("input[type=checkbox]");
+  if (cb) { const key = pkey(+cb.dataset.k, cb.dataset.side), isAuto = PICK.auto && (LSET[Math.floor(nowM())] || []).some(a => a.k === +cb.dataset.k && a.side === cb.dataset.side);
+    if (cb.checked) { PICK.on.add(key); PICK.off.delete(key); } else { PICK.on.delete(key); if (isAuto) PICK.off.add(key); } }
+  else if (e.target.id === "oiAuto") PICK.auto = !PICK.auto;
+  else if (e.target.id === "oiReset") { PICK.auto = true; PICK.on.clear(); PICK.off.clear(); }
+  else if (e.target.closest("#oiN button")) PICK.n = +e.target.closest("button").dataset.n;
+  else return;
+  pickSave(); renderOI(); oiButton(); dirty = true; });
+$("#bOI").onclick = e => { e.stopPropagation(); const open = !$("#oip").classList.contains("open"); document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); if (open) { renderOI(); $("#oip").classList.add("open"); } };
+
+/* ================= the day: the sample, or a REAL recorded day (add a row to DAYS to swap in another) ================= */
+const DAYS = [{key: "sample", label: "23 Nov · sample"}, {key: "2026-11-20", label: "20 Nov · real", file: "jarvis4-day-2026-11-20.json"}];
+let REAL = null, SNAPS = [], AGREE = [], SIGNALS = [], DAYKEY = "sample", DAYLO = 25330, DAYHI = 26005;
+const GLOB = {bars, C, delta, vwap, sd, cvd, sync, WORDS, WRONG, PA, WALLS, CONDS, EV, LVN};
+const put = (arr, src) => { arr.length = 0; for (const x of src || []) arr.push(x); };
+const SAMPLE = {STORY: STORY.map(c => ({...c})), BASIS, LIVE_FROM, LATE, VAL, VAH, LEV: LEV.slice(), HIST_FROM, lo: 25330, hi: 26005};
+for (const k in GLOB) SAMPLE[k] = GLOB[k].slice();
+const LOADED = {sample: SAMPLE};
+function applyDay(d) {
+  for (const k in GLOB) put(GLOB[k], d[k]);
+  put(STORY, (d.STORY || []).map(c => ({...c})));
+  ({BASIS, LIVE_FROM, LATE, VAL, VAH, LEV, HIST_FROM} = d); DAYLO = d.lo; DAYHI = d.hi;
+  CRUNS = d.CRUNS || CONDS.map(c => c.at != null ? [{t: c.t, at: c.at, until: null}] : []);
+  REAL = d.real ? d.J : null; SNAPS = d.SNAPS || [];
+  OI = d.OI || sampleOI(); SPOT = d.SPOT || C.map(c => c - BASIS); buildLines(); AGREE = d.AGREE || []; SIGNALS = d.SIGNALS || [];
+}
+const ANS = {TIKI: "deewar tiki", TOOT: "deewar toot rahi", PHANS: "writers phanse"};
+const pts1 = x => x == null ? "?" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1);
+function buildReal(J) {
+  const d = {real: true, J, sync: []}, miss = [];
+  d.bars = []; d.C = [];
+  for (let m = 0; m < N; m++) { const c = J.c[m];
+    if (c == null) { miss.push(m); const p = d.C[m - 1] ?? J.o.find(x => x != null); d.bars.push({o: p, h: p, l: p, c: p, miss: 1}); d.C.push(p); continue; }   // never happened on 20 Nov (Dext 375 of 375); drawn grey if it does
+    const o = J.o[m] ?? c; d.bars.push({o, h: Math.max(J.h[m] ?? c, o, c), l: Math.min(J.l[m] ?? c, o, c), c}); d.C.push(c); }
+  d.miss = miss;
+  d.delta = J.delta.map(x => x ?? 0); d.vwap = J.vwap.map((x, i) => x ?? d.C[i]); d.sd = J.sd.map(x => x ?? 0);
+  d.cvd = []; { let s = 0; for (const x of d.delta) { s += x; d.cvd.push(s); } }
+  d.lo = Math.min(...d.bars.map(b => b.l)) - 10; d.hi = Math.max(...d.bars.map(b => b.h)) + 10;
+  d.WORDS = J.words.map(([m, w, since, dir]) => [m, w.replace(/\s*\(.*\)\s*$/, ""), dir > 0 ? "up" : dir < 0 ? "down" : "flat", (w.match(/\((.*)\)/) || [])[1] || ""]);
+  d.WRONG = J.wrong.map(x => [x[0], x[1], x[2]]);
+  d.PA = [[0, "no swing confirmed yet"]].concat(J.pa.map(p => [p[0], p[1]]));
+  d.WALLS = [];
+  d.OI = {ks: J.chain.ks, gaps: J.chain.gaps, ce: J.chain.ce, pe: J.chain.pe}; d.SPOT = J.spot;
+  const L_ = J.levels; d.VAH = L_.VAH; d.VAL = L_.VAL;
+  d.LEV = [[L_.PDH, "PDH", "kal ka high"], [L_.PDC, "PDC", "kal ka close"], [L_.PWH, "PWH", "pichhle hafte ka high"], [L_.POC, "POC", "kal ka POC"]].filter(x => x[0] != null);
+  const mid = (d.lo + d.hi) / 2, lvn = (L_.LVN || []).filter(p => p > d.lo && p < d.hi).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  d.LVN = lvn ? [lvn - 5, lvn + 5] : [];
+  d.BASIS = Math.round(J.c[0] - J.spot[0]); d.LIVE_FROM = T(J.live_from || "09:15"); d.LATE = Math.max(0, d.LIVE_FROM - 4); d.HIST_FROM = 0;
+  d.SIGNALS = J.signals.map(s => ({...s, xm: s.x ? T(s.x) : null}));
+  d.AGREE = J.agree;
+  // the story: daybook.dayread every 5 min; a condition's "at" is the first mark it read HAPPENED (in an unbroken run)
+  const CH = J.story.chapters, WHO = [[/^buyers pushed.*/, "buyers ne dhakela"], [/^sellers pushed.*/, "sellers ne dhakela"], [/^price rose while delta was.*/, "price ▲ par delta"], [/^price fell while delta was.*/, "price ▼ par delta"]];
+  const pretty = n => n.replace("MOVE UP", "MOVE ▲").replace("MOVE DOWN", "MOVE ▼").replace(/INSIDE \((.*)\)/, "INSIDE · $1");
+  let prev = [];
+  d.SNAPS = J.story.snaps.map(([m, ids, verdict, conds, together]) => {
+    if (!ids) return [m, [], verdict, [], []];
+    const chs = ids.map(i => { const [a, b, name, dir, pts, dl, who, oi, wr, extra] = CH[i];
+      return {a, b: b == null ? N : b, kind: pretty(name), k: dir > 0 ? "up" : dir < 0 ? "dn" : "q", pts, dl,
+              who: WHO.reduce((t, [re, w]) => re.test(t) ? w : t, who || "—"), oi: oi.replace(/\s*\([^)]*\)/, ""),
+              wr: /backed/.test(wr) ? "writers saath" : /against/.test(wr) ? "writers khilaaf" : wr, extra}; });
+    const cs = (conds || []).map((c, i) => ({t: c[0], at: c[1] ? (prev[i] && prev[i].t === c[0] && prev[i].at != null ? prev[i].at : m) : null}));
+    prev = cs; return [m, chs, verdict, cs, together || []]; });
+  // events: everything below is the tool's own output for that minute
+  const ev = [], P = m => d.C[Math.min(N - 1, Math.max(0, m))], add = (m, k, t, pin, toast) => ev.push({m, k, t, pin, toast: !!toast, fired: false});
+  const bas = m => J.c[m] != null && J.spot[m] != null ? J.c[m] - J.spot[m] : d.BASIS;
+  add(0, "sys", `open ${F(d.bars[0].o)} · ${J.day} · real day from TapeMap's replay`, null);
+  if (d.LIVE_FROM > 0) add(d.LIVE_FROM, "sys", `laptop on ${J.live_from} · 09:15–${J.live_from} rebuilt (chain backfill, Dext)`, null);
+  d.WORDS.forEach(([m, w, c, note], i) => { if (i) add(m, "word", `word → ${w}${note ? " (" + note + ")" : ""}`, {t: "word", l: w + (note ? " · " + note : "")}, /TREND/.test(w)); });
+  J.pa.forEach(([known, lab, t, px]) => add(known, "move", `${lab} confirmed (swing made ${HM(t)})`, {t: "swing", p: px, l: lab, at: t, dn: /^(L|HL|LL)/.test(lab) ? 1 : 0}));
+  { const keep = [OI, SPOT, LSET, OBREAK, OCROSS]; OI = d.OI; SPOT = d.SPOT; buildLines();
+    for (const c of OCROSS) { const sd = c.side === "calls" ? "ce" : "pe", w = oiWord(oiRate(sd, c.k, c.m)), nv = c.next != null ? oiv(sd, c.next, c.m) : null;
+      add(c.m, "wall", `price ${c.side === "calls" ? "above" : "below"} ${S(c.k)} ${c.side} · not broken yet, watching its writers (${w}) · agla ${c.side === "calls" ? "ceiling" : "floor"} ${c.next != null ? S(c.next) + " " + c.side + (nv != null ? " " + nv.toFixed(1) + "L" : "") : "none in the chain"}`, null, true); }
+    for (const b of OBREAK) add(b.m, "wall", `${S(b.k)} ${b.side} TOOTA · its writers covered: ${b.v.toFixed(1)}L, ${Math.round((1 - b.v / b.peak) * 100)}% off its peak ${b.peak.toFixed(1)}L`, null, true);
+    [OI, SPOT, LSET, OBREAK, OCROSS] = keep; }
+  for (const p of J.pushes) add(p.am ?? p.m, "push", `push ${p.dir > 0 ? "▲ buyers" : "▼ sellers"} ${sg(p.lots)} lots into ${S(p.k)} ${p.side} → ${p.ans} · ${ANS[p.ans] || ""}`,
+    {t: "push", p: P(p.m), l: `push ${p.dir > 0 ? "▲" : "▼"} → ${p.ans} · ${S(p.k)} ${p.side}`, up: p.dir > 0, at: p.m});
+  for (const [m, word, note, k, side] of J.fights) add(m, "fight", `${k ? S(k) + " " + side + " wall" : side + " wall"}: ${FIGHTW[word.split(" ")[0].replace("?", "")] || word}${/\?/.test(word) ? " (not sure yet)" : ""}${/×\d/.test(word) ? " " + word.match(/×\d+/)[0] : ""}${note ? " · " + note : ""}`, null);
+  for (const [m, p, side, lots] of J.bada) add(m, "print", `bada print · ${side > 0 ? "buyer" : "seller"} ${lots} lots at ${F(p)}`, {t: "print", p, side, lots}, true);
+  for (const [p, nm] of d.LEV.concat([[d.VAH, "VAH"], [d.VAL, "VAL"]])) { if (p == null) continue;
+    for (let m = 1; m < N; m++) if ((d.C[m - 1] - p) * (d.C[m] - p) < 0) { add(m, "level", `${nm} ${F(p)} paar ${d.C[m] > p ? "▲" : "▼"}`, {t: "cross", p, l: `${nm} paar ${d.C[m] > p ? "▲" : "▼"}`}); break; } }
+  for (const s of d.SIGNALS) {
+    add(s.m, "trade", `SIGNAL ${s.side} ${F(s.px)} · grade ${s.grade} · stop ${F(s.stop)} · plan: ${s.word}${s.label ? " (" + s.label + ")" : ""}`, {t: "signal", p: s.px, s, l: `${s.side} ${F(s.px)} · ${s.grade} · ${s.word}`}, true);
+    if (s.xm != null) add(s.xm, "trade", `${s.side} ${s.t} stopped ${s.x} · ${pts1(s.pts)} pts · plan: ${s.word}${s.best != null ? " · best +" + s.best : ""}`, {t: "sigx", p: s.stop, s, l: `STOP ${s.x} · ${pts1(s.pts)}`}, true); }
+  for (const l of J.lanes) add(l.m, "lane", l.text.replace(/BIG BUYER/g, "big buyer").replace(/BIG SELLER/g, "big seller").replace(/BOTTOM SIGNS/g, "bottom signs").replace(/^AHEAD /, "wall ahead: ").replace(/^\+30: /, "30 min after entry: "), null, true);
+  add(T("15:00"), "trade", "15:00 · NO TRADE · nothing new after 3 PM (your rule)", null, true);
+  // a condition's tick: a log row every time the day read turns it HAPPENED; a mark on the chart only when it then holds for 10 min
+  d.SNAPS.forEach(([m, , , cs], i) => cs.forEach((c, j) => { if (c.at !== m) return; const nx = d.SNAPS[i + 1], holds = nx && nx[3][j] && nx[3][j].at === m;
+    add(m, "word", `badlav ${j + 1}: ${c.t} · HAPPENED (day read)`, holds ? {t: "cond", l: `✓ ${c.t}`} : null, holds); }));
+  ev.sort((a, b) => a.m - b.m); d.EV = ev; d.CONDS = []; d.STORY = [];
+  d.CRUNS = [[], [], []];
+  d.SNAPS.forEach(([m, , , cs]) => d.CRUNS.forEach((runs, j) => { const c = cs[j], last = runs[runs.length - 1], open = last && last.until == null;
+    if (c && c.at != null) { if (!(open && last.at === c.at && last.t === c.t)) { if (open) last.until = m; runs.push({t: c.t, at: c.at, until: null}); } }
+    else if (open) last.until = m; }));
+  return d;
+}
+function dayButtons() { $("#days").innerHTML = DAYS.map(x => `<button data-day="${x.key}" class="${x.key === DAYKEY ? "on" : ""}">${x.label}</button>`).join(""); }
+async function useDay(key) {
+  const row = DAYS.find(x => x.key === key); if (!row) return;
+  if (!LOADED[key]) { $("#days").querySelector(`[data-day="${key}"]`).textContent = "loading…";
+    try { const r = await fetch(row.file); if (!r.ok) throw new Error(r.status); LOADED[key] = buildReal(await r.json()); }
+    catch (err) { dayButtons(); toast({m: Math.floor(nowM()), k: "sys", t: `can't load ${row.file} · open the page from http://localhost:8787 (${err.message})`}); return; } }
+  DAYKEY = key; dayButtons(); applyDay(LOADED[key]); pickLoad();
+  $("#cExp").style.display = REAL ? "none" : ""; $("#cBf").textContent = `backfilled till ${HM(LIVE_FROM)}`;
+  $("#cBf").title = REAL ? (REAL.health || []).join(" · ") : "the laptop came on at 11:32; the morning was rebuilt from the tape (flow from Dext, chain from Upstox)";
+  ys = 1; restart(0); entrance(); setPaused(false); renderLog();
+}
+$("#days").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.day !== DAYKEY) useDay(b.dataset.day); };
+dayButtons(); pickLoad();
+
+/* ================= state ================= */
+let simT = START, speed = 1, paused = false, filt = "all", mode = 1, voice = false;
+const LY = {plan:1, pa:1, zones:1, walls:1, marks:1, flip:1, lvls:1, push:1, fight:1, bada:1, cvd:1, toi:1, sync:0, hist:0};
+const V = {a:0, b:0, va:0, vb:0, ta:0, tb:0, spring:false};   // view in minutes
+let follow = true, ys = 1, yLo = 25400, yHi = 25700, reveal = 1, lastNow = START;
+const fxRipples = [], pinBorn = {};
+let hover = null, dirty = true;
+
+/* ================= the chart ================= */
+const cv = $("#cv"), ctx = cv.getContext("2d"), stage = $("#stage");
+let W = 0, H = 0, DPR = 1;
+const AX = 74, TAX = 22, STRIP = 20;
+// top to bottom: readout + "upar" strip | kahani lane (patti) | price | "neeche" strip | kahani cards | delta pane | time axis
+const KT0 = () => 30, KT = () => kahani === "patti" ? 34 : 0, CARDS = () => kahani === "cards" ? 46 : 0;
+const DH = () => 64 + (LY.toi ? 14 : 0) + (LY.sync ? 26 : 0);
+const L = () => 6, R = () => W - AX, PT = () => KT0() + KT() + 4, DB = () => H - TAX, DT = () => DB() - DH(), PB = () => DT() - CARDS() - STRIP;
+let kahani = "patti";
+// Trending OI (her OI Flow tab) per 5 min: calls added minus puts added, lakh; sample numbers shaped by the day read
+function toi(g) { const ch = STORY.find(c => c.a <= g && g < c.b) || STORY[4]; let d = ch.k === "up" ? 0.6 : ch.k === "q" ? -1.2 : -3.2; if (g >= 365) d = 0.2;
+  d += Math.sin(g * 1.7) * 1.1; return {k: d < -1.5 ? "BEARISH" : d > 1.5 ? "BULLISH" : "NEUTRAL", d: (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + "L"}; }
+const ppm = () => (R() - L()) / (V.b - V.a);
+const X = t => L() + (t - V.a) * ppm();
+const XT = x => V.a + (x - L()) / ppm();
+const Y = p => PT() + (yHi - p) / (yHi - yLo) * (PB() - PT());
+const YP = y => yHi - (y - PT()) / (PB() - PT()) * (yHi - yLo);
+function resize() {
+  DPR = devicePixelRatio || 1; const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = $("#nav"), nr = n.getBoundingClientRect(); n.width = Math.round(nr.width * DPR); n.height = Math.round(nr.height * DPR); nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  dirty = true;
+}
+const nowM = () => Math.min(simT, N - 0.001);
+function barAt(m) {           // the bar at minute m as it stands at simT (the last one is still forming)
+  const k = Math.floor(nowM()); if (m > k) return null; const b = bars[m]; if (m < k) return b;
+  const f = nowM() - k, wig = Math.sin(f * Math.PI * 3) * 1.5 * (1 - f), c = b.o + (b.c - b.o) * f + wig;
+  return {o: b.o, c, h: Math.max(b.o, c, b.o + (b.h - b.o) * Math.min(1, f * 1.2)), l: Math.min(b.o, c, b.o + (b.l - b.o) * Math.min(1, f * 1.2))};
+}
+function candles(a, b) {      // visible candles, 1m or 3m, each {t0, w, o,h,l,c, d}
+  const out = [], k = Math.floor(nowM()), lo = Math.max(0, Math.floor(a) - mode), hi = Math.min(k, Math.ceil(b));
+  for (let m = lo - lo % mode; m <= hi; m += mode) {
+    let o, h = -1e9, l = 1e9, c, d = 0;
+    for (let j = m; j < m + mode && j <= k; j++) { const q = barAt(j); if (j === m) o = q.o; h = Math.max(h, q.h); l = Math.min(l, q.l); c = q.c; d += j < k ? delta[j] : Math.round(delta[j] * (nowM() - k)); }
+    out.push({t0: m, w: mode, o, h, l, c, d});
+  }
+  return out;
+}
+const niceStep = (span, px, min) => { for (const s of [1,2,5,10,20,25,50,100,200,500]) if (s / span * px >= min) return s; return 1000; };
+function pill(x, y, text, col, align, bg = "rgba(255,255,255,.92)", fnt = "600 11px ") {
+  ctx.font = fnt + MONO; const w = ctx.measureText(text).width + 10;
+  const x0 = align === "r" ? x - w : align === "c" ? x - w / 2 : x;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0, y - 8, w, 16, 5); ctx.fill();
+  ctx.strokeStyle = col; ctx.globalAlpha *= .35; ctx.stroke(); ctx.globalAlpha /= .35;
+  ctx.fillStyle = col; ctx.textBaseline = "middle"; ctx.fillText(text, x0 + 5, y + .5);
+  return {x: x0, y: y - 8, w, h: 16};
+}
+const hit = (r, list) => list.some(q => r.x < q.x + q.w + 3 && r.x + r.w + 3 > q.x && r.y < q.y + q.h + 2 && r.y + r.h + 2 > q.y);
+let MONO = "monospace";
+const COL = {ink:"#1c2130", mut:"#62677a", faint:"#9aa0ab", up:"#13805b", dn:"#c2372d", calls:"#c2510f", puts:"#0e7468", ai:"#d97757", vw:"#2d6bd1", you:"#8a5a00", grid:"#efece6"};
+const userLines = [];
+
+const chBorn = {};          // when a chapter first appeared live (its draw-in)
+function fitText(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 2 && ctx.measureText(t + "…").width > w) t = t.slice(0, -1); return t.length > 2 ? t + "…" : ""; }
+function chCaption(c, i, now, wide) {
+  const pts = chPts(c, now), d = chDelta(c, now), live = c.b > now;
+  return [`${"①②③④⑤⑥⑦"[i]} ${c.kind} ${sg(pts)}${live ? " · ABHI" : ""}`, `${c.who} · ${sg(d)} lots`, wide ? `${c.oi} · ${c.wr}` : c.oi, c.eff ? "effort " + c.eff : c.extra];
+}
+function drawStoryLane(now, ts, y0, h, cards) {      // patti caption lane (top) or chapter cards (under price)
+  STORY.forEach((c, i) => { if (c.a > now) return; const e = Math.min(c.b, now + (c.b > now ? 0 : 0)), x0 = Math.max(L(), X(c.a)), x1 = Math.min(R(), X(Math.min(c.b, now + .5)));
+    if (x1 < L() + 4 || x0 > R() - 4) return; const live = c.b > now;
+    if (live && !(i in chBorn)) chBorn[i] = ts; const age = RM || !(i in chBorn) ? 1 : Math.min(1, (ts - chBorn[i]) / 600); if (age < 1) dirty = true;
+    const col = c.k === "dn" ? COL.dn : c.k === "up" ? COL.up : COL.mut, w = x1 - x0 - 4;
+    ctx.globalAlpha = age; ctx.fillStyle = cards ? "#fff" : (c.k === "dn" ? "#fcefee" : c.k === "up" ? "#e9f5ef" : "#f3f2ee");
+    ctx.beginPath(); ctx.roundRect(x0 + 2, y0 + (1 - age) * 6, Math.max(2, w), h, 6); ctx.fill();
+    ctx.strokeStyle = live ? COL.ai : col; ctx.globalAlpha = age * (live ? .9 : .35); ctx.lineWidth = live ? 1.5 : 1; ctx.stroke(); ctx.lineWidth = 1; ctx.globalAlpha = age;
+    ctx.fillStyle = col; ctx.fillRect(x0 + 2, y0 + 3 + (1 - age) * 6, 3, h - 6);
+    const cap = chCaption(c, i, now, w > 380), rows = cards ? 3 : 2; ctx.textBaseline = "middle";
+    for (let r = 0; r < rows; r++) { ctx.font = (r ? "500 10.5px " : "700 11px ") + MONO; ctx.fillStyle = r ? COL.mut : (live ? COL.ink : col);
+      const t = fitText(r === 2 ? (cap[3] ? cap[2] + " · " + cap[3] : cap[2]) : cap[r], w - 12); if (!t) { if (!r) { ctx.font = "700 11px " + MONO; ctx.fillText("①②③④⑤"[i], x0 + 7, y0 + h / 2); } break; }
+      ctx.fillText(t, x0 + 9, y0 + 9 + r * 12 + (1 - age) * 6); }
+    ctx.globalAlpha = 1; });
+}
+const MARKS = [];   // every mark drawn this frame, for the hover / tap tooltip
+const SHORT = p => p.t === "push" ? (p.l.match(/TIKI|TOOT|PHANS|NAHI/) || ["push"])[0] : p.t === "print" ? "bada" : p.t === "break" ? "toota" : String(p.l || "").split(/[ ·]/)[0] || "·";
+const vwWord = m => { const d = vwap[m] - vwap[Math.max(0, m - 15)]; return d > 1 ? "↑ rising" : d < -1 ? "↓ falling" : "→ flat"; };   // the last 15 min of VWAP (1 pt is the mockup's own line)
+let CRUNS = [];
+const PRI = p => /signal|sigx/.test(p.t) ? 0 : p.t === "note" ? 1 : /word|cond/.test(p.t) ? 2 : 3;
+function draw(ts) {
+  if (!W) return;
+  ctx.clearRect(0, 0, W, H);
+  const now = nowM(), cs = candles(V.a, V.b);
+  if (cs.length) { let lo = 1e9, hi = -1e9; for (const c of cs) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
+    if (V.b >= now - 1) { const px = barAt(Math.floor(now)).c;    // when "now" is in view, keep the nearest standing walls on the chart too
+      for (const ln of linesAt(Math.floor(now))) { const p = ln.k + BASIS; if (Math.abs(p - px) < 110) { lo = Math.min(lo, p - 4); hi = Math.max(hi, p + 4); } } }
+    const pad = Math.max(6, (hi - lo) * .1), mid = (hi + lo) / 2, half = ((hi - lo) / 2 + pad) * ys;
+    const tl = mid - half, th = mid + half, k = RM ? 1 : .2;
+    yLo += (tl - yLo) * k; yHi += (th - yHi) * k; if (Math.abs(tl - yLo) + Math.abs(th - yHi) > .05) dirty = true; }
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L() + reveal * (W - L()), H); ctx.clip();
+  // KAHANI · patti: each chapter tints its stretch of time, behind everything
+  if (kahani === "patti") STORY.forEach((c, i) => { if (c.a > now) return; const x0 = Math.max(L(), X(c.a)), x1 = Math.min(R(), X(Math.min(c.b, now + .5))); if (x1 <= x0) return;
+    ctx.fillStyle = c.k === "dn" ? "rgba(194,55,45,.045)" : c.k === "up" ? "rgba(19,128,91,.06)" : "rgba(98,103,122,.05)"; ctx.fillRect(x0, PT(), x1 - x0, DB() - PT());
+    if (i && X(c.a) > L()) { ctx.strokeStyle = "rgba(98,103,122,.35)"; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(X(c.a), KT0()); ctx.lineTo(X(c.a), DB()); ctx.stroke(); ctx.setLineDash([]); } });
+  const bfx = Math.min(X(LIVE_FROM), R());
+  if (bfx > L()) { ctx.fillStyle = "rgba(217,119,87,.05)"; ctx.fillRect(L(), PT(), bfx - L(), DB() - PT()); }
+  const x3 = X(T("15:00")); if (x3 < R() && now >= T("15:00")) { ctx.fillStyle = "rgba(194,81,15,.05)"; ctx.fillRect(Math.max(L(), x3), PT(), R() - Math.max(L(), x3), DB() - PT()); }
+  // grid + axes
+  const pstep = niceStep(yHi - yLo, PB() - PT(), 42);
+  ctx.font = "600 10.5px " + MONO; ctx.textBaseline = "middle";
+  for (let p = Math.ceil(yLo / pstep) * pstep; p <= yHi; p += pstep) { const y = Y(p); if (y < PT() || y > PB()) continue; ctx.fillStyle = COL.grid; ctx.fillRect(L(), Math.round(y), R() - L(), 1); ctx.fillStyle = COL.mut; ctx.fillText(nf(p), R() + 8, y); }
+  const tstep = [1,2,5,10,15,30,60].find(s => s * ppm() >= 64) || 120;
+  ctx.textBaseline = "alphabetic";
+  for (let t = Math.ceil(V.a / tstep) * tstep; t <= V.b; t += tstep) { const x = X(t); if (x < L() || x > R()) continue; ctx.fillStyle = COL.grid; ctx.fillRect(Math.round(x), PT(), 1, DB() - PT()); ctx.fillStyle = COL.mut; ctx.fillText(HM(t), x - 15, H - 6); }
+  ctx.fillStyle = COL.faint; ctx.font = "700 9.5px " + MONO; ctx.fillText("f = fut", R() + 8, PT() - 4);
+  // ---- inside the price pane
+  ctx.save(); ctx.beginPath(); ctx.rect(L(), PT(), R() - L(), PB() - PT()); ctx.clip();
+  const lo0 = Math.max(0, Math.floor(V.a)), hi0 = Math.min(Math.floor(now), Math.ceil(V.b));
+  const band = (k1, k2, col) => { ctx.beginPath(); for (let m = lo0; m <= hi0; m++) ctx.lineTo(X(m + .5), Y(vwap[m] + k1 * sd[m])); for (let m = hi0; m >= lo0; m--) ctx.lineTo(X(m + .5), Y(vwap[m] + k2 * sd[m])); ctx.fillStyle = col; ctx.fill(); };
+  const RL = [];   // right-hand labels {y, text, col}; off-chart ones go to the strips above / below the chart
+  if (LY.lvls && LVN.length) { const y1 = Y(LVN[1]), y0 = Y(LVN[0]); ctx.fillStyle = "rgba(138,90,0,.06)"; ctx.fillRect(L(), y1, R() - L(), y0 - y1); RL.push({y: (y0 + y1) / 2, text: `LVN ${nf(LVN[0])}–${F(LVN[1])} · patli jagah`, col: COL.you, soft: 1}); }
+  if (LY.zones && hi0 > lo0) { band(-2, -3, "rgba(19,128,91,.08)"); band(2, 3, "rgba(194,55,45,.07)");
+    RL.push({y: Y(vwap[hi0] - 2.5 * sd[hi0]), text: `d2–d3 buy zone ${nf(vwap[hi0]-2*sd[hi0])}–${F(vwap[hi0]-3*sd[hi0])}`, short: "d2–d3 buy zone", col: COL.up, soft: 1});
+    RL.push({y: Y(vwap[hi0] + 2.5 * sd[hi0]), text: `u2–u3 sell zone ${nf(vwap[hi0]+2*sd[hi0])}–${F(vwap[hi0]+3*sd[hi0])}`, short: `u2–u3 sell zone ${F(vwap[hi0]+2*sd[hi0])}`, col: COL.dn, soft: 1}); }
+  if (hi0 > lo0) { ctx.beginPath(); for (let m = lo0; m <= hi0; m++) ctx.lineTo(X(m + .5), Y(vwap[m])); ctx.strokeStyle = COL.vw; ctx.lineWidth = 1.6; ctx.stroke(); ctx.lineWidth = 1;
+    RL.push({y: Y(vwap[hi0]), text: `VWAP ${F(vwap[hi0])} ${vwWord(hi0)}`, short: `VWAP ${F(vwap[hi0])}`, col: COL.vw}); }
+  const lv = LEV.slice(); if (LY.lvls) lv.push([VAH, "VAH", "kal ka value high"], [VAL, "VAL", "kal ka value low"]);
+  for (const [p, nm, w] of lv) { const y = Y(p);
+    if (y >= PT() && y <= PB()) { ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.mut; ctx.beginPath(); ctx.moveTo(L(), y); ctx.lineTo(R(), y); ctx.stroke(); ctx.setLineDash([]); }
+    RL.push({y, text: `${nm} ${F(p)} · ${w}`, short: `${nm} ${F(p)}`, col: COL.mut}); }
+  if (LY.flip) { const wr = at(WRONG, Math.floor(now)), mm = wr[1].match(/([\d,]+)f/); if (mm) { const p = +mm[1].replace(/,/g, ""), y = Y(p);
+    ctx.strokeStyle = "#a87a12"; ctx.setLineDash([10, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L(), y); ctx.lineTo(R(), y); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    RL.push({y, text: `FLIP · read galat ${wr[1].replace(/^(above|over|below) /, "$1 ")}`, short: `FLIP ${F(p)}`, col: "#8a5a00", bold: 1}); } }
+  for (const u of userLines) { const y = Y(u); ctx.strokeStyle = COL.you; ctx.setLineDash([6, 3]); ctx.beginPath(); ctx.moveTo(L(), y); ctx.lineTo(R(), y); ctx.stroke(); ctx.setLineDash([]); RL.push({y, text: `your line ${F(u)}`, short: `your line ${F(u)}`, col: COL.you}); }
+  // OI LINES that follow price: the two call strikes above, the put strike below and the biggest put wall below (her rule)
+  if (LY.walls && OI) { const mN = Math.floor(now), act = linesAt(mN);
+    for (const b of OBREAK) { if (b.m + 10 >= now || b.m > now || b.m < V.a - 10) continue;   // the stub, once the toota line has left          // a broken line: a short faded stub ending at its break
+      const y = Y(b.k + BASIS), x1 = X(b.m + .5), x0 = X(b.m - 8); if (y < PT() || y > PB() || x1 < L()) continue;
+      ctx.globalAlpha = .4; ctx.strokeStyle = b.side === "calls" ? COL.calls : COL.puts; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.max(L(), x0), y); ctx.lineTo(x1, y); ctx.stroke(); ctx.lineWidth = 1; ctx.globalAlpha = .75;
+      if (x1 - Math.max(L(), x0) > 20) pill(x1 + 3, y, `${S(b.k)} toota`, COL.dn, "l", "rgba(255,255,255,.85)", "600 9.5px "); ctx.globalAlpha = 1; }
+    for (const ln of act) { const y = Y(ln.k + BASIS), col = ln.side === "calls" ? COL.calls : COL.puts, a0 = ln.role === "pinned" ? 0 : runStart(ln, mN), side = ln.side === "calls" ? "ce" : "pe";
+      const v = oiv(side, ln.k, mN), r = oiRate(side, ln.k, mN), w = oiWord(r); let pulse = 1; if (r != null && r < -.4 && !RM) { pulse = .55 + .45 * Math.sin(ts / 260); dirty = true; }
+      ctx.globalAlpha = pulse * (ln.faint ? .4 : 1) * (ln.role === "toota" ? .5 : 1); ctx.strokeStyle = col; ctx.lineWidth = /main|crossed|toota/.test(ln.role) ? 2 : 3; if (v == null || ln.role === "toota") ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(Math.max(L(), X(a0)), y); ctx.lineTo(Math.min(R(), X(now)), y); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; ctx.globalAlpha = 1;
+      RL.push({y, text: lineLabel(ln, mN), short: `${S(ln.k)} ${ln.side} ${v == null ? "gap" : v.toFixed(0) + "L"}`, col, bold: !ln.faint, soft: ln.faint}); } }
+  // HER PLAN (data/exec): each signal's stop line from entry until its exit; a TAKEN trade's risk shaded while it runs
+  if (LY.plan) for (const s of SIGNALS) { if (s.m > now) continue; const xe = Math.min(now, s.xm ?? now), taken = s.word === "TAKEN", col = taken ? COL.dn : COL.mut;
+    const x0 = X(s.m + .5), x1 = X(xe + .5), ys_ = Y(s.stop), ye = Y(s.px);
+    if (taken) { ctx.fillStyle = "rgba(194,55,45,.07)"; ctx.fillRect(x0, Math.min(ys_, ye), x1 - x0, Math.abs(ye - ys_)); }
+    ctx.strokeStyle = col; ctx.lineWidth = taken ? 1.8 : 1.2; ctx.setLineDash([6, 3]); ctx.beginPath(); ctx.moveTo(x0, ys_); ctx.lineTo(x1, ys_); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(x0, ye); ctx.lineTo(x1, ye); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    if (x1 - x0 > 70) pill(x0 + 4, ys_ - 10, `stop ${s.stop.toLocaleString("en-IN")}f`, col, "l", "rgba(255,255,255,.92)", "600 10px "); }
+  // candles
+  const cw = Math.max(1, ppm() * mode * .68);
+  for (const c of cs) { const x = X(c.t0 + c.w / 2), up = c.c >= c.o, col = up ? COL.up : COL.dn;
+    if (x < L() - cw || x > R() + cw) continue;
+    ctx.globalAlpha = (!LY.hist && c.t0 < HIST_FROM) ? .55 : 1;
+    ctx.fillStyle = col; ctx.fillRect(Math.round(x) - .5, Y(c.h), 1, Math.max(1, Y(c.l) - Y(c.h)));
+    const yt = Y(Math.max(c.o, c.c)), hb = Math.max(1, Y(Math.min(c.o, c.c)) - yt);
+    if (up && cw > 3) { ctx.fillStyle = "#fff"; ctx.fillRect(x - cw / 2, yt, cw, hb); ctx.strokeStyle = col; ctx.strokeRect(x - cw / 2 + .5, yt + .5, cw - 1, Math.max(0, hb - 1)); }
+    else { ctx.fillStyle = col; ctx.fillRect(x - cw / 2, yt, cw, hb); }
+    ctx.globalAlpha = 1; }
+  // KAHANI · raasta: the day's path, chapter to chapter, drawn over price (thin, see-through)
+  const pathPins = [];
+  if (kahani === "raasta") { const pts = [];
+    STORY.forEach((c, i) => { if (c.a > now) return; const e = Math.min(c.b, Math.floor(now) + 1); if (!pts.length) pts.push([c.a, c.a ? C[c.a - 1] : 25985]); pts.push([e, barAt(Math.min(e - 1, Math.floor(now))).c, i]); });
+    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(217,119,87,.5)"; ctx.lineWidth = 4; ctx.beginPath();
+    pts.forEach(([m, p]) => ctx.lineTo(X(m), Y(p))); ctx.stroke(); ctx.lineWidth = 1;
+    pts.forEach(([m, p, i], n) => { if (!n) return; const [m0, p0] = pts[n - 1], x = X(m), y = Y(p), ang = Math.atan2(y - Y(p0), x - X(m0));
+      ctx.fillStyle = "rgba(217,119,87,.8)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9 * Math.cos(ang - .45), y - 9 * Math.sin(ang - .45)); ctx.lineTo(x - 9 * Math.cos(ang + .45), y - 9 * Math.sin(ang + .45)); ctx.fill();
+      const c = STORY[i], live = c.b > now, mid = live ? Math.max(m0, m - 12) : (m0 + m) / 2, pm = live ? barAt(Math.floor(mid)).c : (p0 + p) / 2;   // the open chapter's words sit near now
+      pathPins.push({m: mid, p: pm, l: `${"①②③④⑤"[i]} ${c.kind} ${sg(chPts(c, now))} · ${c.oi}${live ? " · ABHI" : ""}`, dn: p < p0 ? 0 : 1, col: live ? COL.ai : "#b4583a", story: 1}); }); }
+  ctx.restore();
+  // KAHANI lanes
+  if (kahani === "patti") drawStoryLane(now, ts, KT0(), KT() - 6, false);
+  if (kahani === "cards") drawStoryLane(now, ts, PB() + STRIP + 2, CARDS() - 6, true);
+  // ---- the delta pane: lots per minute, CVD, Trending OI
+  const dh = DB() - DT(); ctx.fillStyle = "#faf9f6"; ctx.fillRect(L(), DT(), R() - L(), dh);
+  const lane = LY.toi ? 14 : 0, zt = DT() + 14, zb = DB() - lane - (LY.sync ? 26 : 0) - 2, z = (zt + zb) / 2;
+  let dm = 50; for (const c of cs) dm = Math.max(dm, Math.abs(c.d));
+  for (const c of cs) { const x = X(c.t0 + c.w / 2), hgt = c.d / dm * ((zb - zt) / 2 - 2); ctx.fillStyle = c.d >= 0 ? "rgba(19,128,91,.65)" : "rgba(194,55,45,.65)"; ctx.fillRect(x - cw / 2, hgt >= 0 ? z - hgt : z, cw, Math.abs(hgt) || 1); }
+  ctx.fillStyle = "#e2ded4"; ctx.fillRect(L(), z, R() - L(), 1);
+  ctx.font = "600 10px " + MONO; ctx.fillStyle = COL.mut; ctx.textBaseline = "middle";
+  ctx.fillText(`delta lots / ${mode} min · up = buyers, down = sellers${LY.cvd ? " · line = CVD (running total)" : ""}`, L() + 6, DT() + 7);
+  ctx.fillText("+" + nf(dm), R() + 8, zt + 4); ctx.fillText("−" + nf(dm), R() + 8, zb - 4);
+  if (LY.cvd && hi0 > lo0) { let a = 1e9, b = -1e9; for (let m = lo0; m <= hi0; m++) { a = Math.min(a, cvd[m]); b = Math.max(b, cvd[m]); } if (b - a < 50) { a -= 25; b += 25; }
+    const cy = v => zb - 2 - (v - a) / (b - a) * (zb - zt - 4); ctx.beginPath(); for (let m = lo0; m <= hi0; m++) ctx.lineTo(X(m + .5), cy(cvd[m])); ctx.strokeStyle = "rgba(28,33,48,.75)"; ctx.lineWidth = 1.4; ctx.stroke(); ctx.lineWidth = 1;
+    const xe = X(hi0 + .5); if (xe < R() - 60) pill(xe + 4, cy(cvd[hi0]), "CVD " + sg(cvd[hi0]), COL.ink, "l", "rgba(255,255,255,.9)", "600 10px "); }
+  if (LY.toi && REAL) { const y = DB() - lane; ctx.fillStyle = "#efece6"; ctx.fillRect(L(), y + 1, R() - L(), lane - 2); ctx.font = "600 9.5px " + MONO; ctx.fillStyle = COL.mut; ctx.fillText("Trending OI · can't see · " + REAL.missing.toi, L() + 6, y + lane / 2 + .5); }
+  else if (LY.toi) { const y = DB() - lane; ctx.font = "600 9.5px " + MONO;
+    for (let g = Math.max(0, Math.floor(V.a / 5) * 5); g <= Math.min(now, V.b); g += 5) { const x0 = Math.max(L(), X(g)), x1 = Math.min(R(), X(Math.min(g + 5, now + .5))); if (x1 <= x0) continue; const s = toi(g);
+      ctx.fillStyle = s.k === "BEARISH" ? "rgba(194,55,45,.5)" : s.k === "BULLISH" ? "rgba(19,128,91,.5)" : "#e2ded4"; ctx.fillRect(x0 + .5, y + 1, x1 - x0 - 1, lane - 2);
+      if (x1 - x0 > 30) { ctx.fillStyle = "#fff"; ctx.fillText(s.d, x0 + 3, y + lane / 2 + .5); } }
+    ctx.fillStyle = COL.ink; ctx.font = "700 9.5px " + MONO; const lb = "Trending OI · 5 min · calls − puts added"; const tw = ctx.measureText(lb).width + 8;
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(L() + 2, y - 11, tw, 11); ctx.fillStyle = COL.mut; ctx.fillText(lb, L() + 6, y - 5); }
+  if (LY.sync && !sync.length) { ctx.font = "600 10px " + MONO; ctx.fillStyle = COL.mut; ctx.fillText("N BN SX · can't see · " + (REAL ? REAL.missing.bnf + "; " + REAL.missing.sx : "no data"), L() + 6, DB() - lane - 14); }
+  else if (LY.sync) { const s0 = Math.max(0, Math.floor(V.a / 3)), s1 = Math.min(Math.floor(now / 3), Math.ceil(V.b / 3)), yb = DB() - lane - 26;
+    ["N", "BN", "SX"].forEach((nm, r) => { for (let i = s0; i <= s1 && i < sync.length; i++) { const v = sync[i][r], x0 = X(i * 3), x1 = X(i * 3 + 3);
+      ctx.fillStyle = v < 0 ? "rgba(194,55,45,.55)" : v > 0 ? "rgba(19,128,91,.55)" : "#e6e3dc"; ctx.fillRect(x0 + .5, yb + r * 8, Math.max(1, x1 - x0 - 1), 6); }
+      ctx.fillStyle = COL.ink; ctx.font = "700 8.5px " + MONO; ctx.fillText(nm, L() + 2, yb + 3 + r * 8); }); }
+  ctx.restore();
+
+  // ---- the change-conditions: one tick per condition at the minute it happened, labelled once; a tick that was undone greys out
+  const placed = [], fresh = ts; let hidden = 0; MARKS.length = 0; const said = {};
+  CRUNS.forEach((runs, j) => { const seen = runs.filter(r => r.at <= now), lv = seen.filter(r => r.until == null || r.until > now), gone = seen.filter(r => !(r.until == null || r.until > now));
+    lv.concat(gone.slice(-1)).forEach(r => {    // the live tick, and only the last undone one (the rest are in the log)
+    let x = X(r.at + .5); if (x < L() - 8 || x > R() + 8) return; const y = PT() + 10;
+    while (placed.some(q => Math.abs(q.x + 8 - x) < 15 && q.h === 16 && q.w === 16)) x += 16;   // two ticks in one minute sit side by side
+    const live = r.until == null || r.until > now, col = live ? COL.up : COL.faint;
+    ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(x, y + 7); ctx.lineTo(x, y + 15); ctx.stroke();
+    ctx.fillStyle = live ? "#e6f4ee" : "#f1efe9"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = "700 9.5px " + MONO; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(j + 1), x, y + .5); ctx.textAlign = "left";
+    placed.push({x: x - 8, y: y - 8, w: 16, h: 16});
+    MARKS.push({x, y, text: `badlav ${j + 1}: ${r.t} · happened ${HM(r.at)}${live ? "" : " · undone " + HM(r.until)} (day read)`});
+    if (live && !said[j]) { ctx.font = "600 10.5px " + MONO; const t = `✓ ${r.t}`, w = ctx.measureText(t).width + 10, rr = {x: x + 10, y: y - 8, w, h: 16};
+      rr.x = x + 12; if (rr.x + w < R() - 4 && !hit(rr, placed)) { placed.push(pill(x + 12, y, t, COL.up, "l", "rgba(255,255,255,.92)", "600 10.5px ")); said[j] = 1; } } }); });
+  // ---- marks on the candles. A full label only for her plan, the current word, the newest of each kind (for 15 min), or when zoomed in;
+  //      everything else is a small marker with ONE word: the full text is on hover / tap and in the event log
+  const pins = EV.filter(e => e.pin && e.m <= now && e.pin.t !== "cond").map(e => ({...e.pin, m: e.m, key: e.m + e.k, full: e.t})).concat(pathPins.map(p => ({...p, t: "path", key: "p" + p.m}))).sort((p, q) => PRI(p) - PRI(q));
+  const zoomed = V.b - V.a <= 40, newest = {};
+  for (const p of pins) if (newest[p.t] == null || p.m > newest[p.t]) newest[p.t] = p.m;
+  for (const p of pins) {
+    if (!/signal|sigx|word|path|print|swing/.test(p.t)) continue;              // pushes, fights, notes, breaks, level crosses: on the wall lines and in the log
+    if ((p.t === "swing" && (!LY.pa || V.b - V.a > 40)) || (p.t === "print" && !LY.bada) || (/signal|sigx/.test(p.t) && !LY.plan)) continue;
+    const x = X((p.at ?? p.m) + .5); if (x < L() - 4 || x > R() + 4) continue;
+    const big = /signal|sigx|path|swing/.test(p.t) || (p.t === "word" && p.m === newest.word);
+    const faint = !LY.hist && p.m < HIST_FROM && p.t !== "path"; ctx.globalAlpha = faint ? .4 : 1;
+    const born = pinBorn[p.key] || 0, age = RM || p.t === "path" ? 1 : Math.max(0, Math.min(1, (fresh - born) / 450)), pop = (age < 1 ? 1 + .6 * Math.sin(age * Math.PI) : 1) * (big ? 1 : .75); if (age < 1) dirty = true;
+    let col = COL.ink, y, lblY, l = p.l;
+    if (p.t === "word") { col = COL.ai; ctx.strokeStyle = col; ctx.globalAlpha *= big ? 1 : .35; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, PT() + 20); ctx.lineTo(x, PB()); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = faint ? .4 : 1; y = PT() + 30; lblY = [PT() + 30, PT() + 48]; }
+    else { y = Y(p.p); if (y < PT() || y > PB()) { hidden++; continue; }
+      col = p.t === "break" ? COL.dn : p.t === "cross" ? COL.vw : p.t === "print" ? COL.up : p.t === "push" ? (p.up ? COL.up : COL.dn) : p.t === "fight" ? "#8a5a00" : p.t === "note" ? "#8a4a12" : p.col || COL.ink;
+      if (p.t === "signal" || p.t === "sigx") col = p.s.word === "TAKEN" ? COL.ink : COL.mut;
+      if (p.t === "print") { const px = barAt(Math.floor(now)).c, uw = Math.round(px - p.p), under = p.side > 0 ? uw < 0 : uw > 0;
+        l = `bada print · ${p.side > 0 ? "buyer" : "seller"} ${p.lots} @${F(p.p)} · ${under ? "under water " + sg(uw) : "faayde mein " + sg(uw)}`; col = under ? COL.dn : COL.up; p.full = l; }
+      if (p.t === "break") { ctx.strokeStyle = col; ctx.lineWidth = 2.5; const r = 5 * pop; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); ctx.lineWidth = 1; }
+      else if (p.t === "print") { const r = (4 + Math.sqrt(p.lots) / 4) * pop; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
+      else if (p.t === "push") { const d = p.up ? -1 : 1, s = 7 * pop; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y + d * s); ctx.lineTo(x - s * .8, y - d * s * .4); ctx.lineTo(x + s * .8, y - d * s * .4); ctx.fill(); }
+      else if (p.t === "fight") { const s = 5 * pop; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.fill(); }
+      else if (p.t === "signal") { const s = 9 * pop, d = p.s.side === "SELL" ? 1 : -1; ctx.fillStyle = p.s.word === "TAKEN" ? COL.dn : COL.faint; ctx.beginPath(); ctx.moveTo(x, y + d * s * .6); ctx.lineTo(x - s * .7, y - d * s * .6); ctx.lineTo(x + s * .7, y - d * s * .6); ctx.fill(); }
+      else if (p.t === "sigx") { ctx.strokeStyle = p.s.word === "TAKEN" ? COL.dn : COL.faint; ctx.lineWidth = 2.5; const r = 5 * pop; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); ctx.lineWidth = 1; }
+      else if (p.t === "note") { ctx.fillStyle = col; ctx.fillRect(x - 3, y - 3, 6, 6); }
+      else if (p.t === "path") { ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1; }
+      else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3 * pop, 0, 7); ctx.fill(); }
+      const up = !p.dn; lblY = up ? [y - 16, y - 34, y - 52, y + 18] : [y + 16, y + 34, y + 52, y - 18]; }
+    MARKS.push({x, y, text: p.full || l});
+    if (!big && p.t !== "word") { ctx.globalAlpha = 1; continue; }   // a hollow circle (bada print): no text, the text is on hover
+    if (!big) {   // an older word change: its one word on its faint line
+      const sw = SHORT(p); ctx.font = "700 9.5px " + MONO; const tw = ctx.measureText(sw).width;
+      for (const ly of p.t === "word" ? [y] : [y - 12, y + 13]) { const r = {x: x - tw / 2 - 2, y: ly - 6, w: tw + 4, h: 12}; if (ly < PT() + 2 || ly > PB() - 2 || hit(r, placed)) continue;
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.textBaseline = "middle"; ctx.strokeText(sw, r.x + 2, ly); ctx.fillStyle = col; ctx.fillText(sw, r.x + 2, ly); ctx.lineWidth = 1; placed.push(r); break; }
+      ctx.globalAlpha = 1; continue; }
+    ctx.font = "600 11px " + MONO; if (l.length > 46) l = l.slice(0, 45) + "…"; const w = ctx.measureText(l).width + 10; let ok = false;
+    for (const ly of lblY) { if (ly < PT() + 2 || ly > PB() - 2) continue; const r = {x: Math.min(x - w / 2, R() - w - 2), y: ly - 8, w, h: 16}; r.x = Math.max(L() + 2, r.x);
+      if (hit(r, placed)) continue; ctx.globalAlpha = (faint ? .5 : 1) * age; const rr = pill(r.x, ly, l, col, "l", p.t === "path" ? "#fff8f4" : undefined); placed.push(rr);
+      if (p.t !== "word") { ctx.strokeStyle = col; ctx.globalAlpha *= .4; ctx.beginPath(); ctx.moveTo(x, y + (ly < y ? -4 : 4)); ctx.lineTo(x, ly + (ly < y ? 8 : -8)); ctx.stroke(); }
+      ok = true; break; }
+    if (!ok) hidden++; ctx.globalAlpha = 1; }
+  // ---- right labels: on-chart ones push apart; off-chart ones go to one line above / below the chart (a calm home)
+  const up = [], dn = [], on = [];
+  for (const r of RL) (r.y < PT() + 4 ? up : r.y > PB() - 4 ? dn : on).push(r);
+  on.sort((a, b) => a.y - b.y); const gap = 18;
+  for (const r of on) r.ly = r.y;
+  for (let it = 0; it < 6; it++) for (let i = 1; i < on.length; i++) if (on[i].ly - on[i-1].ly < gap) { const d = (gap - (on[i].ly - on[i-1].ly)) / 2; on[i].ly += d; on[i-1].ly -= d; }
+  for (let i = 0; i < on.length; i++) on[i].ly = Math.max(i ? on[i-1].ly + gap : PT() + 8, on[i].ly);
+  for (let i = on.length - 1; i >= 0; i--) on[i].ly = Math.min(i < on.length - 1 ? on[i+1].ly - gap : PB() - 8, on[i].ly);
+  for (const r of on) { ctx.globalAlpha = r.soft ? .85 : 1; const b = pill(R() - 4, r.ly, r.text, r.col, "r", r.bold ? "#fff" : "rgba(255,255,255,.9)", r.bold ? "700 11px " : "600 11px ");
+    if (Math.abs(r.ly - r.y) > 3) { ctx.strokeStyle = r.col; ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(b.x - 2, r.ly); ctx.lineTo(b.x - 14, r.y); ctx.stroke(); }
+    ctx.globalAlpha = 1; }
+  const strip = (list, y, arrow, x0) => { if (!list.length) return; ctx.font = "600 10.5px " + MONO; let parts = list.map(r => r.short || r.text), txt;
+    const room = R() - 4 - x0; while (parts.length && ctx.measureText(txt = `${arrow} ${parts.join(" · ")}${parts.length < list.length ? ` · +${list.length - parts.length}` : ""}`).width + 12 > room) parts.pop();
+    if (!parts.length) txt = `${arrow} ${list.length} levels`; pill(R() - 4, y, txt, COL.mut, "r", "rgba(250,249,246,.95)", "600 10.5px "); };
+  up.sort((a, b) => b.y - a.y); dn.sort((a, b) => a.y - b.y);
+  strip(up, KT0() - 13, "↑ upar, chart ke bahar:", ($("#ro").offsetWidth || 400) + 20);
+  // the bottom strip's left: what is shaded, and what is hidden
+  let lx = L() + 4; ctx.font = "600 10.5px " + MONO;
+  const note = (t, col) => { const b = pill(lx, PB() + STRIP / 2, t, col, "l", "rgba(250,249,246,.95)", "600 10.5px "); lx += b.w + 6; };
+  if (bfx > L()) note(`shaded = backfilled till ${HM(LIVE_FROM)}`, "#97482c");
+  if (now >= T("15:00") && x3 < R()) note("after 3 PM · no new trades", COL.calls);
+  if (hidden) note(`${hidden} more mark${hidden > 1 ? "s" : ""} · zoom in`, COL.mut);
+  strip(dn, PB() + STRIP / 2, "↓ neeche, chart ke bahar:", lx + 8);   // after the notes, so the two never overlap
+  // ripples
+  for (let i = fxRipples.length - 1; i >= 0; i--) { const r = fxRipples[i], age = (ts - r.t0) / 900; if (age >= 1) { fxRipples.splice(i, 1); continue; }
+    ctx.strokeStyle = r.col; ctx.globalAlpha = 1 - age; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(r.m + .5), Y(r.p), 6 + age * 30, 0, 7); ctx.stroke(); ctx.lineWidth = 1; ctx.globalAlpha = 1; dirty = true; }
+  // now: the line, the live dot, the price tag on the axis
+  const lb = barAt(Math.floor(now)), xn = X(now);
+  if (xn >= L() && xn <= R()) { ctx.strokeStyle = COL.ai; ctx.globalAlpha = .5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xn, PT()); ctx.lineTo(xn, DB()); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const pulse = RM || paused ? 0 : (ts % 1600) / 1600, cx = X(Math.floor(now / mode) * mode + mode / 2); ctx.fillStyle = COL.ai; ctx.beginPath(); ctx.arc(cx, Y(lb.c), 3.5, 0, 7); ctx.fill();
+    if (pulse) { ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(cx, Y(lb.c), 3.5 + pulse * 10, 0, 7); ctx.strokeStyle = COL.ai; ctx.stroke(); ctx.globalAlpha = 1; dirty = true; }
+    pill(xn, DB() + 11, "abhi " + HM(now), COL.ai, "c", "#fff"); }
+  const yc = Y(lb.c); if (yc > PT() && yc < PB()) { ctx.fillStyle = lb.c >= lb.o ? COL.up : COL.dn; ctx.beginPath(); ctx.roundRect(R() + 1, yc - 9, AX - 3, 18, 4); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "700 11px " + MONO; ctx.textBaseline = "middle"; ctx.fillText(F(lb.c), R() + 5, yc + .5); }
+  // crosshair
+  if (hover) { const {x, y} = hover;
+    if (x > L() && x < R() && y > PT() && y < DB()) { const t = Math.floor(XT(x) / mode) * mode, xs = X(t + mode / 2);
+      ctx.strokeStyle = "rgba(28,33,48,.4)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xs, PT()); ctx.lineTo(xs, DB()); if (y < PB()) { ctx.moveTo(L(), y); ctx.lineTo(R(), y); } ctx.stroke(); ctx.setLineDash([]);
+      if (y < PB()) { const p = YP(y); ctx.fillStyle = COL.ink; ctx.beginPath(); ctx.roundRect(R() + 1, y - 9, AX - 3, 18, 4); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "700 11px " + MONO; ctx.textBaseline = "middle"; ctx.fillText((Math.round(p * 2) / 2).toLocaleString("en-IN") + "f", R() + 5, y + .5); }
+      pill(xs, DB() + 11, HM(t), COL.ink, "c", "#fff"); } }
+  readout();
+}
+function readout() {
+  const now = nowM(); let t = Math.floor(now), lab = "abhi";
+  if (hover && hover.x > L() && hover.x < R()) { const tt = Math.floor(XT(hover.x)); if (tt >= 0 && tt <= now) { t = tt; lab = ""; } }
+  const t0 = t - t % mode, cs = candles(t0, t0 + mode - 1)[0]; if (!cs) return;
+  const c = cs.c >= cs.o ? "var(--up)" : "var(--dn)";
+  $("#ro").innerHTML = `<b>${lab ? lab + " " : ""}${HM(t0)}${mode === 3 ? "–" + HM(t0 + 2) : ""}</b> · O ${nf(cs.o)} H ${nf(cs.h)} L ${nf(cs.l)} C <b style="color:${c}">${F(cs.c)}</b> · Δ ${cs.d >= 0 ? "+" : "−"}${nf(Math.abs(cs.d))} lots · CVD ${sg(cvd[Math.min(t, N - 1)])} · VWAP ${F(vwap[Math.min(t, N - 1)])}`;
+}
+
+/* ================= view: zoom, pan, follow ================= */
+const SPAN_MIN = 12, SPAN_MAX = 420;
+function rightGap(span) { return span * 330 /Math.max(300, R() - L()); }   // room on the right for the level labels
+function clampView(a, b) { let s = Math.min(SPAN_MAX, Math.max(SPAN_MIN, b - a)), m = (a + b) / 2; a = m - s / 2; b = m + s / 2;
+  if (a < -8) { b += -8 - a; a = -8; } if (b > N + 80) { a -= b - N - 80; b = N + 80; } return [a, b]; }
+function setView(a, b, animate) { [a, b] = clampView(a, b); V.ta = a; V.tb = b; if (!animate || RM) { V.a = a; V.b = b; V.va = V.vb = 0; } V.spring = !!animate && !RM; dirty = true; }
+function checkFollow() { const n = nowM(); follow = n >= V.ta && n <= V.tb && V.tb - n < (V.tb - V.ta) * .45; ui.follow(); }
+function zoomAt(f, tx) { const a = V.spring ? V.ta : V.a, b = V.spring ? V.tb : V.b; setView(tx - (tx - a) * f, tx + (b - tx) * f, false); checkFollow(); }
+function goNow(animate = true) { const s = V.tb - V.ta, g = rightGap(s); setView(nowM() + g - s, nowM() + g, animate); follow = true; ui.follow(); }
+function goAll() { const s = Math.max(nowM() + 20, 120), g = rightGap(s); setView(-2, Math.min(N + 40, nowM() + g + 4), true); setTimeout(checkFollow, 20); }
+function goTo(m) { const s = Math.min(V.tb - V.ta, 120); setView(m - s / 2, m + s / 2, true); follow = false; ui.follow(); }
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { const d = (e.shiftKey ? e.deltaY : e.deltaX) / ppm(); setView(V.a + d, V.b + d); checkFollow(); }
+  else zoomAt(Math.min(1.2, Math.max(.85, Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0015)))), XT(Math.min(x, R()))); }, {passive: false});   // one wheel notch = at most ~15%
+const ptrs = new Map(); let drag = null;
+cv.addEventListener("pointerdown", e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  ptrs.set(e.pointerId, {x, y});
+  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; drag = {pinch: Math.abs(p.x - q.x) || 1, a: V.a, b: V.b, mid: XT((p.x + q.x) / 2)}; return; }
+  drag = x > R() ? {axis: 1, y, ys} : {x, a: V.a, b: V.b}; V.spring = false; cv.style.cursor = x > R() ? "ns-resize" : "grabbing"; });
+cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, {x, y});
+  hover = {x, y}; dirty = true; cv.style.cursor = drag ? cv.style.cursor : x > R() ? "ns-resize" : "crosshair";
+  if (!drag) return;
+  if (drag.pinch && ptrs.size === 2) { const [p, q] = [...ptrs.values()], f = drag.pinch / (Math.abs(p.x - q.x) || 1); setView(drag.mid - (drag.mid - drag.a) * f, drag.mid + (drag.b - drag.mid) * f); checkFollow(); }
+  else if (drag.axis) { ys = Math.min(6, Math.max(.25, drag.ys * Math.exp((y - drag.y) * .006))); ui.stretch(); }
+  else if (drag.x != null) { const d = (drag.x - x) / ppm(); setView(drag.a + d, drag.b + d); checkFollow(); } });
+const endDrag = e => { ptrs.delete(e.pointerId); if (!ptrs.size) { drag = null; cv.style.cursor = "crosshair"; } };
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+cv.addEventListener("pointerleave", () => { hover = null; dirty = true; });
+cv.addEventListener("dblclick", e => { const r = cv.getBoundingClientRect(); if (e.clientX - r.left > R()) { ys = 1; ui.stretch(); } });
+$("#zIn").onclick = () => { zoomAt(.7, follow ? nowM() : (V.ta + V.tb) / 2); if (follow) goNow(false); };
+$("#zOut").onclick = () => { zoomAt(1.45, follow ? nowM() : (V.ta + V.tb) / 2); if (follow) goNow(false); };
+$("#zAll").onclick = goAll; $("#zNow").onclick = () => goNow(); $("#awayB").onclick = () => goNow();
+addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return;
+  if (e.key === "+" || e.key === "=") $("#zIn").click(); else if (e.key === "-") $("#zOut").click(); else if (e.key === "a") goNow(); else if (e.key === "0") goAll();
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const d = (V.b - V.a) * .15 * (e.key === "ArrowLeft" ? -1 : 1); setView(V.a + d, V.b + d, true); checkFollow(); }
+  else if (e.key === " ") { e.preventDefault(); $("#bPlay").click(); } });
+
+// hover (or tap) a marker for its full text
+function showTip(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = $("#mtip"); let best = null, bd = 11;
+  for (const k of MARKS) { const d = Math.hypot(k.x - x, k.y - y); if (d < bd) { bd = d; best = k; } }
+  if (!best) { t.style.display = "none"; return; } t.textContent = best.text; t.style.display = "block";
+  t.style.left = Math.max(4, Math.min(x + 14, W - 360)) + "px"; t.style.top = Math.max(4, y - 34) + "px"; }
+cv.addEventListener("pointermove", e => { if (!drag) showTip(e); });
+cv.addEventListener("pointerup", showTip);
+cv.addEventListener("pointerleave", () => { $("#mtip").style.display = "none"; });
+
+/* ================= the day map (navigator) ================= */
+const nav = $("#nav"), nctx = nav.getContext("2d"); const NL = 112, NR = 8;
+const NX = m => NL + m / N * (nav.clientWidth - NL - NR), NXT = x => (x - NL) / (nav.clientWidth - NL - NR) * N;
+function drawNav() {
+  const w = nav.clientWidth, h = nav.clientHeight, now = nowM(); if (!w) return; nctx.clearRect(0, 0, w, h);
+  nctx.font = "700 10px " + MONO; nctx.fillStyle = COL.ink; nctx.textBaseline = "alphabetic"; nctx.fillText("DIN KA NAKSHA", 10, 18);
+  nctx.font = "500 10px " + MONO; nctx.fillStyle = COL.mut; nctx.fillText("whole day", 10, 32); nctx.fillText("drag the box", 10, 45);
+  // chapters (words, not ticks)
+  for (const c of STORY) { const a = c.a, b = c.b, k = c.k, lbl = `${c.kind} ${sg(chPts(c, now))}${b > now ? " · abhi" : ""}`; if (a > now) continue; const x0 = NX(a), x1 = NX(Math.min(b, now));
+    nctx.fillStyle = k === "dn" ? "#fbeceb" : k === "up" ? "#e6f4ee" : "#f1efe9"; nctx.fillRect(x0, 5, x1 - x0 - 1, 15);
+    nctx.font = "600 10px " + MONO; nctx.fillStyle = k === "dn" ? COL.dn : k === "up" ? COL.up : COL.mut;
+    let t = lbl; while (t && nctx.measureText(t).width > x1 - x0 - 8) t = t.slice(0, -2); if (t.length > 3) nctx.fillText(t === lbl ? t : t + "…", x0 + 4, 16); }
+  // backfilled + rest of day
+  nctx.fillStyle = "rgba(217,119,87,.08)"; nctx.fillRect(NX(0), 22, NX(LIVE_FROM) - NX(0), 22);
+  nctx.fillStyle = "#f4f2ed"; nctx.fillRect(NX(now), 22, NX(N) - NX(now), 22);
+  nctx.font = "500 9.5px " + MONO; nctx.fillStyle = COL.faint; if (NX(N) - NX(now) > 70) nctx.fillText("baaki din", NX(now) + 6, 36);
+  // price line
+  let lo = DAYLO, hi = DAYHI; nctx.beginPath(); for (let m = 0; m <= now; m++) nctx.lineTo(NX(m), 42 - (C[m] - lo) / (hi - lo) * 18); nctx.strokeStyle = COL.ink; nctx.lineWidth = 1.2; nctx.stroke(); nctx.lineWidth = 1;
+  // key moments with words, overlapping ones skipped
+  const placed = []; nctx.font = "600 9.5px " + MONO;
+  for (const e of EV) { if (e.m > now || !e.pin || !/word|break|cond/.test(e.pin.t)) continue; const x = NX(e.m), t = e.pin.t === "break" ? "toota " + S(+e.pin.l.match(/[\d,]+/)[0].replace(/,/g, "")) : e.pin.l, tw = nctx.measureText(t).width;
+    const col = e.pin.t === "word" ? COL.ai : e.pin.t === "cond" ? COL.up : COL.dn; nctx.fillStyle = col; nctx.fillRect(x - .5, 22, 1.5, 24);
+    const r = {x: x - 8, y: 46, w: tw + 20, h: 12}; if (hit(r, placed) || x + tw > w - NR) continue; placed.push(r); nctx.fillText(t, x + 2, 56); }   // 8 px clear on each side: labels never touch
+  // the window you are looking at
+  const bx0 = Math.max(NL, NX(V.a)), bx1 = Math.min(w - NR, NX(V.b));
+  nctx.fillStyle = "rgba(217,119,87,.12)"; nctx.fillRect(bx0, 3, bx1 - bx0, 43); nctx.strokeStyle = COL.ai; nctx.lineWidth = 1.5; nctx.strokeRect(bx0 + .5, 3.5, bx1 - bx0 - 1, 42); nctx.lineWidth = 1;
+  nctx.fillStyle = COL.ai; nctx.fillRect(NX(now) - 1, 3, 2, 43);
+}
+let ndrag = null;
+nav.addEventListener("pointerdown", e => { try { nav.setPointerCapture(e.pointerId); } catch (_) {} const x = e.offsetX; if (x < NL) return; const t = NXT(x), s = V.b - V.a;
+  if (t >= V.a && t <= V.b) ndrag = {x, a: V.a, b: V.b}; else { setView(t - s / 2, t + s / 2, true); checkFollow(); ndrag = {x, a: t - s / 2, b: t + s / 2}; } });
+nav.addEventListener("pointermove", e => { if (!ndrag) return; const d = NXT(e.offsetX) - NXT(ndrag.x); setView(ndrag.a + d, ndrag.b + d); checkFollow(); });
+nav.addEventListener("pointerup", () => ndrag = null);
+
+/* ================= UI bits ================= */
+function ripple(e) { const b = e.target.closest(".btn"); if (!b || RM) return; const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 1.6, d = document.createElement("span");
+  d.className = "ripple"; d.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`; b.appendChild(d); setTimeout(() => d.remove(), 500); }
+document.addEventListener("pointerdown", ripple);
+function tween(el, to, fmt) {   // count to the new value; flash only when it changed
+  const from = el._v; el._v = to; if (from === undefined || RM) { el.textContent = fmt(to); return; } if (Math.abs(from - to) < 1e-9) return;
+  const t0 = performance.now(), d = 300; const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  flash(el, to > from ? "up" : "dn"); }
+function flash(el, dir) { if (RM) return; el.animate([{background: dir === "up" ? "rgba(19,128,91,.22)" : dir === "dn" ? "rgba(194,55,45,.2)" : "rgba(217,119,87,.22)"}, {background: "transparent"}], {duration: 1100, easing: "ease-out"}); }
+function setText(el, s, dir) { if (el.textContent === s) return; const had = el.textContent !== "—" && el.textContent !== ""; el.textContent = s; if (had) flash(el, dir); }
+const ui = {
+  follow() { $("#zNow").classList.toggle("on", follow); $("#zNow").textContent = follow ? "abhi · live" : "abhi →"; const a = $("#away");
+    if (!follow) { a.classList.add("show"); $("#awayT").textContent = `you are at ${HM(Math.max(0, (V.ta + V.tb) / 2))} · live is ${HM(nowM())}`; } else a.classList.remove("show"); },
+  stretch() { dirty = true; },
+};
+function toast(e) {
+  const box = $("#toasts"), d = document.createElement("div"); d.className = "toast " + (e.k === "wall" ? "wall" : e.k === "move" || e.k === "word" ? "dn" : "");
+  d.innerHTML = `<div class="h">${HM(e.m)} · ${KW[e.k]}</div>${e.t}`; box.appendChild(d); while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => { d.classList.add("out"); setTimeout(() => d.remove(), 320); }, 4500);
+  $("#horb").classList.remove("ping"); void $("#horb").offsetWidth; $("#horb").classList.add("ping");
+  if (voice && "speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(e.t.replace(/[▼▲·]/g, " ")));
+}
+const KW = {lane: "IN TRADE · LANE NOTE", word: "THE WORD", move: "MOVE", wall: "WALL", level: "LEVEL", print: "BADA PRINT", sys: "SYSTEM", trade: "YOUR PLAN", opt: "OPTION FLOW", push: "PUSH · OI ANSWER", fight: "LADAI AT YOUR ZONE"};
+const KP = {lane: "trade note", word: "word", move: "move", wall: "wall", level: "level paar", print: "bada print", sys: "system", trade: "plan", opt: "option flow", push: "push", fight: "ladai"};
+function logRow(e, fresh) {
+  const d = document.createElement("div"); d.className = "ev" + (fresh && !RM ? " fresh" : ""); d.dataset.k = e.k;
+  d.innerHTML = `<span class="tm">${HM(e.m)}${e.m < LIVE_FROM ? '<div class="bfl">backfill</div>' : ""}</span><span class="kp k-${e.k}">${KP[e.k]}</span><span class="tx">${e.t}</span>`;
+  d.onclick = () => goTo(e.m); return d;
+}
+function renderLog() { const f = $("#feed"); f.innerHTML = ""; const list = EV.filter(e => e.fired && FILT[filt](e)).reverse();
+  if (!list.length) f.innerHTML = filt === "opt" ? '<div class="empty">can\'t see · option flow is not live yet (the Dext layer is not sent to this page)</div>' : '<div class="empty">nothing of this kind yet today</div>';
+  list.forEach(e => f.appendChild(logRow(e))); $("#nEv").textContent = EV.filter(e => e.fired).length + " lines"; }
+function addLog(e) {     // FLIP: rows below slide down, the new one drops in
+  $("#nEv").textContent = EV.filter(x => x.fired).length + " lines"; if (!FILT[filt](e)) return; const f = $("#feed");
+  if (f.querySelector(".empty")) f.innerHTML = "";
+  const kids = [...f.children].slice(0, 14), first = kids.map(k => k.getBoundingClientRect().top);
+  f.prepend(logRow(e, true));
+  if (!RM) kids.forEach((k, i) => { const dy = first[i] - k.getBoundingClientRect().top; if (dy) k.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 300, easing: "cubic-bezier(.16,1,.3,1)"}); });
+}
+$("#filt").onclick = e => { const b = e.target.closest("button"); if (!b) return; filt = b.dataset.f; $("#filt").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderLog(); };
+
+/* the word */
+let curWord = null;
+function setWord(w, m0) {
+  const box = $("#wordv"); $("#wSince").textContent = "· since " + HM(m0);
+  if (curWord === w[1]) return; const first = curWord === null; curWord = w[1];
+  $("#wW").className = "wb word " + w[2];
+  const nu = document.createElement("span"); nu.textContent = w[1];
+  if (first || RM) { box.innerHTML = ""; box.appendChild(nu); return; }
+  const old = box.firstElementChild; box.appendChild(nu);
+  nu.animate([{transform: "translateY(100%)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 500, easing: "cubic-bezier(.16,1,.3,1)"});
+  if (old) old.animate([{transform: "none", opacity: 1}, {transform: "translateY(-100%)", opacity: 0}], {duration: 300, easing: "ease-in"}).onfinish = () => old.remove();
+  $("#wW").classList.remove("flash"); void $("#wW").offsetWidth; $("#wW").classList.add("flash");
+}
+
+/* everything that is "one poll" */
+let lastMin = -1;
+let lastSnap = null;
+function poll(m) {
+  if (REAL) {   // a real day: basis, the story and the change-conditions from the day read at the last 5-min mark
+    const b = []; for (let j = Math.max(0, m - 14); j <= m; j++) if (REAL.c[j] != null && REAL.spot[j] != null) b.push(REAL.c[j] - REAL.spot[j]);
+    if (b.length) { b.sort((x, y) => x - y); BASIS = b[b.length >> 1]; }
+    const sn = SNAPS.filter(x => x[0] <= m).pop() || null;
+    if (sn !== lastSnap) { lastSnap = sn; put(STORY, sn ? sn[1].map(c => ({...c})) : []); put(CONDS, sn ? sn[3] : []); HIST_FROM = STORY.length ? STORY[STORY.length - 1].a : 0; dirty = true; }
+  }
+  const w = at(WORDS, m); setWord(w, w[0]); if (w[3]) $("#wSince").textContent += " · " + w[3];
+  const trade = SIGNALS.find(s => s.word === "TAKEN" && s.m <= m && (s.xm == null || m < s.xm)), px = barAt(Math.floor(nowM())).c;
+  if (trade) { setText($("#wAct"), `in trade · ${trade.side} ${F(trade.px)}`); setText($("#wPA"), `stop ${F(trade.stop)} · ${Math.round(Math.abs(trade.stop - px))} pts away · plan: TAKEN`); }
+  else if (REAL) { const ag = at(AGREE, m); setText($("#wAct"), (ag && ag[1]) || "—"); setText($("#wPA"), at(PA, m)[1]); }
+  else { const ac = ACTION[w[1]]; setText($("#wAct"), ac[0]); setText($("#wPA"), at(PA, m)[1]); }
+  const wr = at(WRONG, m); setText($("#wWrong"), wr[1]); setText($("#wWrong2"), wr[2]);
+  const nc = CONDS.filter(c => c.at != null && c.at <= m).length;
+  $("#conds").querySelectorAll(".cd").forEach((el, i) => { const c = CONDS[i]; el.classList.toggle("on", !!c && c.at != null && c.at <= m); el.title = c ? `${i + 1} · ${c.t}` : "not read yet"; });
+  setText($("#condT"), !CONDS.length ? "can't see · day read starts at 09:20" : REAL ? `${nc} of 3 · ${(lastSnap && lastSnap[2] || "").replace(/\.$/, "")}` : nc ? `${nc} of 3 · pehla ulta sign, turn nahi` : "0 of 3 · leg intact");
+  if (REAL && lastSnap) $("#conds").title = lastSnap[2] || "";
+  // ROOM TO and WALL IN PLAY: the same OI lines that are on the chart
+  const upw = w[2] === "up", act = LSET[m] || [], ahead = act.find(x => x.side === (upw ? "calls" : "puts") && /ceiling|floor/.test(x.role) && !/main/.test(x.role));
+  if (ahead) { const p = ahead.k + BASIS; setText($("#wRoom"), F(p)); setText($("#wRoom2"), `${Math.round(Math.abs(px - p))} pts · ${S(ahead.k)} ${ahead.side} · ${ahead.role}`); }
+  else { setText($("#wRoom"), "can't see"); setText($("#wRoom2"), `no ${upw ? "call" : "put"} strike ${upw ? "above" : "below"} in the chain`); }
+  const brk = OBREAK.filter(b => b.m <= m && m - b.m < 6).pop(), cr = act.filter(x => x.role === "crossed" && !x.faint).sort((a, b) => Math.abs(a.k - SPOT[m]) - Math.abs(b.k - SPOT[m]))[0];
+  const fight = brk ? {k: brk.k, side: brk.side, broke: brk.m} : cr || ahead;
+  if (fight) { const sd_ = fight.side === "calls" ? "ce" : "pe", a0 = fight.broke != null ? runStart({k: fight.k, side: fight.side}, fight.broke - 1) : runStart(fight, m), v = oiv(sd_, fight.k, Math.min(m, fight.broke ?? m));
+    setText($("#wWall"), `${S(fight.k)} ${fight.side} · ${v == null ? "chain gap" : v.toFixed(1) + "L"}`);
+    const end = fight.broke ?? m, sp = j => SPOT[j], tst = (() => { for (let j = a0; j <= end; j++) if (sp(j) != null && Math.abs(sp(j) - fight.k) <= 12.5) return j; return null; })();
+    const kz = (() => { for (let j = Math.max(a0 + 5, tst ?? 0); j <= end; j++) { const r = oiRate(sd_, fight.k, j); if (r != null && r < -.4) return j; } return null; })();
+    const when = {khada: a0, test: tst, kamzor: kz, toota: fight.broke ?? null}, order = ["khada", "test", "kamzor", "toota"];
+    const idx = fight.broke != null ? 3 : kz != null ? 2 : tst != null ? 1 : 0;
+    $("#track").querySelectorAll(".step").forEach((el, i) => { const was = el.className; el.className = "step" + (i < idx ? " done" : i === idx ? " now" + (idx >= 2 ? " bad" : "") : "");
+      el.querySelector("em").textContent = when[order[i]] != null && i <= idx ? HM(when[order[i]]) : "";
+      if (was !== el.className && i === idx && !RM) el.querySelector("i").animate([{transform: "scale(.4)"}, {transform: "scale(1.25)"}], {duration: 500, easing: "cubic-bezier(.34,1.56,.64,1)"}); }); }
+  // ABHI cells
+  let f5 = 0; for (let j = Math.max(0, m - 4); j <= m; j++) f5 += delta[j]; const fuel = Math.round(Math.abs(f5) * 1.9);
+  cell("cFuel", m < 1 ? null : `${f5 < 0 ? "sellers" : "buyers"} ${nf(fuel)}`, Math.min(1, fuel / 1250), f5 < 0 ? COL.dn : COL.up, fuel >= 500 ? "above the bar · real fuel" : "below the bar 500 · thin");
+  let d3 = 0; for (let j = Math.max(0, m - 2); j <= m; j++) d3 += delta[j];
+  const a3 = []; for (let j = 2; j <= m; j++) a3.push(Math.abs(delta[j] + delta[j - 1] + delta[j - 2])); a3.sort((x, y) => x - y); const med = a3.length >= 10 ? Math.max(1, a3[a3.length >> 1]) : null, sp = med ? Math.abs(d3) / med : 0;
+  if (!med) cell("cSpd", null, null, null, "can't see · needs 10 bars for its normal");
+  else cell("cSpd", `${sp.toFixed(1)}× normal ${d3 < 0 ? "▼" : "▲"}`, Math.min(1, sp / 3), d3 < 0 ? COL.dn : COL.up, sp > 1.5 ? "fast" : sp < .7 ? "slow" : "normal pace");
+  if (!sync.length) cell("cSync", null, null, null, REAL ? "BANKNIFTY, SENSEX not in this replay" : "no data");
+  else { const sy = sync[Math.min(sync.length - 1, Math.floor(m / 3))], dn = sy.filter(x => x < 0).length, upn = sy.filter(x => x > 0).length;
+  cell("cSync", dn === 3 ? "all 3 down" : upn === 3 ? "all 3 up" : `${Math.max(dn, upn)} of 3 ${dn >= upn ? "down" : "up"}`, null, null, `N ${["▼","·","▲"][sy[0]+1]}  BN ${["▼","·","▲"][sy[1]+1]}  SX ${["▼","·","▲"][sy[2]+1]}`); }
+  const d2 = vwap[m] - 2 * sd[m], u2 = vwap[m] + 2 * sd[m];
+  const sig = SIGNALS.filter(s => s.m <= m).pop();
+  if (sig) cell("cZone", `${sig.side} ${F(sig.px)} · ${sig.word}`, null, null, `${sig.t} · grade ${sig.grade}${sig.xm != null && sig.xm <= m ? ` · stopped ${sig.x} · ${pts1(sig.pts)}` : " · stop " + F(sig.stop)}`);
+  else cell("cZone", px <= d2 ? "in d2–d3 buy zone" : px >= u2 ? "in u2–u3 sell zone" : "no zone trigger", null, null, `d2 at ${F(d2)} · u2 at ${F(u2)}`);
+  if (REAL) { cell("cDec", null, null, null, "can't see · DECODE not in this replay"); cell("cDin", null, null, null, "can't see · one-sided meter not in this replay");
+    cell("cHealth", `rebuilt till ${REAL.live_from}`, null, null, (REAL.health[1] || "chain backfill, Dext") + (LOADED[DAYKEY].miss.length ? ` · ${LOADED[DAYKEY].miss.length} min missing` : "")); }
+  else {
+  cell("cDec", m >= 365 ? "mila-jula · 3 thak 3 jaari" : m >= 120 ? "leg jaari · 5/7" : "saaf nahi", null, null, m >= 365 ? "leg slowing, not over" : "signs out of 7 · a count");
+  cell("cDin", m >= 45 ? "TREND ▼" : "MIXED", null, null, m >= 45 ? "one-sided bars ▼ · flips ≤ 1" : "not enough bars yet");
+  cell("cHealth", m < 167 ? "2 gaps" : "1 gap", null, null, m < 167 ? "morning backfilled · futures OI needs 30 min" : "morning backfilled · rest live"); }
+  const nt = $("#cNT"); if (m >= 345 && nt.hidden) { nt.hidden = false; if (!RM) nt.animate([{opacity: 0, transform: "translateY(-6px)"}, {opacity: 1, transform: "none"}], {duration: 400, easing: "cubic-bezier(.16,1,.3,1)"}); } else if (m < 345) nt.hidden = true;
+  // WHO AGREES
+  const writers = m >= 230 && m < 240 ? ["mixed · puts covering", "p-mix"] : ["agree ▼ · call writers adding", "p-dn"];
+  const fut = (m >= 365) ? ["against · sellers stopped", "p-up"] : (m >= 255 ? ["agree ▼ · long unwinding", "p-dn"] : ["agree ▼ · sellers", "p-dn"]);
+  const oi = m < 167 ? ["can't see · needs 30 min of OI", "p-q"] : ["agree ▼ · OI ↓ price ↓", "p-dn"];
+  let rows = [["Writers (OI)", writers], ["Option flow", ["can't see · not live yet", "p-q"]], ["Fut flow (Dext)", fut], ["Futures OI", oi]];
+  if (REAL) { const ag = at(AGREE, m), NM = {sides: "Sides", wf7: "Writers", wall_ahead: "Wall ahead", answer: "Push answer", trapped: "Trapped", fut_oi: "Futures OI", flow: "Fut flow (Dext)", sync: "Index sync", fuel: "Fuel", zone: "Zone"};
+    const CL = {with: "p-dn", against: "p-up", flat: "p-mix", blind: "p-q"}, W2 = {with: "saath", against: "khilaaf", flat: "", blind: ""};
+    rows = (ag ? ag[2] : []).slice(0, 7).map(([k, t, st]) => [NM[k] || k, [(W2[st] ? W2[st] + " · " : "") + t, CL[st] || "p-q"]]);
+    if (!rows.length) rows = [["All", ["can't see · not read yet", "p-q"]]]; }
+  const ag = $("#agree"), html = rows.map(([n, [t, c]]) => `<span class="n">${n}</span><span><span class="pill ${c}">${t}</span></span>`).join("");
+  if (ag._h !== html) { const had = !!ag._h; ag._h = html; ag.innerHTML = html; if (had) flash(ag, "x"); }
+  const nA = rows.filter(r => r[1][1] === "p-dn").length, nX = rows.filter(r => r[1][1] === "p-up").length, nB = rows.filter(r => r[1][1] === "p-q").length;
+  setText($("#gAll"), `${nA} agree · ${nX} against · ${nB} blind`);
+  dirty = true;
+  $("#pollT").textContent = "updated " + HM(m); oiButton(); if ($("#oip").classList.contains("open")) renderOI();
+}
+function cell(id, v, meter, col, s) { const el = $("#" + id), vEl = el.querySelector(".v");
+  if (v == null) { el.classList.add("blind"); setText(vEl, "can't see"); setText(el.querySelector(".s"), (s || "needs 5 bars").replace(/^can't see · /, "")); return; }
+  el.classList.remove("blind"); setText(vEl, v); setText(el.querySelector(".s"), s);
+  const i = el.querySelector(".meter i"); if (i && meter != null) { i.style.transform = `scaleX(${meter})`; i.style.background = col; } }
+
+function quotes(px) {
+  tween($("#qF"), px, F); tween($("#qS"), px - BASIS, S); $("#qB").textContent = (BASIS >= 0 ? "+" : "−") + Math.abs(Math.round(BASIS));
+  if (REAL) { $("#qBN").textContent = "can't see"; $("#qSX").textContent = "can't see"; $("#qBN").title = REAL.missing.bnf; $("#qSX").title = REAL.missing.sx; }
+  else { $("#qBN").textContent = nf(65119 + (px - 25985) * 2.5); $("#qSX").textContent = nf(84611 + (px - 25985) * 3.25); }
+  let lo = 1e9, hi = -1e9; for (let m = 0; m <= Math.floor(nowM()); m++) { const b = barAt(m); lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); } $("#qD").textContent = `${nf(hi)}–${F(lo)}`;
+}
+
+/* firing events */
+function fire(e, quiet) {
+  e.fired = true; pinBorn[e.m + e.k] = quiet ? 0 : performance.now();
+  if (quiet) return;
+  addLog(e); if (e.toast) toast(e);
+  if (e.pin && (e.pin.t === "cross" || e.pin.t === "break")) fxRipples.push({m: e.m, p: e.pin.p, t0: performance.now(), col: e.pin.t === "break" ? COL.dn : COL.vw});
+  if (e.pin && e.pin.t === "break") shards(e.m, e.pin.p);
+  if (e.k === "level" && !e.pin) { const px = barAt(e.m).c; fxRipples.push({m: e.m, p: px, t0: performance.now(), col: COL.vw}); }
+  jarvisSay(e);
+}
+function shards(m, p) { if (RM) return; const x = X(m + .5), y = Y(p); if (x < L() || x > R()) return;
+  for (let n = 0; n < 16; n++) { const s = document.createElement("div"); s.className = "shard"; s.style.left = x + "px"; s.style.top = y + "px"; s.style.background = COL.puts; $("#fx").appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 25 + Math.random() * 60;
+    s.animate([{transform: "translate(0,0) rotate(0)", opacity: 1}, {transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${a * 90}deg)`, opacity: 0}], {duration: 900, easing: "cubic-bezier(.2,.8,.2,1)"}).onfinish = () => s.remove(); } }
+
+/* Jarvis drawer */
+const SAID = [];
+function jarvisSay(e) { if (!e.toast && e.k !== "word") return; SAID.push(e); if ($("#drawer").classList.contains("open")) renderDrawer(); }
+function nextLines(m) { if (REAL) { const left = CONDS.filter(c => c.at == null || c.at > m).map(c => "needs: " + c.t); return left.length ? left : ["the day read lists nothing left to change it"]; }
+  if (m < 230) return ["▼ needs 25,508f (25,500s puts) to break", "▲ needs back over 25,546f to stop the leg"];
+  if (m < 330) return ["▼ needs 25,408f (25,400s puts) to break", "▲ needs back over 25,508f"]; return ["▼ needs 25,308f (25,300s puts) to break", "▲ needs back over 25,408f · 2 more signs for a turn"]; }
+function renderDrawer(extra) {
+  const m = Math.floor(nowM()), last = SAID[SAID.length - 1];
+  $("#dSrc").textContent = m < LIVE_FROM ? "BACKFILLED" : "LIVE";
+  let h = `<div class="msg"><div class="h"><span>${HM(m)}</span><span>· the read now</span></div><b>${curWord}</b> · ${$("#wAct").textContent}. ${last ? last.t : ""}<div class="nx">NEXT<br>${nextLines(m).join("<br>")}</div></div>`;
+  h += SAID.slice(-6, -1).reverse().map(e => `<div class="msg"><div class="h"><span>${HM(e.m)}</span><span>· ${KW[e.k]}</span></div>${e.t}</div>`).join("");
+  $("#dbody").innerHTML = (extra || "") + h;
+}
+function openDrawer() { renderDrawer(); $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); setTimeout(() => $("#cin").focus(), 200); }
+function closeAll() { $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); $("#modal").classList.remove("open"); }
+$("#bJar").onclick = openDrawer; $("#bAsk").onclick = openDrawer; $("#dClose").onclick = closeAll; $("#scrim").onclick = closeAll; $("#mClose").onclick = closeAll;
+addEventListener("keydown", e => { if (e.key === "Escape") { closeAll(); document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); } });
+const pastReads = [];
+function dayStory() { openDrawer(); const m = Math.floor(nowM());
+  $("#dbody").insertAdjacentHTML("afterbegin", `<div class="msg" id="ds"><div class="h"><span>${HM(m)}</span><span>· DAY STORY · reading…</span></div><div class="shim"></div><div class="shim" style="width:80%"></div><div class="shim" style="width:60%"></div></div>`);
+  setTimeout(() => { const rows = STORY.filter(c => c.a <= m).map(c => `${HM(c.a)}–${HM(Math.min(c.b, m))} · ${c.kind} ${sg(chPts(c, m))} · ${c.who}, ${c.oi}`).join("<br>")
+      + (REAL ? (lastSnap ? `<br><b>saath mein</b>: ${lastSnap[4].map(x => x.replace(/\s{2,}/g, " ")).join("<br>")}<br><b>abhi</b>: ${lastSnap[2] || ""} · ${$("#condT").textContent}` : "")
+        : `<br><b>saath mein</b>: futures OI fell in every chapter · calls written in every chapter · effort 13.9 then 5.3 pts per 100 lots (absorbed)<br><b>abhi</b>: ${$("#condT").textContent}`);
+    const ds = $("#ds"); if (!ds) return; ds.innerHTML = `<div class="h"><span>${HM(m)}</span><span>· DAY STORY · din ki kahani</span></div>${rows}<div class="nx">changed since last read: ${pastReads.length ? EV.filter(e => e.fired && e.m > T(pastReads[pastReads.length - 1])).length + " new lines" : "first read today"}</div>`;
+    if (!RM) ds.animate([{opacity: .3}, {opacity: 1}], {duration: 300});
+    pastReads.push(HM(m)); $("#past").innerHTML = pastReads.map(t => `<button type="button" class="btn" style="padding:1px 6px">${t}</button>`).join(""); }, RM ? 0 : 900); }
+$("#bStory").onclick = dayStory; $("#dStory").onclick = dayStory;
+$("#cmd").onsubmit = e => { e.preventDefault(); const inp = $("#cin"), s = inp.value.trim(); if (!s) return; let ans, ok = true, mm;
+  if ((mm = s.match(/^line\s+([\d,]+)\s*f?$/i))) { const p = +mm[1].replace(/,/g, ""); userLines.push(p); dirty = true; ans = `<span class="tick"><svg viewBox="0 0 16 16"><path d="M2 8.5l4 4 8-9"/></svg></span> your line ${F(p)} is on the chart`; }
+  else if ((mm = s.match(/^go\s+(\d\d?):(\d\d)$/))) { const m = T(mm[1].padStart(2, "0") + ":" + mm[2]); if (m < 0 || m > nowM()) { ok = false; } else { goTo(m); ans = `chart moved to ${HM(m)} · press abhi to come back`; } }
+  else if (/^why\??$/i.test(s)) ans = REAL ? `${curWord}: ${lastSnap && lastSnap[2] || "the day read has no verdict yet"} · ${at(PA, Math.floor(nowM()))[1]} · VWAP ${vwWord(Math.floor(nowM()))} (day read + the day's swings)`
+      : `${curWord}: price under a falling VWAP, each pullback ends lower (${at(PA, Math.floor(nowM()))[1]}), the floor walls keep breaking.`;
+  else if (/^help$/i.test(s)) ans = "line 25400f · go 13:05 · why? · what next?";
+  else if (/^what next\??$/i.test(s)) ans = nextLines(Math.floor(nowM())).join("<br>");
+  else ok = false;
+  if (!ok) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.placeholder = "not understood · try help"; return; }
+  inp.value = ""; renderDrawer(`<div class="msg you"><div class="h"><span>YOU</span></div>${s}</div><div class="msg"><div class="h"><span>JARVIS</span></div>${ans}</div>`); };
+
+/* popovers + modal */
+function togglePop(id, btn) { const p = $(id), open = !p.classList.contains("open"); document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); if (open) p.classList.add("open"); }
+$("#bMarks").onclick = e => { e.stopPropagation(); togglePop("#marks"); };
+$("#bMore").onclick = e => { e.stopPropagation(); togglePop("#morePop"); };
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); });
+$("#marks").onclick = e => { const b = e.target.closest(".sw[data-ly]"); if (!b) return; const k = b.dataset.ly; LY[k] = LY[k] ? 0 : 1; b.classList.toggle("on", !!LY[k]); dirty = true; };
+$("#swVoice").onclick = e => { voice = !voice; e.target.classList.toggle("on", voice); };
+function modal(html) { $("#mbody").innerHTML = html; $("#modal").classList.add("open"); $("#scrim").classList.add("open"); document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); }
+$("#mWalk").onclick = () => modal(`<h2>Walk me through the day</h2><p>Same walk as today's page: it opens over the chart, steps through the moments that mattered (⏮ ❚❚ ⏭), speaks each one, and moves this chart to each moment. Not rebuilt in this mockup.</p>`);
+$("#mAI").onclick = () => modal(`<h2>Jarvis · his brain</h2><table><tr><td>in use</td><td>your cloud AI · reads only, never trades</td></tr><tr><td>also</td><td>local model on the PS4</td></tr><tr><td>add</td><td>+ Add an AI (paste a key, same as today's page; not in this mockup)</td></tr></table>`);
+$("#mRev").onclick = () => REAL ? modal(`<h2>Shaam ka review · ${REAL.day} <small style="color:var(--mut)">real day · her plan as it wrote it</small></h2><table>`
+  + SIGNALS.map(s => `<tr><td>${s.t}</td><td>${s.side} ${F(s.px)} · grade ${s.grade} · plan: <b>${s.word}</b> · stop ${F(s.stop)}${s.x ? ` · stopped ${s.x} · ${pts1(s.pts)} pts (best +${s.best})` : ""}</td></tr>`).join("")
+  + `<tr><td>coverage</td><td>${(REAL.health || []).join(" · ")}</td></tr></table>`) : modal(`<h2>Shaam ka review · 23 Nov <small style="color:var(--mut)">expiry day · nothing becomes a rule</small></h2><table>
+  <tr><td>walls</td><td>25,600s puts toota 10:12 · 25,500s puts toota 13:05 · 25,400s puts toota 14:45 · 25,300s puts held to close</td></tr>
+  <tr><td>zone</td><td>your d2–d3 / u2–u3 triggers and what Jarvis said: same tables as today's page</td></tr>
+  <tr><td>fuel runs</td><td>sellers −2,570 lots 09:15–09:33 · the rest in the log</td></tr>
+  <tr><td>top / bottom</td><td>15:20 first sign against the down-leg · 1 of 3 · not a turn</td></tr>
+  <tr><td>coverage</td><td>09:15–11:32 backfilled (flow Dext, chain Upstox) · option flow blind all day</td></tr></table>`);
+
+/* sim controls */
+function setPaused(p) { paused = p; $("#bPlay").textContent = p ? "▶ play" : "❚❚ pause"; $("#clk").classList.toggle("paused", p); }
+$("#bPlay").onclick = () => { if (simT >= N - .01) restart(); setPaused(!paused); };
+$("#spd").onclick = e => { const b = e.target.closest("button"); if (!b) return; speed = +b.dataset.s; $("#spd").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+$("#tf").onclick = e => { const b = e.target.closest("button"); if (!b) return; mode = +b.dataset.m; $("#tfLab").textContent = mode + "-min"; $("#tf").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); dirty = true; };
+function entrance() { const app = $("#app"); holdUntil = performance.now() + (RM ? 0 : 1600); app.classList.remove("entered"); void app.offsetWidth; app.classList.add("entered");
+  document.querySelectorAll(".drawer,.modal").forEach(() => 0);
+  if (RM) { reveal = 1; return; } reveal = 0; const t0 = performance.now(); const go = t => { reveal = Math.min(1, (t - t0 - 350) / 900); reveal = reveal < 0 ? 0 : 1 - Math.pow(1 - reveal, 3); dirty = true; if (reveal < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+$("#bAgain").onclick = entrance;
+function restart(from = START) { simT = from; lastNow = from; lastSnap = undefined; if (REAL) { put(STORY, []); put(CONDS, []); } for (const k in chBorn) delete chBorn[k]; lastMin = -1; curWord = null; SAID.length = 0; EV.forEach(e => e.fired = false); userLines.length = 0;
+  EV.forEach(e => { if (e.m <= from) fire(e, true); }); renderLog(); const s = from < 30 ? 75 : 150; setView(   /* from the open: a tighter window, so the first walls and candles are easy to see */from + rightGap(s) - s, from + rightGap(s)); follow = true; ui.follow(); poll(Math.floor(simT)); quotes(barAt(Math.floor(simT)).c); }
+$("#bDay").onclick = () => { restart(LATE); setPaused(false); };
+$("#bDay0").onclick = () => { restart(0); setPaused(false); document.querySelectorAll(".pop.open").forEach(x => x.classList.remove("open")); };
+$("#kh").onclick = e => { const b = e.target.closest("button"); if (!b) return; kahani = b.dataset.k; $("#kh").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); STORY.forEach((c, i) => chBorn[i] = performance.now() - (RM ? 1e4 : 0)); dirty = true; };
+
+/* ================= the loop ================= */
+let tPrev = performance.now(), lastQ = 0, holdUntil = 0;   // the sim waits for the entrance to finish
+function frame(ts) {
+  const dt = Math.min(.05, (ts - tPrev) / 1000); tPrev = ts;
+  if (!paused && simT < N - .001 && ts > holdUntil) { simT = Math.min(N - .001, simT + dt * speed); dirty = true;
+    if (simT >= N - .001) setPaused(true); }
+  const now = nowM();
+  if (follow && now !== lastNow && !V.spring) { const d = now + rightGap(V.b - V.a) - V.b; if (d > 0) { V.a += d; V.b += d; V.ta += d; V.tb += d; } }   // move only when "now" needs the room
+  lastNow = now;
+  if (V.spring) { const k = 180, c = 26; for (const [p, v, t] of [["a", "va", "ta"], ["b", "vb", "tb"]]) { const f = -k * (V[p] - V[t]) - c * V[v]; V[v] += f * dt; V[p] += V[v] * dt; }
+    if (Math.abs(V.a - V.ta) + Math.abs(V.b - V.tb) < .02 && Math.abs(V.va) + Math.abs(V.vb) < .05) { V.a = V.ta; V.b = V.tb; V.spring = false; } dirty = true; }
+  const m = Math.floor(now);
+  if (m !== lastMin) { for (const e of EV) if (!e.fired && e.m <= m) fire(e); lastMin = m; poll(m); }
+  if (ts - lastQ > 250) { lastQ = ts; $("#clock").textContent = HM(now) + ":" + String(Math.floor((now % 1) * 60)).padStart(2, "0"); quotes(barAt(m).c); if (!follow) ui.follow(); }
+  requestAnimationFrame(frame);   // first, so one bad frame can never stop the loop
+  if (dirty) { dirty = false; draw(ts); drawNav(); }
+}
+MONO = getComputedStyle(document.body).getPropertyValue("--mono") || "monospace";
+new ResizeObserver(resize).observe(stage); resize();
+restart(); entrance(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

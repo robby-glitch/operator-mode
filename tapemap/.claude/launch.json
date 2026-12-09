@@ -1,0 +1,42 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tapemap-live",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "server.py",
+        "live",
+        "8767"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "tapemap-live-8765",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "server.py",
+        "live",
+        "8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "tapemap-v2",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--dir",
+        "ui-v2",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "mockups",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8799", "--bind", "127.0.0.1", "--directory", "docs/mockups"],
+      "port": 8799
+    }
+  ]
+}

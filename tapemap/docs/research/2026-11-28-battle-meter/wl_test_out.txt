@@ -1,0 +1,38 @@
+held-out days 16: 10-01, 10-06, 10-08, 10-12, 10-16, 10-22, 10-26, 10-29, 11-02, 11-04, 11-12, 11-16, 11-18, 11-20, 11-25, 11-27
+plan signals 61; no outcome 5; could not build: none
+
+== NOT EXPIRY: 13 days with signals | all  53 signals, 14 up / 39 down, sum    -14.4, without best 1   -229.5, without best 3   -614.9
+  TURN       25 signals, 8 up / 17 down, sum   +426.5, without best 1   +211.4, without best 3   -157.5
+      FUEL       9 signals, 3 up / 6 down, sum   +129.2, without best 1    -56.4, without best 3   -264.1
+      paid      10 signals, 2 up / 8 down, sum    +65.8, without best 1   -117.5, without best 3   -221.2
+      fuel n/a   6 signals, 3 up / 3 down, sum   +231.5, without best 1    +16.4, without best 3   -140.1
+  ROTATION    8 signals, 5 up / 3 down, sum   +279.0, without best 1    +79.2, without best 3   -100.1
+      FUEL       2 signals, 0 up / 2 down, sum    -97.2, without best 1    -55.1, without best 3     +0.0
+      paid       3 signals, 3 up / 0 down, sum   +126.7, without best 1    +58.2, without best 3     +0.0
+      fuel n/a   3 signals, 2 up / 1 down, sum   +249.5, without best 1    +49.7, without best 3     +0.0
+  NO TARGET  20 signals, 1 up / 19 down, sum   -719.9, without best 1   -791.4, without best 3   -755.3
+      FUEL       7 signals, 1 up / 6 down, sum   -204.2, without best 1   -275.7, without best 3   -225.9
+      paid      12 signals, 0 up / 12 down, sum   -437.4, without best 1   -420.2, without best 3   -376.9
+      fuel n/a   1 signals, 0 up / 1 down, sum    -78.3, without best 1     +0.0, without best 3     +0.0
+    2026-10-01: SELL 10:42 TURN +185.6 (best 348.4) | SELL 10:15 TURN +173.0 (best 335.8) | BUY 09:30 TURN -38.4 (best 58.4) | BUY 13:03 NO TARGET -79.9 (best 38.1)
+    2026-10-08: BUY 12:45 TURN -23.2 (best 19.4) | BUY 12:30 TURN -26.9 (best 0.0) | BUY 09:51 TURN -34.4 (best 29.1) | BUY 11:33 TURN -37.6 (best 10.3) | BUY 09:33 TURN -38.0 (best 9.0) | BUY 10:48 TURN -40.0 (best 5.0)
+    2026-10-22: BUY 09:39 ROTATION +110.8 (best 215.0) | BUY 09:30 TURN +106.3 (best 210.5) | SELL 11:21 ROTATION +52.7 (best 165.7) | SELL 10:45 NO TARGET -58.2 (best 35.0) | SELL 09:36 ROTATION -61.1 (best 10.0) | SELL 10:03 NO TARGET -78.3 (best 20.7)
+    2026-10-26: BUY 09:30 TURN +215.1 (best 255.9) | SELL 10:39 NO TARGET -74.2 (best 97.0)
+    2026-10-29: SELL 14:42 TURN -22.3 (best 7.2) | SELL 10:51 NO TARGET -27.9 (best 64.9) | SELL 09:45 TURN -29.5 (best 26.0) | SELL 09:33 TURN -33.5 (best 3.1)
+    2026-11-02: BUY 13:45 ROTATION +68.5 (best 96.5) | SELL 10:00 NO TARGET -24.4 (best 30.1) | BUY 13:21 ROTATION -55.1 (best 0.0)
+    2026-11-04: BUY 12:24 TURN +183.3 (best 196.1) | BUY 12:03 TURN -27.3 (best 5.5) | BUY 11:15 TURN -60.0 (best 38.9)
+    2026-11-12: SELL 10:09 TURN +126.0 (best 167.0) | BUY 12:21 TURN -31.8 (best 15.1)
+    2026-11-16: SELL 10:03 NO TARGET +71.5 (best 119.8) | BUY 14:18 ROTATION +5.5 (best 30.0) | BUY 11:00 ROTATION -42.1 (best 71.0) | BUY 09:33 TURN -55.7 (best 80.0)
+    2026-11-18: SELL 09:30 TURN +50.2 (best 150.2) | BUY 13:21 TURN +34.7 (best 78.7) | BUY 12:57 TURN -29.2 (best 10.0) | BUY 09:33 TURN -46.0 (best 6.6) | BUY 09:54 TURN -73.9 (best 32.0)
+    2026-11-20: SELL 12:21 NO TARGET -18.9 (best 0.0) | SELL 11:51 NO TARGET -31.0 (best 0.0) | SELL 11:00 NO TARGET -40.2 (best 37.4) | SELL 10:06 NO TARGET -60.7 (best 12.0)
+    2026-11-25: SELL 11:15 NO TARGET -17.2 (best 0.3) | SELL 10:03 NO TARGET -28.8 (best 45.0) | SELL 11:27 NO TARGET -35.0 (best 15.0) | SELL 09:39 NO TARGET -51.0 (best 24.0)
+    2026-11-27: SELL 10:18 ROTATION +199.8 (best 205.0) | BUY 10:00 NO TARGET -24.8 (best 54.0) | BUY 09:33 NO TARGET -25.0 (best 45.0) | BUY 11:06 NO TARGET -33.2 (best 16.0) | BUY 10:45 NO TARGET -40.0 (best 9.3) | BUY 11:39 NO TARGET -42.7 (best 37.5)
+  days with a winner: biggest winner is a TURN on 5, not on 4
+
+== EXPIRY (apart, used for nothing): 1 days with signals | all   3 signals, 1 up / 2 down, sum    -17.2, without best 1    -54.9, without best 3     +0.0
+  TURN        3 signals, 1 up / 2 down, sum    -17.2, without best 1    -54.9, without best 3     +0.0
+      paid       3 signals, 1 up / 2 down, sum    -17.2, without best 1    -54.9, without best 3     +0.0
+  ROTATION    0 signals, 0 up / 0 down, sum     +0.0, without best 1     +0.0, without best 3     +0.0
+  NO TARGET   0 signals, 0 up / 0 down, sum     +0.0, without best 1     +0.0, without best 3     +0.0
+    2026-10-06: SELL 12:57 TURN +37.7 (best 42.0) | SELL 09:45 TURN -23.6 (best 0.1) | SELL 10:06 TURN -31.3 (best 37.8)
+  days with a winner: biggest winner is a TURN on 1, not on 0

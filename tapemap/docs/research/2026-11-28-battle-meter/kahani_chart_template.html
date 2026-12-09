@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart read 2 Dec</title>
+<style>
+  :root {
+    --bg: #f3f4f1; --card: #ffffff; --ink: #14181d; --mut: #5d6672; --line: #dfe2dc; --grid: #eceee9;
+    --buy: #0b7a43; --buybg: #e4f4ea; --sell: #b3261e; --sellbg: #fbe9e7; --neu: #5d6672; --neubg: #eef0ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  .page { padding: 18px 16px 36px; max-width: 1480px; margin: 0 auto; }
+  h1 { font: 600 20px/1.2 "Barlow Condensed", "Segoe UI", sans-serif; letter-spacing: .02em; margin: 0 0 4px; }
+  p { margin: 0 0 10px; color: var(--mut); max-width: 900px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 10px 0 12px; }
+  .row button { font: 600 13px "IBM Plex Mono", Consolas, monospace; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .row button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mut); }
+  .key i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  svg { display: block; min-width: 1380px; width: 100%; height: auto; font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  table { border-collapse: collapse; background: var(--card); border: 1px solid var(--line); margin: 0 0 12px; }
+  td, th { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  th { color: var(--mut); font-weight: 600; }
+  td.n { font-family: "IBM Plex Mono", Consolas, monospace; }
+  .note { font-size: 12px; color: var(--mut); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>THE READ ON THE CHART · 2 Dec · NIFTY, SENSEX and BANKNIFTY futures, 3-min</h1>
+  <p>The story up to 13:20, on today's candles. Where something happened, the candle is highlighted and a bubble says what it means. NIFTY is the candles. <b style="color:#6a3fc4">SENSEX</b> and <b style="color:#c26a00">BANKNIFTY</b> are the two lines, drawn by their percent move from their own open, so equal moves sit at equal height. After 13:20 the candles are faded: that part is not read yet.</p>
+  <div class="row">
+    <button id="b0" class="on">CHAPTERS AND SIGNALS</button><button id="b1">EVERYTHING</button>
+    <span class="key"><i style="background:var(--buybg);border-color:var(--buy)"></i>buyers won</span>
+    <span class="key"><i style="background:var(--sellbg);border-color:var(--sell)"></i>sellers won</span>
+    <span class="key"><i style="background:var(--neubg);border-color:var(--neu)"></i>nothing decided</span>
+    <span class="key"><i style="background:#fff;border-color:var(--ink);border-style:dashed"></i>a plan signal</span>
+    <span class="key"><i style="background:#fff;border-color:var(--neu);border-style:dotted"></i>after the story</span>
+  </div>
+  <table id="sync"></table>
+  <div class="wrap"><svg id="chart" viewBox="0 0 1400 1030" role="img" aria-label="NIFTY, SENSEX and BANKNIFTY futures 3-minute charts for 2 December with labelled reads"></svg></div>
+  <p class="note">Candles, VWAP and the 2σ–3σ bands are today's recorded 3-minute futures bars, 09:15 to 15:40. The price scale is NIFTY's; the SENSEX and BANKNIFTY lines are their closes as a percent move from their own open. BANKNIFTY's recorded futures start at 09:18, so its line is measured from the 09:18 open. Times on the chart are bar-open times; a bubble's time is when the read happened. Levels are futures (f) unless they name a strike. The labels were written by hand from the 13:20 read, the same 21 lines as the storyboard float; no detector made them. Display only: nothing here places or suggests an order.</p>
+</div>
+<script>
+/*DATA*/
+// t, side (b buyers / s sellers / n neutral), bubble above or below, chapter?, what happened, what it means, plan signal, Hinglish chip, after the story?
+const EV = [
+  ["09:15", "s", "above", 1, "Opens under yesterday's low 25,966f", "Yesterday's longs out, new shorts in", null, "PDL ke neeche khula"],
+  ["09:20", "s", "below", 0, "Call writers build a lid at 25,700s–25,800s", "A lid over the open", null, "CE likh rahe 25,700s"],
+  ["09:33", "n", "below", 0, "BUY 25,778f", "First signal of the day. Stopped −27 at 09:54", "TAKE", "stop 25,751f"],
+  ["09:34", "b", "below", 0, "Sellers hit into the 25,700s put wall", "Absorbed for now: the wall holds", null, "TIKI"],
+  ["09:54", "s", "above", 0, "Biggest sell minute of the morning", "Big seller at 25,748f. The buy is stopped", null, "bada print"],
+  ["10:00", "s", "above", 1, "A whole 15-min candle under the first-15 low", "Sellers hold the range: no buys from below", null, "first-15 TOOTA ▼"],
+  ["10:15", "s", "below", 0, "Call writers move down to 25,600s", "The lid comes down; the floor walks away", null, "CE likh rahe 25,600s"],
+  ["10:24", "n", "above", 0, "BUY 25,739f", "Against sellers who hold the first-15", "SKIP", "Plan A: stopped −35"],
+  ["10:44", "s", "above", 0, "The 25,600s put wall breaks", "Big seller at 25,686f. Longs dump", null, "TOOT · bada print"],
+  ["10:51", "b", "below", 1, "Buyers hit at the low 25,659f", "The leg stops. The 10:45 seller is under water", null, "din ka low"],
+  ["10:54", "n", "above", 0, "BUY 25,695f", "At the low, but the first-15 is still the sellers'", "SKIP", "Plan A: liya"],
+  ["11:05", "b", "below", 0, "Put writers lay 25,500–25,600s", "A floor is built under the low", null, "PE likh rahe"],
+  ["11:42", "s", "above", 0, "Buyers push into the 25,700s CE: no answer", "Lower high 25,754f. Sellers still own the leg", null, "LH · NAHI"],
+  ["12:05", "n", "below", 0, "All three make a new low on spot", "NIFTY fut holds 25,662f: a higher low", null, "fut HL · spot LL"],
+  ["12:15", "s", "above", 0, "Fresh shorts in size at the floor", "Late shorts. The 25,500s put writers don't run", null, "naye short"],
+  ["12:17", "b", "below", 1, "The day's biggest minute: buyers", "Big buyer at 25,696f. The floor holds", null, "din ka sabse bada minute"],
+  ["12:42", "b", "below", 0, "Call writers cover, put writers write", "The writers turn: shorts covering", null, "CE bhage · PE likh rahe"],
+  ["12:46", "b", "above", 0, "Buyers pay up through VWAP", "25,771f. They get price", null, "25,700s CE deewar"],
+  ["13:05", "b", "above", 1, "First 3-min close above VWAP", "VWAP back with buyers", null, "VWAP wapas"],
+  ["13:11", "b", "above", 1, "The 11:42 lower high breaks", "TREND ▼ → RANGE. The 12:15 shorts are trapped", null, "LH toota"],
+  ["13:17", "b", "below", 0, "The floor moves up under price", "All three at their best since 11:00", null, "3 index saath"],
+  ["13:35", "n", "above", 0, "After the story: a 3-min close under VWAP", "Half the wrong-if. Call writers kept covering (25,600 CE 64→57L)", null, "aadha wrong-if", 1],
+];
+const LEVELS = [["First-15 low 25,762f", 25762], ["25,700s CE wall ≈25,820f", 25820]];
+const STORY_END = "13:20";
+const COL = { b: ["#0b7a43", "#e4f4ea"], s: ["#b3261e", "#fbe9e7"], n: ["#5d6672", "#eef0ec"] };
+const M = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const PL = 14, PR = 1318, BW = 172, PITCH = 98, GAP = 8;        // PITCH > the tallest bubble (92)
+const T0 = M(BARS[0].t), n = Math.round((M(BARS[BARS.length - 1].t) - T0) / 3) + 1, step = (PR - PL) / n, cw = Math.max(4, step * 0.62);
+const XI = t => Math.min(n - 1, Math.max(0, Math.floor((M(t) - T0) / 3))), X = i => PL + step * (i + 0.5);
+const PAN = [
+  { name: "NIFTY fut", key: "NIFTY", bars: BARS, top: 314, bot: 708, grid: 50 },
+  { name: "SENSEX fut", key: "SENSEX", bars: SX, col: "#6a3fc4" },
+  { name: "BANKNIFTY fut", key: "BANKNIFTY", bars: BN, col: "#c26a00" },
+];
+const BOT = 708;
+// one canvas: the other two are drawn as lines at the same PERCENT move from their own open as NIFTY's price scale
+const MAP = (q, v) => BARS[0].o * (v / q.bars[0].o);
+PAN.forEach(p => {
+  const l = Math.min(...p.bars.map(b => b.l)), h = Math.max(...p.bars.map(b => b.h)), pad = (h - l) * 0.05;
+  p.lo = l - pad; p.hi = h + pad; p.Y = v => p.bot - (v - p.lo) / (p.hi - p.lo) * (p.bot - p.top);
+  const am = p.bars.filter(b => b.t < "11:30"); p.low1 = am.reduce((a, b) => b.l < a.l ? b : a);
+  const md = p.bars.filter(b => b.t >= "11:30" && b.t < "12:30"); p.low2 = md.reduce((a, b) => b.l < a.l ? b : a);
+  p.ll = p.low2.l < p.low1.l;
+  p.rec = p.bars.find(b => b.t > p.low2.t && b.c > b.vw);
+});
+{ const p = PAN[0], all = [p.lo, p.hi, ...PAN.slice(1).flatMap(q => q.bars.map(b => MAP(q, b.c)))]; p.lo = Math.min(...all) - 6; p.hi = Math.max(...all) + 6; }
+const tags = p => [[p.low1, "low " + p.low1.t, "l"], [p.low2, (p.ll ? "lower low " : "higher low ") + p.low2.t, "l"], [p.rec, p.rec ? "VWAP back " + p.rec.t : "", "h"]];
+function overlay() {
+  const p0 = PAN[0];
+  return PAN.slice(1).map(q => {
+    const pts = q.bars.map(b => [X(XI(b.t)), p0.Y(MAP(q, b.c))]), last = pts[pts.length - 1];
+    let s = `<polyline fill="none" stroke="${q.col}" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(a => a.join(",")).join(" ")}"/>`
+      + `<text x="${last[0] - 4}" y="${last[1] - 9}" font-size="12" font-weight="700" text-anchor="end" fill="${q.col}" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">${q.name.replace(" fut", "")}</text>`;
+    tags(q).forEach(([b, w, k]) => {
+      if (!b) return;
+      const x = X(XI(b.t)), y = p0.Y(MAP(q, b.c));
+      s += `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="${q.col}" stroke-width="2.2"/><text x="${x}" y="${k === "h" ? y - 9 : y + 17}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${q.col}" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">${w}</text>`;
+    });
+    return s;
+  }).join("");
+}
+const fmt = v => v.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+document.getElementById("sync").innerHTML = `<tr><th>Did they move together?</th><th>Leg low (fut)</th><th>Second low, 11:30–12:30 (fut)</th><th>Spot: second low vs the first</th><th>First 3-min close above own VWAP after it</th></tr>` +
+  PAN.map(p => { const sp = SPOT[p.key]; return `<tr><td>${p.name}</td><td class="n">${p.low1.t} · ${fmt(p.low1.l)}f</td><td class="n">${p.low2.t} · ${fmt(p.low2.l)}f · ${p.ll ? "LOWER" : "HIGHER"}</td><td class="n">${sp[1][1]} · ${fmt(sp[1][0])} · ${sp[1][0] < sp[0][0] ? "LOWER" : "HIGHER"} than ${sp[0][1]}</td><td class="n">${p.rec ? p.rec.t + " · " + fmt(p.rec.c) + "f" : "none"}</td></tr>`; }).join("");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function wrap(s, max) { const out = []; let cur = ""; for (const w of s.split(" ")) { if ((cur + " " + w).trim().length > max) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); } if (cur) out.push(cur); return out; }
+function place(list) {
+  const right = [-1e9, -1e9, -1e9];
+  list.sort((a, b) => a.x - b.x).forEach(e => {
+    let left = Math.min(Math.max(e.x - BW / 2, PL), PR - BW), k = right.findIndex(r => r + GAP <= left);
+    if (k < 0) { k = right.indexOf(Math.min(...right)); left = Math.min(right[k] + GAP, PR - BW); }
+    e.bx = left; e.lane = k; right[k] = left + BW;
+  });
+}
+function panel(p, k) {
+  const Y = p.Y; let s = `<defs><clipPath id="cp${k}"><rect x="${PL}" y="${p.top}" width="${PR - PL}" height="${p.bot - p.top}"/></clipPath></defs>`;
+  s += `<rect x="${PL}" y="${p.top}" width="${PR - PL}" height="${p.bot - p.top}" fill="#fcfcfb" stroke="#dfe2dc"/>`;
+  for (let v = Math.ceil(p.lo / p.grid) * p.grid; v < p.hi; v += p.grid) s += `<line x1="${PL}" x2="${PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceee9"/><text x="${PR + 8}" y="${Y(v) + 4}" font-size="11" fill="#5d6672" font-family="Consolas, monospace">${v.toLocaleString("en-IN")}</text>`;
+  for (let i = 0; i < n; i++) if ((T0 + 3 * i) % 30 === 0) s += `<line x1="${X(i)}" x2="${X(i)}" y1="${p.top}" y2="${p.bot}" stroke="#eceee9"/>`;
+  const band = (a, c, fill) => { const pts = p.bars.map(b => b[a] == null ? null : [X(XI(b.t)), Y(b[a]), Y(b[c])]).filter(Boolean); return pts.length < 2 ? "" : `<polygon clip-path="url(#cp${k})" fill="${fill}" points="${pts.map(q => q[0] + "," + q[1]).join(" ")} ${pts.slice().reverse().map(q => q[0] + "," + q[2]).join(" ")}"/>`; };
+  s += band("u2", "u3", "rgba(179,38,30,.10)") + band("d2", "d3", "rgba(11,122,67,.10)");
+  if (k === 0) LEVELS.forEach(([name, v]) => { if (v > p.lo && v < p.hi) s += `<line x1="${PL}" x2="${PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#8a7fb8" stroke-dasharray="5 4"/><text x="${PL + 6}" y="${Y(v) - 4}" font-size="11" fill="#5b3fb0">${esc(name)}</text>`; });
+  s += `<polyline clip-path="url(#cp${k})" fill="none" stroke="#1f4fd8" stroke-width="1.5" points="${p.bars.filter(b => b.vw != null).map(b => X(XI(b.t)) + "," + Y(b.vw)).join(" ")}"/>`;
+  return s;
+}
+function candles(p) {
+  const Y = p.Y; let s = "";
+  p.bars.forEach(b => { const c = b.c >= b.o ? "#2e9e63" : "#d0564d", x = X(XI(b.t)), y0 = Y(Math.max(b.o, b.c)), y1 = Y(Math.min(b.o, b.c));
+    s += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}"/><rect x="${x - cw / 2}" y="${y0}" width="${cw}" height="${Math.max(1, y1 - y0)}" fill="${c}"/>`; });
+  const tag = (b, txt, up) => { const x = X(XI(b.t)), y = up ? Y(b.h) - 6 : Y(b.l) + 14; return `<text x="${x}" y="${y}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#14181d" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">${txt}</text>`; };
+  tags(p).forEach(([b, w, k]) => { if (b) s += tag(b, w, k === "h"); });
+  s += `<text x="${PL + 8}" y="${p.top + 15}" font-size="12" font-weight="700" fill="#14181d" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">${p.name}</text>`;
+  return s;
+}
+function fade(p) {   // the part of the day the story has not read yet
+  const x = X(XI(STORY_END)) + step / 2;
+  return `<rect x="${x}" y="${p.top}" width="${PR - x}" height="${p.bot - p.top}" fill="#fcfcfb" fill-opacity=".62"/>`
+    + `<line x1="${x}" x2="${x}" y1="${p.top}" y2="${p.bot}" stroke="#14181d" stroke-dasharray="4 3"/>`
+    + `<text x="${x + 6}" y="${p.top + 15}" font-size="11.5" font-weight="700" fill="#14181d">story to ${STORY_END}</text><text x="${x + 6}" y="${p.top + 29}" font-size="11" fill="#5d6672">after this: not read yet</text>`;
+}
+function draw(all) {
+  const N0 = PAN[0];
+  const evs = EV.filter(e => all || e[3] || e[6] || e[8]).map(e => {
+    const i = XI(e[0]), bar = BARS[Math.min(i, BARS.length - 1)], tl = wrap(e[4], 26), rl = wrap(e[5], 29);
+    return { t: e[0], side: e[1], pos: e[2], chap: e[3], tl, rl, sig: e[6], chip: e[7], after: e[8], i, x: X(i), bar, h: 12 + 14 * tl.length + 13 * rl.length + 13 + (e[7] ? 13 : 0) };
+  });
+  place(evs.filter(e => e.pos === "above")); place(evs.filter(e => e.pos === "below"));
+  let s = panel(PAN[0], 0);
+  for (let i = 0; i < n; i++) if ((T0 + 3 * i) % 30 === 0) { const m = T0 + 3 * i; s += `<text x="${X(i)}" y="${BOT + 14}" font-size="11" fill="#5d6672" text-anchor="middle" font-family="Consolas, monospace">${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}</text>`; }
+  evs.forEach(e => { const [st, bg] = COL[e.side];
+    s += `<line x1="${e.x}" x2="${e.x}" y1="${N0.bot}" y2="${BOT}" stroke="${st}" stroke-opacity=".38" stroke-dasharray="3 3"/>`;
+    s += `<rect x="${e.x - cw / 2 - 4}" y="${N0.Y(e.bar.h) - 5}" width="${cw + 8}" height="${N0.Y(e.bar.l) - N0.Y(e.bar.h) + 10}" rx="5" fill="${bg}" stroke="${st}" stroke-width="1.4"/>`; });
+  s += overlay() + candles(PAN[0]) + fade(PAN[0]);
+  evs.forEach(e => {
+    const [st, bg] = COL[e.side], up = e.pos === "above";
+    const by = up ? N0.top - 12 - e.lane * PITCH - e.h : BOT + 26 + e.lane * PITCH;
+    const ax = e.x, ay = up ? N0.Y(e.bar.h) - 7 : N0.Y(e.bar.l) + 7, tx = Math.min(Math.max(ax, e.bx + 12), e.bx + BW - 12), ty = up ? by + e.h : by;
+    s += up ? `<polyline fill="none" stroke="${st}" stroke-width="1.2" points="${ax},${ay} ${tx},${ty}"/>`
+            : `<polyline fill="none" stroke="${st}" stroke-width="1.2" points="${ax},${ay} ${ax},${N0.bot}"/><polyline fill="none" stroke="${st}" stroke-width="1.2" points="${ax},${BOT} ${ax},${BOT + 18} ${tx},${ty}"/>`;
+    s += `<circle cx="${ax}" cy="${ay}" r="2.6" fill="${st}"/>`;
+    const fill = e.sig || e.after ? "#ffffff" : bg, edge = e.sig ? "#14181d" : st, dash = e.sig ? 'stroke-dasharray="5 3"' : e.after ? 'stroke-dasharray="2 3"' : "";
+    s += `<rect x="${e.bx}" y="${by}" width="${BW}" height="${e.h}" rx="7" fill="${fill}" stroke="${edge}" stroke-width="${e.chap ? 2 : 1.2}" ${dash}/>`;
+    let y = by + 15;
+    s += `<text x="${e.bx + 9}" y="${y}" font-size="10.5" fill="#5d6672" font-family="Consolas, monospace">${e.t}${e.chap ? " · CHAPTER" : ""}</text>`;
+    if (e.sig) s += `<rect x="${e.bx + BW - 46}" y="${by + 5}" width="38" height="15" rx="3" fill="${e.sig === "TAKE" ? "#e4f4ea" : "#fbe9e7"}"/><text x="${e.bx + BW - 27}" y="${by + 16}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${e.sig === "TAKE" ? "#0b7a43" : "#b3261e"}" font-family="Consolas, monospace">${e.sig}</text>`;
+    e.tl.forEach(l => { y += 14; s += `<text x="${e.bx + 9}" y="${y}" font-size="12" font-weight="700" fill="#14181d">${esc(l)}</text>`; });
+    e.rl.forEach(l => { y += 13; s += `<text x="${e.bx + 9}" y="${y}" font-size="11.5" fill="#3d4650">${esc(l)}</text>`; });
+    if (e.chip) { y += 13; s += `<text x="${e.bx + 9}" y="${y}" font-size="10.5" font-style="italic" fill="${st}">${esc(e.chip)}</text>`; }
+  });
+  document.getElementById("chart").innerHTML = s;
+  document.getElementById("b0").classList.toggle("on", !all); document.getElementById("b1").classList.toggle("on", all);
+}
+document.getElementById("b0").onclick = () => draw(false);
+document.getElementById("b1").onclick = () => draw(true);
+draw(false);
+</script>
+</body>
+</html>

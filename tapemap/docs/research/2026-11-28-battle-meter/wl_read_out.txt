@@ -1,0 +1,277 @@
+days 34 | signals with an outcome: 114 not expiry, 22 expiry (apart) | my alone differs from the plan's on 0 signals
+ALL not-expiry signals alone: 114, 33 up / 81 down, sum +444.9
+
+A1  F15: her first-15 skip met?
+  no                      71 signals, 22 up / 49 down, sum  +1161.2, biggest  +383.8
+  yes                     43 signals, 11 up / 32 down, sum   -716.3, biggest  +176.7
+
+A2  STRUCT: pullback held, then a new extreme?
+  no                      46 signals, 13 up / 33 down, sum   +818.3, biggest  +383.8
+  yes                     68 signals, 20 up / 48 down, sum   -373.4, biggest  +185.6
+
+A3  F15 x STRUCT
+  F15 no / STRUCT no      42 signals, 12 up / 30 down, sum   +928.7, biggest  +383.8
+  F15 no / STRUCT yes     29 signals, 10 up / 19 down, sum   +232.5, biggest  +185.6
+  F15 yes / STRUCT no      4 signals,  1 up /  3 down, sum   -110.4, biggest   +36.7   (too few)
+  F15 yes / STRUCT yes    39 signals, 10 up / 29 down, sum   -605.9, biggest  +176.7
+
+A4  ALL3: all three indices at new extremes?
+  n/a                     15 signals,  5 up / 10 down, sum   +504.9, biggest  +332.1
+  no                      51 signals, 14 up / 37 down, sum   -474.0, biggest  +185.6
+  yes                     48 signals, 14 up / 34 down, sum   +414.0, biggest  +383.8
+
+A5  WRITERS one-sided for the push (on record to 9 Nov)?
+  n/a                     39 signals, 12 up / 27 down, sum   +294.5, biggest  +332.1
+  no                      54 signals, 16 up / 38 down, sum   +597.3, biggest  +383.8
+  yes                     21 signals,  5 up / 16 down, sum   -446.9, biggest  +178.7
+
+A6  PRIOR same-side signal stopped: how?
+  FAST                    45 signals, 10 up / 35 down, sum   -710.1, biggest  +183.3
+  SLOW                    22 signals,  8 up / 14 down, sum   +105.0, biggest  +178.7
+  none                    47 signals, 15 up / 32 down, sum  +1050.0, biggest  +383.8
+
+A7  pieces met out of F15 / STRUCT / ALL3
+  0                       28 signals,  6 up / 22 down, sum   +161.2, biggest  +332.1
+  1                       32 signals, 11 up / 21 down, sum   +621.9, biggest  +383.8
+  2                       35 signals, 14 up / 21 down, sum   +283.0, biggest  +176.7
+  3                       19 signals,  2 up / 17 down, sum   -621.2, biggest   +40.3
+
+A8  first signal of the day?
+  no                      89 signals, 24 up / 65 down, sum   -541.4, biggest  +199.8
+  yes                     25 signals,  9 up / 16 down, sum   +986.3, biggest  +383.8
+
+B   THE WALK, not expiry (first signal taken, hold a winner, flip a loser)
+  skip = F15 (the frozen walk)        +1296.7 on 49 trades, 16 up / 33 down, without best 3   +360.5 | skip left 21 signals, 3 up / 18 down, alone sum   -559.5, biggest left +34.7
+  skip = F15 or STRUCT                +1039.9 on 36 trades, 10 up / 26 down, without best 3   +103.7 | skip left 49 signals, 14 up / 35 down, alone sum   -295.7, biggest left +178.7
+  skip = STRUCT only                  +1052.2 on 38 trades, 11 up / 27 down, without best 3   +116.0 | skip left 47 signals, 13 up / 34 down, alone sum   -308.0, biggest left +178.7
+
+C   THE VWAP TRAIL on every not-expiry signal taken alone (same signals, two exits)
+  all 114 signals: alone   +444.9 | trail     +1.2
+  reached a 3-min close beyond VWAP: 52 signals: alone  +2695.2 | trail  +2251.5
+  INIT (fut OI rose into the VWAP close)   yes:  35 signals | alone  +1374.4 (16 up / 19 down, without best 3   +622.2) | trail  +1090.8 (22 up / 13 down)
+  INIT (fut OI rose into the VWAP close)   no :  17 signals | alone  +1320.8 (12 up / 5 down, without best 3   +536.9) | trail  +1160.7 (14 up / 3 down)
+  OTHER side's writers added (to 9 Nov)    yes:  13 signals | alone   +245.2 (4 up / 9 down, without best 3   -249.2) | trail   +156.0 (6 up / 7 down)   (too few)
+  OTHER side's writers added (to 9 Nov)    no :  23 signals | alone  +1395.6 (14 up / 9 down, without best 3   +641.2) | trail  +1345.9 (18 up / 5 down)
+  OTHER side's writers added (to 9 Nov)    n/a:  16 signals | alone  +1054.4 (10 up / 6 down, without best 3   +302.2) | trail   +749.6 (12 up / 4 down)
+  reached VWAP and still ended at or under zero alone: 24 signals, alone  -1011.0, trail    +10.6
+  the five biggest alone winners that reached VWAP, alone -> trail: 10-21 09:48 +384 -> +384 ; 11-19 09:36 +332 -> +332 ; 11-11 09:51 +220 -> +33 ; 10-26 09:30 +215 -> +90 ; 11-27 10:18 +200 -> +200
+
+D   SELF-CHECK on 30 Nov (not counted)
+  30 Nov 09:48 SELL STRUCT no (0) | alone -38.0 | trail 34.8 (VWAP close 10:05, out 10:20, fut OI -5915.0)
+  30 Nov 12:15 SELL STRUCT yes (1) | alone -24.7 | trail -24.7 (VWAP close None, out stop, fut OI None)
+  30 Nov 12:57 SELL STRUCT yes (1) | alone -19.4 | trail -19.4 (VWAP close None, out stop, fut OI None)
+  30 Nov 13:33 SELL STRUCT yes (1) | alone 0.1 | trail 0.1 (VWAP close None, out 15:00, fut OI None)
+  30 Nov 13:48 SELL STRUCT yes (1) | alone -14.7 | trail -14.7 (VWAP close None, out stop, fut OI None)
+
+EXPIRY days (apart, used for nothing): 22 signals, alone sum -397.2
+
+ROWS
+
+2026-09-30
+  09:33 SELL alone   -25.0 best 29.9 stop 10:14 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -4.6 cross 09:38 out 09:44 init True other True
+  09:51 SELL alone   -32.0 best 13.0 stop 09:58 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -24.7 cross 09:53 out 09:56 init True other False
+  09:57 BUY  alone   -37.7 best 44.3 stop 10:44 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -29.2 cross 09:59 out 10:35 init True other False
+  10:30 SELL alone   -17.0 best 103.4 stop 12:39 | F15 Y STRUCT 1 ALL3 Y WR - PRIOR SLOW | trail 41.0 cross 10:35 out 11:56 init True other False
+  10:51 BUY  alone   -14.0 best 12.0 stop 10:57 | F15 - STRUCT 0 ALL3 - WR - PRIOR SLOW | trail -14.0 cross - out stop init None other None
+  11:30 BUY  alone   -42.9 best 115.5 stop 14:23 | F15 - STRUCT 1 ALL3 - WR - PRIOR FAST | trail 6.2 cross 11:56 out 12:11 init True other False
+  13:06 SELL alone   176.7 best 211.0 stop -     | F15 Y STRUCT 2 ALL3 - WR - PRIOR SLOW | trail 176.7 cross 13:41 out 15:00 init True other False
+  14:48 BUY  alone     9.3 best 26.9 stop -     | F15 Y STRUCT 1 ALL3 - WR Y PRIOR SLOW | trail 9.3 cross - out 15:00 init None other None
+
+2026-10-01
+  09:30 BUY  alone   -38.4 best 58.4 stop 12:10 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -2.0 cross 09:32 out 09:35 init True other False
+  10:15 SELL alone   173.0 best 335.8 stop -     | F15 - STRUCT 1 ALL3 Y WR - PRIOR none | trail -2.2 cross 10:23 out 10:29 init True other True
+  10:42 SELL alone   185.6 best 348.4 stop -     | F15 - STRUCT 1 ALL3 - WR - PRIOR none | trail 14.0 cross 10:59 out 11:41 init True other False
+  13:03 BUY  alone   -79.9 best 38.1 stop 13:43 | F15 Y STRUCT 1 ALL3 Y WR Y PRIOR SLOW | trail -79.9 cross - out stop init None other None
+
+2026-10-05
+  09:54 SELL alone    93.0 best 201.8 stop -     | F15 - STRUCT 1 ALL3 - WR - PRIOR none | trail 37.0 cross 10:02 out 13:41 init True other False
+  10:33 BUY  alone   -62.0 best 3.3 stop 10:55 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -62.0 cross - out stop init None other None
+  11:00 BUY  alone   -44.1 best 1.8 stop 11:23 | F15 - STRUCT 1 ALL3 Y WR - PRIOR FAST | trail -44.1 cross - out stop init None other None
+  11:30 BUY  alone   -49.7 best 25.1 stop 11:50 | F15 - STRUCT 2 ALL3 Y WR - PRIOR FAST | trail -49.7 cross - out stop init None other None
+  11:57 BUY  alone   -28.4 best 7.5 stop 11:59 | F15 - STRUCT 3 ALL3 Y WR - PRIOR FAST | trail -28.4 cross - out stop init None other None
+  12:30 BUY  alone    43.0 best 109.0 stop -     | F15 Y STRUCT 5 ALL3 - WR - PRIOR FAST | trail 34.0 cross 13:41 out 14:05 init False other False
+
+2026-10-06 EXPIRY
+  09:45 SELL alone   -23.6 best 0.1 stop 09:47 | F15 - STRUCT 1 ALL3 Y WR - PRIOR none | trail -23.6 cross - out stop init None other None
+  10:06 SELL alone   -31.3 best 37.8 stop 11:05 | F15 Y STRUCT 2 ALL3 Y WR Y PRIOR FAST | trail -31.3 cross - out stop init None other None
+  12:57 SELL alone    37.7 best 42.0 stop -     | F15 Y STRUCT 3 ALL3 Y WR Y PRIOR FAST | trail 37.7 cross - out 15:00 init None other None
+
+2026-10-07
+  09:30 BUY  alone   -17.8 best 16.2 stop 09:37 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -9.1 cross 09:32 out 09:35 init True other True
+  09:36 SELL alone   -25.3 best 49.7 stop 10:16 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -9.3 cross 09:38 out 09:44 init True other True
+  09:45 BUY  alone   -40.2 best 4.8 stop 10:02 | F15 - STRUCT 1 ALL3 Y WR - PRIOR SLOW | trail -10.7 cross 09:50 out 09:56 init True other True
+  10:12 BUY  alone   -56.5 best 104.4 stop 13:09 | F15 - STRUCT 2 ALL3 - WR - PRIOR SLOW | trail 17.4 cross 10:17 out 12:56 init False other True
+  10:18 BUY  alone   -58.1 best 76.5 stop 13:06 | F15 - STRUCT 2 ALL3 - WR - PRIOR SLOW | trail -10.5 cross 10:20 out 12:56 init False other False
+  10:36 SELL alone   -49.0 best 25.9 stop 10:57 | F15 - STRUCT 1 ALL3 - WR - PRIOR SLOW | trail -49.0 cross - out stop init None other None
+  11:12 SELL alone   -18.2 best 34.5 stop 12:04 | F15 - STRUCT 2 ALL3 Y WR - PRIOR FAST | trail -18.2 cross - out stop init None other None
+  12:12 SELL alone    94.6 best 147.5 stop -     | F15 Y STRUCT 3 ALL3 - WR - PRIOR FAST | trail 20.0 cross 12:56 out 14:29 init True other False
+  13:18 BUY  alone     5.4 best 83.1 stop -     | F15 - STRUCT 2 ALL3 - WR - PRIOR SLOW | trail 40.8 cross 14:29 out 14:41 init True other False
+
+2026-10-08
+  09:33 BUY  alone   -38.0 best 9.0 stop 09:43 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -38.0 cross - out stop init None other None
+  09:51 BUY  alone   -34.4 best 29.1 stop 10:33 | F15 - STRUCT 1 ALL3 - WR Y PRIOR FAST | trail -34.4 cross - out stop init None other None
+  10:48 BUY  alone   -40.0 best 5.0 stop 11:21 | F15 Y STRUCT 2 ALL3 - WR Y PRIOR FAST | trail -40.0 cross - out stop init None other None
+  11:33 BUY  alone   -37.6 best 10.3 stop 12:17 | F15 Y STRUCT 3 ALL3 Y WR Y PRIOR FAST | trail -37.6 cross - out stop init None other None
+  12:30 BUY  alone   -26.9 best 0.0 stop 12:33 | F15 Y STRUCT 3 ALL3 - WR Y PRIOR FAST | trail -26.9 cross - out stop init None other None
+  12:45 BUY  alone   -23.2 best 19.4 stop 12:58 | F15 Y STRUCT 3 ALL3 Y WR Y PRIOR FAST | trail -23.2 cross - out stop init None other None
+
+2026-10-09
+  09:30 BUY  alone   185.0 best 219.0 stop -     | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail 185.0 cross 09:32 out 15:00 init False other False
+  10:18 SELL alone   -48.5 best 6.0 stop 10:29 | F15 Y STRUCT 0 ALL3 Y WR Y PRIOR none | trail -48.5 cross - out stop init None other None
+  14:30 SELL alone     8.9 best 23.8 stop -     | F15 Y STRUCT 1 ALL3 Y WR Y PRIOR FAST | trail 8.9 cross - out 15:00 init None other None
+
+2026-10-12
+  09:30 BUY  alone     n/a best None stop -     | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -64.5 cross - out stop init None other None
+  10:36 BUY  alone     n/a best None stop -     | F15 Y STRUCT 2 ALL3 Y WR Y PRIOR none | trail -16.2 cross - out stop init None other None
+  11:24 BUY  alone     n/a best None stop -     | F15 Y STRUCT 2 ALL3 - WR Y PRIOR none | trail -26.0 cross - out stop init None other None
+
+2026-10-13 EXPIRY
+  10:21 SELL alone   -37.0 best 74.0 stop 14:17 | F15 Y STRUCT 0 ALL3 - WR Y PRIOR none | trail 53.0 cross 10:59 out 11:02 init True other False
+
+2026-10-16
+  09:42 BUY  alone     n/a best None stop -     | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -10.5 cross 09:44 out 09:47 init True other True
+  10:39 SELL alone     n/a best None stop -     | F15 Y STRUCT 0 ALL3 - WR - PRIOR none | trail 27.0 cross - out 15:00 init None other None
+
+2026-10-19 EXPIRY
+  09:33 BUY  alone   -93.3 best 103.7 stop 12:04 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail 8.7 cross 09:35 out 09:56 init False other False
+  12:27 BUY  alone   -31.4 best 9.1 stop 12:54 | F15 - STRUCT 1 ALL3 - WR - PRIOR SLOW | trail -31.4 cross - out stop init None other None
+  13:42 BUY  alone   -30.0 best 5.5 stop 13:47 | F15 Y STRUCT 1 ALL3 Y WR - PRIOR FAST | trail -30.0 cross - out stop init None other None
+
+2026-10-21
+  09:48 SELL alone   383.8 best 426.2 stop -     | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail 383.8 cross 09:50 out 15:00 init False other False
+  10:30 BUY  alone   -39.9 best 48.9 stop 11:20 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -39.9 cross - out stop init None other None
+  12:33 BUY  alone   -62.9 best 25.6 stop 13:46 | F15 Y STRUCT 1 ALL3 Y WR Y PRIOR FAST | trail -62.9 cross - out stop init None other None
+  12:57 BUY  alone   -53.3 best 4.8 stop 13:11 | F15 Y STRUCT 1 ALL3 - WR Y PRIOR FAST | trail -53.3 cross - out stop init None other None
+  13:18 BUY  alone   -30.0 best 15.0 stop 13:40 | F15 Y STRUCT 1 ALL3 - WR - PRIOR FAST | trail -30.0 cross - out stop init None other None
+  14:03 BUY  alone   -52.9 best 3.0 stop 14:21 | F15 Y STRUCT 1 ALL3 - WR Y PRIOR FAST | trail -52.9 cross - out stop init None other None
+
+2026-10-22
+  09:30 BUY  alone   106.3 best 210.5 stop -     | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail 8.6 cross 09:38 out 10:02 init False other True
+  09:36 SELL alone   -61.1 best 10.0 stop 09:40 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -61.1 cross - out stop init None other None
+  09:39 BUY  alone   110.8 best 215.0 stop -     | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail 13.1 cross 09:41 out 10:02 init True other False
+  10:03 SELL alone   -78.3 best 20.7 stop 10:17 | F15 - STRUCT 1 ALL3 - WR - PRIOR FAST | trail -78.3 cross - out stop init None other None
+  10:45 SELL alone   -58.2 best 35.0 stop 11:11 | F15 Y STRUCT 3 ALL3 Y WR - PRIOR FAST | trail -58.2 cross - out stop init None other None
+  11:21 SELL alone    52.7 best 165.7 stop -     | F15 Y STRUCT 4 ALL3 - WR Y PRIOR FAST | trail 88.1 cross 11:47 out 12:50 init False other False
+
+2026-10-26
+  09:30 BUY  alone   215.1 best 255.9 stop -     | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail 89.6 cross 09:44 out 11:32 init False other True
+  10:39 SELL alone   -74.2 best 97.0 stop -     | F15 Y STRUCT 0 ALL3 - WR Y PRIOR none | trail 23.3 cross 11:32 out 11:59 init False other False
+
+2026-10-27 EXPIRY
+  09:30 BUY  alone   -76.8 best 89.9 stop 13:30 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -50.0 cross 09:32 out 10:20 init False other True
+  09:57 SELL alone   -47.7 best 1.2 stop 10:00 | F15 - STRUCT 1 ALL3 Y WR - PRIOR none | trail -47.7 cross - out stop init None other None
+  10:09 SELL alone   -48.0 best 94.0 stop 12:42 | F15 - STRUCT 2 ALL3 Y WR - PRIOR FAST | trail 32.5 cross 10:20 out 10:35 init False other False
+  12:54 SELL alone    -3.1 best 149.9 stop -     | F15 - STRUCT 3 ALL3 - WR - PRIOR SLOW | trail 43.2 cross 13:08 out 14:38 init False other False
+  13:36 BUY  alone   -51.0 best 0.0 stop 14:03 | F15 - STRUCT 0 ALL3 Y WR - PRIOR SLOW | trail -51.0 cross - out stop init None other None
+  14:21 BUY  alone   115.3 best 127.5 stop -     | F15 - STRUCT 1 ALL3 Y WR - PRIOR FAST | trail 115.3 cross 14:38 out 15:00 init False other False
+
+2026-10-28
+  09:45 BUY  alone   -69.6 best 50.4 stop 10:06 | F15 - STRUCT 0 ALL3 Y WR Y PRIOR none | trail -34.1 cross 09:47 out 10:02 init True other False
+  09:57 SELL alone   -30.0 best 133.0 stop 12:10 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail 54.0 cross 10:02 out 10:59 init True other True
+  10:27 BUY  alone   178.7 best 273.5 stop -     | F15 - STRUCT 1 ALL3 - WR Y PRIOR SLOW | trail 43.6 cross 10:59 out 11:14 init True other False
+  12:15 SELL alone   -41.7 best 14.3 stop 12:39 | F15 - STRUCT 0 ALL3 - WR - PRIOR SLOW | trail -41.7 cross - out stop init None other None
+  13:06 SELL alone    40.3 best 86.0 stop -     | F15 Y STRUCT 1 ALL3 Y WR - PRIOR FAST | trail 40.3 cross - out 15:00 init None other None
+  13:18 SELL alone   -28.0 best 47.0 stop 13:46 | F15 Y STRUCT 1 ALL3 - WR - PRIOR FAST | trail -28.0 cross - out stop init None other None
+
+2026-10-29
+  09:33 SELL alone   -33.5 best 3.1 stop 09:39 | F15 - STRUCT 0 ALL3 n/a WR - PRIOR none | trail -33.5 cross - out stop init None other None
+  09:45 SELL alone   -29.5 best 26.0 stop 09:53 | F15 - STRUCT 1 ALL3 Y WR - PRIOR FAST | trail -3.0 cross 09:47 out 09:50 init True other True
+  10:51 SELL alone   -27.9 best 64.9 stop 13:53 | F15 Y STRUCT 3 ALL3 - WR Y PRIOR SLOW | trail 33.9 cross 12:56 out 12:59 init True other False
+  14:42 SELL alone   -22.3 best 7.2 stop 14:53 | F15 Y STRUCT 4 ALL3 Y WR Y PRIOR SLOW | trail -22.3 cross - out stop init None other None
+
+2026-10-30
+  09:36 BUY  alone   -68.4 best 31.9 stop 10:15 | F15 - STRUCT 0 ALL3 - WR - PRIOR none | trail -38.0 cross 09:38 out 10:05 init False other True
+  09:45 SELL alone   -44.0 best 9.0 stop 09:50 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -44.0 cross - out stop init None other None
+  09:57 SELL alone   -55.3 best 69.7 stop 11:20 | F15 - STRUCT 1 ALL3 Y WR - PRIOR FAST | trail 2.5 cross 10:05 out 10:56 init True other True
+  10:39 BUY  alone    98.8 best 178.0 stop -     | F15 - STRUCT 0 ALL3 - WR - PRIOR SLOW | trail 60.8 cross 10:56 out 13:59 init False other True
+  12:15 SELL alone    32.3 best 76.1 stop -     | F15 Y STRUCT 2 ALL3 - WR Y PRIOR SLOW | trail 54.1 cross 13:59 out 14:05 init False other False
+
+2026-11-02
+  10:00 SELL alone   -24.4 best 30.1 stop 10:54 | F15 Y STRUCT 0 ALL3 - WR - PRIOR none | trail -24.4 cross - out stop init None other None
+  13:21 BUY  alone   -55.1 best 0.0 stop 13:39 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -55.1 cross - out stop init None other None
+  13:45 BUY  alone    68.5 best 96.5 stop -     | F15 - STRUCT 0 ALL3 Y WR - PRIOR FAST | trail 68.5 cross 14:35 out 15:00 init True other False
+
+2026-11-03 EXPIRY
+  09:42 SELL alone   -18.9 best 18.8 stop 09:48 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -18.9 cross - out stop init None other None
+  10:45 SELL alone   -27.5 best 27.5 stop 11:46 | F15 Y STRUCT 2 ALL3 Y WR - PRIOR FAST | trail -27.5 cross - out stop init None other None
+  13:45 SELL alone    44.7 best 65.5 stop -     | F15 Y STRUCT 4 ALL3 Y WR Y PRIOR FAST | trail 44.7 cross - out 15:00 init None other None
+
+2026-11-04
+  11:15 BUY  alone   -60.0 best 38.9 stop 11:54 | F15 - STRUCT 0 ALL3 Y WR - PRIOR none | trail -60.0 cross - out stop init None other None
+  12:03 BUY  alone   -27.3 best 5.5 stop 12:12 | F15 - STRUCT 0 ALL3 Y WR - PRIOR FAST | trail -27.3 cross - out stop init None other None
+  12:24 BUY  alone   183.3 best 196.1 stop -     | F15 - STRUCT 0 ALL3 Y WR - PRIOR FAST | trail 183.3 cross 13:08 out 15:00 init False other False
+
+2026-11-06
+  10:00 SELL alone   -55.9 best 17.8 stop 10:29 | F15 Y STRUCT 2 ALL3 Y WR - PRIOR none | trail -55.9 cross - out stop init None other None
+  10:36 SELL alone   -51.0 best 103.4 stop 12:26 | F15 Y STRUCT 3 ALL3 Y WR - PRIOR FAST | trail -51.0 cross - out stop init None other None
+  13:30 SELL alone   -31.9 best 7.5 stop 13:38 | F15 Y STRUCT 4 ALL3 Y WR Y PRIOR FAST | trail -31.9 cross - out stop init None other None
+  14:06 SELL alone   -43.3 best 25.0 stop 14:25 | F15 Y STRUCT 4 ALL3 Y WR Y PRIOR FAST | trail -43.3 cross - out stop init None other None
+
+2026-11-11
+  09:51 SELL alone   220.3 best 224.8 stop -     | F15 - STRUCT 0 ALL3 Y WR n/a PRIOR none | trail 32.6 cross 09:59 out 10:02 init True other None
+  12:51 BUY  alone   -52.4 best 5.3 stop 13:10 | F15 - STRUCT 0 ALL3 - WR n/a PRIOR none | trail -52.4 cross - out stop init None other None
+  13:18 BUY  alone   -28.0 best 10.3 stop 13:30 | F15 - STRUCT 0 ALL3 - WR n/a PRIOR FAST | trail -28.0 cross - out stop init None other None
+  13:45 BUY  alone   -25.0 best 3.6 stop 13:47 | F15 - STRUCT 1 ALL3 - WR n/a PRIOR FAST | trail -25.0 cross - out stop init None other None
+  13:57 BUY  alone   -27.1 best 93.5 stop -     | F15 - STRUCT 1 ALL3 - WR n/a PRIOR FAST | trail -27.1 cross - out 15:00 init None other None
+  14:03 BUY  alone   -49.7 best 44.0 stop 14:49 | F15 Y STRUCT 1 ALL3 - WR n/a PRIOR FAST | trail -49.7 cross - out stop init None other None
+
+2026-11-12
+  10:09 SELL alone   126.0 best 167.0 stop -     | F15 - STRUCT 1 ALL3 Y WR n/a PRIOR none | trail 26.8 cross 11:05 out 11:08 init True other None
+  12:21 BUY  alone   -31.8 best 15.1 stop 12:27 | F15 - STRUCT 0 ALL3 - WR n/a PRIOR none | trail -31.8 cross - out stop init None other None
+
+2026-11-13
+  10:21 SELL alone   -58.4 best 0.6 stop 10:34 | F15 - STRUCT 1 ALL3 - WR n/a PRIOR none | trail -58.4 cross - out stop init None other None
+  10:57 SELL alone   107.3 best 167.5 stop -     | F15 - STRUCT 3 ALL3 Y WR n/a PRIOR FAST | trail 48.6 cross 11:38 out 11:41 init False other None
+
+2026-11-16
+  09:33 BUY  alone   -55.7 best 80.0 stop 10:46 | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail 10.5 cross 09:35 out 10:26 init True other None
+  10:03 SELL alone    71.5 best 119.8 stop -     | F15 - STRUCT 1 ALL3 Y WR n/a PRIOR none | trail -6.5 cross 10:26 out 12:11 init False other None
+  11:00 BUY  alone   -42.1 best 71.0 stop 14:01 | F15 - STRUCT 0 ALL3 - WR n/a PRIOR SLOW | trail 24.1 cross 12:11 out 12:23 init False other None
+  14:18 BUY  alone     5.5 best 30.0 stop -     | F15 - STRUCT 1 ALL3 - WR n/a PRIOR SLOW | trail 5.5 cross - out 15:00 init None other None
+
+2026-11-17 EXPIRY
+  09:42 BUY  alone    46.6 best 175.6 stop -     | F15 - STRUCT 0 ALL3 Y WR n/a PRIOR none | trail 70.0 cross 09:44 out 13:05 init True other None
+  10:03 SELL alone   -18.7 best 5.1 stop 10:15 | F15 - STRUCT 1 ALL3 Y WR n/a PRIOR none | trail -18.7 cross - out stop init None other None
+  10:33 SELL alone   -40.0 best 6.6 stop 10:56 | F15 Y STRUCT 2 ALL3 Y WR n/a PRIOR FAST | trail -40.0 cross - out stop init None other None
+  11:39 SELL alone   -18.9 best 4.7 stop 11:52 | F15 Y STRUCT 3 ALL3 - WR n/a PRIOR FAST | trail -18.9 cross - out stop init None other None
+  12:06 SELL alone   100.4 best 152.0 stop -     | F15 Y STRUCT 3 ALL3 Y WR n/a PRIOR FAST | trail 74.8 cross 13:05 out 13:38 init False other None
+
+2026-11-18
+  09:30 SELL alone    50.2 best 150.2 stop -     | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail 3.3 cross 09:35 out 09:59 init True other None
+  09:33 BUY  alone   -46.0 best 6.6 stop 09:39 | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail -46.0 cross - out stop init None other None
+  09:54 BUY  alone   -73.9 best 32.0 stop 12:32 | F15 - STRUCT 1 ALL3 Y WR n/a PRIOR FAST | trail -5.0 cross 09:59 out 10:05 init True other None
+  12:57 BUY  alone   -29.2 best 10.0 stop 13:06 | F15 Y STRUCT 2 ALL3 - WR n/a PRIOR SLOW | trail -29.2 cross - out stop init None other None
+  13:21 BUY  alone    34.7 best 78.7 stop -     | F15 Y STRUCT 2 ALL3 - WR n/a PRIOR FAST | trail 23.7 cross 13:56 out 14:08 init True other None
+
+2026-11-19
+  09:36 BUY  alone   332.1 best 386.9 stop -     | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail 332.1 cross 09:38 out 15:00 init True other None
+  10:24 SELL alone   -44.9 best 28.0 stop 10:50 | F15 Y STRUCT 1 ALL3 - WR n/a PRIOR none | trail -44.9 cross - out stop init None other None
+  14:42 SELL alone    25.8 best 32.8 stop -     | F15 Y STRUCT 2 ALL3 - WR n/a PRIOR FAST | trail 25.8 cross - out 15:00 init None other None
+
+2026-11-20
+  10:06 SELL alone   -60.7 best 12.0 stop 10:44 | F15 - STRUCT 1 ALL3 n/a WR n/a PRIOR none | trail -60.7 cross - out stop init None other None
+  11:00 SELL alone   -40.2 best 37.4 stop 11:43 | F15 Y STRUCT 2 ALL3 Y WR n/a PRIOR FAST | trail -40.2 cross - out stop init None other None
+  11:51 SELL alone   -31.0 best 0.0 stop 11:52 | F15 Y STRUCT 3 ALL3 - WR n/a PRIOR FAST | trail -31.0 cross - out stop init None other None
+  12:21 SELL alone   -18.9 best 0.0 stop 12:21 | F15 Y STRUCT 3 ALL3 Y WR n/a PRIOR FAST | trail -18.9 cross - out stop init None other None
+
+2026-11-23 EXPIRY
+  09:39 BUY  alone  -144.7 best 8.2 stop 10:51 | F15 - STRUCT 0 ALL3 Y WR n/a PRIOR none | trail -144.7 cross - out stop init None other None
+
+2026-11-25
+  09:39 SELL alone   -51.0 best 24.0 stop 10:18 | F15 - STRUCT 0 ALL3 Y WR n/a PRIOR none | trail -51.0 cross - out stop init None other None
+  10:03 SELL alone   -28.8 best 45.0 stop 10:18 | F15 - STRUCT 0 ALL3 - WR n/a PRIOR none | trail -28.8 cross - out stop init None other None
+  11:15 SELL alone   -17.2 best 0.3 stop 11:16 | F15 Y STRUCT 2 ALL3 Y WR n/a PRIOR FAST | trail -17.2 cross - out stop init None other None
+  11:27 SELL alone   -35.0 best 15.0 stop 11:44 | F15 Y STRUCT 2 ALL3 Y WR n/a PRIOR FAST | trail -35.0 cross - out stop init None other None
+
+2026-11-26
+  09:30 BUY  alone   -43.7 best 36.1 stop 09:41 | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail -36.0 cross 09:32 out 09:35 init True other None
+  09:51 BUY  alone   141.0 best 204.0 stop -     | F15 - STRUCT 1 ALL3 Y WR n/a PRIOR SLOW | trail 15.0 cross 09:53 out 10:14 init False other None
+  11:06 SELL alone    36.7 best 185.2 stop -     | F15 Y STRUCT 0 ALL3 Y WR n/a PRIOR none | trail 66.7 cross 13:14 out 13:20 init True other None
+
+2026-11-27
+  09:33 BUY  alone   -25.0 best 45.0 stop 09:56 | F15 - STRUCT 0 ALL3 n/a WR n/a PRIOR none | trail -5.1 cross 09:35 out 09:53 init True other None
+  10:00 BUY  alone   -24.8 best 54.0 stop 10:23 | F15 - STRUCT 1 ALL3 - WR n/a PRIOR SLOW | trail 19.0 cross 10:08 out 10:11 init True other None
+  10:18 SELL alone   199.8 best 205.0 stop -     | F15 - STRUCT 0 ALL3 Y WR n/a PRIOR none | trail 199.8 cross 10:20 out 15:00 init True other None
+  10:45 BUY  alone   -40.0 best 9.3 stop 10:55 | F15 Y STRUCT 3 ALL3 - WR n/a PRIOR SLOW | trail -40.0 cross - out stop init None other None
+  11:06 BUY  alone   -33.2 best 16.0 stop 11:19 | F15 Y STRUCT 4 ALL3 Y WR n/a PRIOR FAST | trail -33.2 cross - out stop init None other None
+  11:39 BUY  alone   -42.7 best 37.5 stop 12:37 | F15 Y STRUCT 5 ALL3 Y WR n/a PRIOR FAST | trail -42.7 cross - out stop init None other None

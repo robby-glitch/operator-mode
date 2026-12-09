@@ -1,0 +1,130 @@
+
+==============================================================================================================
+2026-11-06  expiry 2026-11-09  open 24450.0  close 25008.0  frames 11:40-15:30  delta yes  vpin rows 92
+
+ time    fut    z   | OI day bal / share | OI 15m bal / share | OI 15m net (lakh) | buyers% day / 15m | CVD pos  | futOI chg(k)
+ 09:25  24485.4    n/a |   +27 /   58       |   n/a /   n/a       |     +0.0          |  36.5 /  36.5     |   13     | +57
+ 09:30  24509.4    n/a |   +13 /   53       |   n/a /   n/a       |     +0.0          |  36.3 /  36.3     |    0     | +74
+ 09:35  24545.0    n/a |   +16 /   54       |   +19 /   55       |    +32.6          |  36.4 /  42.2     |    1     | +181
+ 09:40  24552.0    n/a |   +24 /   57       |   +40 /   62       |    +51.6          |  37.2 /  38.5     |    0     | +175
+ 09:45  24577.0    n/a |   +23 /   56       |   +58 /   66       |    +66.0          |  38.0 /  41.9     |    2     | +151
+ 09:50  24651.1    n/a |   +35 /   60       |  +136 /   79       |   +132.6          |  39.9 /  54.8     |    9     | +151
+ 09:55  24675.0    n/a |   +44 /   64       |  +159 /   80       |   +161.3          |  41.0 /  57.2     |   14     | +173
+ 10:00  24637.8    n/a |   +53 /   68       |  +179 /   81       |   +202.1          |  41.0 /  54.2     |   10     | +185
+ 10:05  24621.3    n/a |   +47 /   65       |   +92 /   69       |    +90.1          |  41.4 /  52.2     |   12     | +146
+ 10:10  24632.0    n/a |   +40 /   62       |   -34 /   43       |    -18.8          |  41.9 /  51.1     |   15     | +140
+ 10:15  24641.5    n/a |   +41 /   63       |   -74 /   27       |    -46.0          |  42.2 /  59.4     |   16     | +143
+ 10:20  24668.0    n/a |   +41 /   62       |   +18 /   54       |     +6.0          |  42.5 /  63.8     |   19     | +147
+ 10:25  24670.0    n/a |   +46 /   65       |  +117 /   91       |    +80.3          |  43.0 /  69.6     |   23     | +165
+ 10:30  24718.2    n/a |   +57 /   69       |  +147 /   96       |   +114.9          |  44.2 /  68.6     |   33     | +166
+ 10:35  24700.1    n/a |   +56 /   68       |  +169 /   86       |    +93.6          |  44.4 /  63.6     |   34     | +171
+ 10:40  24670.1    n/a |   +56 /   68       |  +188 /   69       |    +38.9          |  44.1 /  55.1     |   29     | +176
+ 10:45  24636.0    n/a |   +53 /   67       |   -62 /   35       |    -31.2          |  44.0 /  42.2     |   26     | +175
+ 10:50  24651.0    n/a |   +44 /   64       |  -129 /    9       |    -89.5          |  43.9 /  35.5     |   24     | +173
+ 10:55  24603.9    n/a |   +58 /   69       |  -162 /   35       |    -28.6          |  43.7 /  35.9     |   20     | +170
+ 11:00  24605.0    n/a |   +55 /   68       |   -88 /   41       |    -18.9          |  43.6 /  35.5     |   18     | +160
+ 11:05  24650.0    n/a |   +34 /   60       |  -198 /   21       |    -63.0          |  43.7 /  39.1     |   16     | +159
+ 11:10  24647.7    n/a |   +32 /   59       |  -130 /    4       |   -112.1          |  43.8 /  45.7     |   17     | +167
+ 11:15  24640.2    n/a |   +35 /   60       |  -131 /    4       |    -74.0          |  43.8 /  47.8     |   16     | +169
+ 11:20  24629.7    n/a |   +40 /   62       |   +98 /   83       |    +44.5          |  43.8 /  48.3     |   16     | +171
+ 11:25  24630.0    n/a |   +47 /   64       |  +154 /   91       |    +43.6          |  43.8 /  41.8     |   14     | +170
+ 11:30  24645.6    n/a |   +33 /   59       |   -68 /   36       |    -10.0          |  43.8 /  41.8     |   14     | +167
+ 11:35  24649.9    n/a |   +34 /   60       |  -135 /    6       |    -32.5          |  43.7 /  38.9     |   12     | +168
+ 11:40  24645.0    n/a |   +34 /   60       |  -127 /   11       |    -27.3          |  43.7 /  42.6     |   12     | +170
+ 11:45  24649.4    n/a |   +34 /   60       |  +112 /   76       |    +10.4          |  43.8 /  41.4     |   12     | +169
+ 11:50  24645.1    n/a |   +34 /   60       |   +47 /   60       |     +4.6          |  43.8 /  49.5     |   12     | +165
+ 11:55  24641.0    n/a |   +34 /   60       |   +26 /   53       |     +2.2          |  43.7 /  43.0     |   11     | +166
+ 12:00  24651.8    n/a |   +34 /   60       |   -30 /   47       |     -2.3          |  43.7 /  40.4     |   10     | +168
+ 12:05  24620.5    n/a |   +42 /   62       |   -40 /   45       |     -4.0          |  43.5 /  32.7     |    7     | +174
+ 12:10  24649.0    n/a |   +30 /   59       |   -61 /   29       |    -16.5          |  43.6 /  37.4     |    7     | +179
+ 12:15  24702.0    n/a |   +29 /   58       |  +101 /   56       |     +4.0          |  44.1 /  54.9     |   12     | +177
+ 12:20  24699.9    n/a |   +34 /   60       |  +173 /   83       |    +51.5          |  44.4 /  62.9     |   16     | +180
+ 12:25  24719.0    n/a |   +39 /   61       |  +135 /   86       |    +84.5          |  44.5 /  58.8     |   15     | +179
+ 12:30  24722.2    n/a |   +49 /   65       |  +165 /   94       |   +131.4          |  45.2 /  61.2     |   24     | +184
+ 12:35  24711.2    n/a |   +55 /   67       |  +174 /   98       |   +146.1          |  45.1 /  58.5     |   22     | +185
+ 12:40  24725.0    n/a |   +54 /   67       |  +179 /   93       |   +118.7          |  45.3 /  65.7     |   24     | +180
+ 12:45  24737.4    n/a |   +51 /   66       |   +78 /   67       |    +34.1          |  45.4 /  54.5     |   25     | +180
+ 12:50  24728.0    n/a |   +53 /   66       |   -12 /   48       |     -2.3          |  45.2 /  48.9     |   22     | +183
+ 12:55  24715.0    n/a |   +54 /   67       |   -10 /   49       |     -0.7          |  45.2 /  44.3     |   21     | +204
+ 13:00  24715.0    n/a |   +54 /   67       |  +143 /   84       |    +20.6          |  45.1 /  38.8     |   18     | +207
+ 13:05  24703.6    n/a |   +50 /   65       |  -154 /   23       |    -24.9          |  44.9 /  33.7     |   13     | +197
+ 13:10  24709.9    n/a |   +49 /   65       |  -189 /   18       |    -35.4          |  44.8 /  30.4     |   12     | +202
+ 13:15  24760.0    n/a |   +47 /   64       |   +22 /   55       |     +7.4          |  45.4 /  51.6     |   19     | +213
+ 13:20  24791.0    n/a |   +58 /   68       |  +114 /   81       |   +110.6          |  45.5 /  56.4     |   20     | +232
+ 13:25  24789.6    n/a |   +62 /   69       |  +118 /   84       |   +144.1          |  45.6 /  56.7     |   19     | +236
+ 13:30  24764.1    n/a |   +65 /   70       |  +165 /   92       |   +124.2          |  45.4 /  45.1     |   14     | +111
+ 13:35  24785.0    n/a |   +61 /   69       |  +136 /   68       |    +32.4          |  45.4 /  42.7     |   14     | +98
+ 13:40  24796.5    n/a |   +63 /   70       |  +169 /   74       |    +38.2          |  45.2 /  34.6     |    8     | +117
+ 13:45  24822.5    n/a |   +72 /   74       |  +119 /   82       |    +73.9          |  45.5 /  47.9     |   12     | +120
+ 13:50  24842.5    n/a |   +83 /   79       |  +141 /   89       |   +191.9          |  45.7 /  49.2     |   13     | +93
+ 13:55  24859.9    n/a |   +76 /   75       |  +178 /   84       |   +171.6          |  45.8 /  53.9     |   14     | +99
+ 14:00  24878.4    n/a |   +78 /   76       |  +181 /   77       |   +126.2          |  46.1 /  53.2     |   17     | +104
+ 14:05  24877.0    n/a |   +79 /   76       |  +116 /   61       |    +34.1          |  46.3 /  57.1     |   21     | +129
+ 14:10  24840.0    n/a |   +83 /   78       |  +162 /   55       |    +10.3          |  46.1 /  50.5     |   15     | +132
+ 14:15  24864.9    n/a |   +72 /   72       |   -76 /   37       |    -28.2          |  46.0 /  44.8     |   12     | +133
+ 14:20  24867.5    n/a |   +70 /   71       |   -93 /   20       |    -52.4          |  45.9 /  36.1     |   10     | +139
+ 14:25  24883.0    n/a |   +66 /   70       |   -96 /   20       |    -60.6          |  46.0 /  43.6     |   10     | +152
+ 14:30  24888.0    n/a |   +68 /   70       |   -99 /   36       |    -22.5          |  46.5 /  55.7     |   18     | +168
+ 14:35  24914.9    n/a |   +76 /   74       |  +126 /   74       |    +68.1          |  46.7 /  57.8     |   22     | +206
+ 14:40  24922.8    n/a |   +77 /   74       |  +101 /   75       |    +85.8          |  46.6 /  55.5     |   19     | +225
+ 14:45  24920.5    n/a |   +79 /   75       |  +103 /   77       |    +90.9          |  46.7 /  51.5     |   20     | +258
+ 14:50  24925.0    n/a |   +82 /   76       |   +43 /   59       |    +18.6          |  46.8 /  48.4     |   20     | +110
+ 14:55  24948.0    n/a |   +86 /   78       |   +92 /   71       |    +49.5          |  46.8 /  50.7     |   19     | +150
+ 15:00  24939.0    n/a |   +88 /   78       |   +84 /   66       |    +42.0          |  47.0 /  51.5     |   22     | +181
+ 15:05  24971.2    n/a |   +93 /   80       |   +98 /   70       |    +55.6          |  47.0 /  49.8     |   20     | +260
+ 15:10  25024.9    n/a |   +99 /   83       |   +76 /   70       |    +89.1          |  49.9 /  69.7     |   96     | +587
+ 15:15  25015.0    n/a |  +105 /   85       |   +67 /   68       |    +91.1          |  49.2 /  61.8     |   76     | +266
+ 15:20  25044.5    n/a |  +111 /   87       |   +63 /   66       |    +81.6          |  49.3 /  63.4     |   79     | +338
+ 15:25  25060.4    n/a |  +120 /   91       |   +44 /   60       |    +37.1          |  49.4 /  45.3     |   81     | +397
+
+--- 2026-11-06 SELL trigger 09:57 (close 10:00)  px 24637.8  extreme 24693.7 (2.71 sd)  grade B  plan B: TAKEN  -> alone -55.9 pts, best 17.8, stop 10:29
+    (the PUSHERS are the bulls: a fade SELL bets they are done)
+  1 OI FLOW       day +53 (bull share 68%) | last-15 +179 (share 81%), 15/10/5 min earlier ['+58', '+136', '+159'] | speed per 5 min (oldest first) ['+12', '+9', '+9']
+                  pushers' net writing last 15 = +202.1 lakh; their best 15 min today = +185.3 lakh -> now at 109% of peak
+  2 ORDER FLOW    buyers' share: day 41.0% (delta -6326) | last-15 54.2% (delta +553), 15/10/5 earlier ['41.8', '54.8', '57.2'] | speed per 5 min ['+1.86', '+1.18', '-0.06']
+  3 CVD           position in day range 10 (0 = day low, 100 = high), 15/10/5 earlier ['2', '9', '14'] | last 9 one-minute deltas [29, 98, 9, 82, -12, -102, -23, -60, -59]
+  7 FUT OI/PRICE  day: OI +185k with price +188 | last-15: OI +34k with price +61
+  4-6, 8-11 FRAME CAMERAS  could not check: no recorded frame at this trigger (the server was started later that day)
+  13 VPIN         could not check: no bucket before the trigger
+
+--- 2026-11-06 SELL trigger 10:33 (close 10:36)  px 24680.0  extreme 24731.0 (2.32 sd)  grade S  plan B: TAKEN  -> alone -51.0 pts, best 103.4, stop 12:26
+    (the PUSHERS are the bulls: a fade SELL bets they are done)
+  1 OI FLOW       day +55 (bull share 68%) | last-15 +167 (share 82%), 15/10/5 min earlier ['+67', '+115', '+149'] | speed per 5 min (oldest first) ['+7', '+7', '-2']
+                  pushers' net writing last 15 = +77.1 lakh; their best 15 min today = +185.3 lakh -> now at 42% of peak
+  2 ORDER FLOW    buyers' share: day 44.4% (delta -4721) | last-15 62.2% (delta +955), 15/10/5 earlier ['63.9', '69.0', '67.8'] | speed per 5 min ['+0.40', '+1.26', '+0.08']
+  3 CVD           position in day range 33 (0 = day low, 100 = high), 15/10/5 earlier ['20', '23', '34'] | last 9 one-minute deltas [-25, 218, 425, 62, -72, -110, 16, 197, -78]
+  7 FUT OI/PRICE  day: OI +173k with price +230 | last-15: OI +25k with price +14
+  4-6, 8-11 FRAME CAMERAS  could not check: no recorded frame at this trigger (the server was started later that day)
+  13 VPIN         vpin 0.3781 (pct None), buy share last 3 buckets 56.9%, day 62.1% (4 buckets)
+
+--- 2026-11-06 SELL trigger 13:27 (close 13:30)  px 24764.1  extreme 24796.0 (1.96 sd)  grade S  plan B: SKIP  -> alone -31.9 pts, best 7.5, stop 13:38
+    (the PUSHERS are the bulls: a fade SELL bets they are done)
+  1 OI FLOW       day +65 (bull share 70%) | last-15 +165 (share 92%), 15/10/5 min earlier ['+22', '+114', '+118'] | speed per 5 min (oldest first) ['+11', '+4', '+2']
+                  pushers' net writing last 15 = +124.2 lakh; their best 15 min today = +185.3 lakh -> now at 67% of peak
+  2 ORDER FLOW    buyers' share: day 45.4% (delta -6036) | last-15 46.0% (delta -313), 15/10/5 earlier ['52.6', '55.9', '56.5'] | speed per 5 min ['+0.13', '+0.06', '-0.21']
+  3 CVD           position in day range 14 (0 = day low, 100 = high), 15/10/5 earlier ['19', '20', '19'] | last 9 one-minute deltas [-220, 96, 138, -31, 12, -105, -71, -23, -190]
+  7 FUT OI/PRICE  day: OI +111k with price +314 | last-15: OI -102k with price +4
+  frame now (13:29): 5 WRITE/UNWIND bull share 75% (wCE,uCE,wPE,uPE (2, 14, 10, 6)) | 4 WALLS adv 11 ret 11, front-slope bull share 100% | 8 PREMIUM pressed 10 bought 2 | 9 CONC top1 0.11 top3 0.29
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 0.945 | 11 TRAPPED writers ('CE', 21638175, 57790070) pace {'ce': 0.62, 'pe': 0.56} | regime AMPLIFIED-UP | fut(day) (66170, 138.1) fut(win) (33865, 82.9)
+              fronts {'CE': ['24700UNW', '24600UNW'], 'PE': ['24600STA', '24550BUI']} | tape events [('13:20', 'absorption', 1), ('13:15', 'initiative', 1), ('13:10', 'initiative', 1)]
+  frame -15 (13:14): 5 WRITE/UNWIND bull share 44% (wCE,uCE,wPE,uPE (6, 10, 4, 12)) | 4 WALLS adv 6 ret 8, front-slope bull share 32% | 8 PREMIUM pressed 4 bought 6 | 9 CONC top1 0.1 top3 0.27
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 1.853 | 11 TRAPPED writers ('CE', 27619475, 58312865) pace {'ce': 0.8, 'pe': 0.89} | regime AMPLIFIED-UP | fut(day) (32305, 61.5) fut(win) (-2210, -18.1)
+  frame -30 (12:59): 5 WRITE/UNWIND bull share 61% (wCE,uCE,wPE,uPE (7, 9, 10, 5)) | 4 WALLS adv 14 ret 9, front-slope bull share 72% | 8 PREMIUM pressed 7 bought 10 | 9 CONC top1 0.11 top3 0.28
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 0.446 | 11 TRAPPED writers ('CE', 30424875, 61233510) pace {'ce': 0.61, 'pe': 0.2} | regime AMPLIFIED-UP | fut(day) (34515, 66.6) fut(win) (24310, 3.8)
+  13 VPIN         vpin 0.2267 (pct 0.429), buy share last 3 buckets 47.3%, day 51.8% (29 buckets)
+
+--- 2026-11-06 SELL trigger 14:03 (close 14:06)  px 24855.0  extreme 24898.3 (2.16 sd)  grade S  plan B: SKIP  -> alone -43.3 pts, best 25.0, stop 14:25
+    (the PUSHERS are the bulls: a fade SELL bets they are done)
+  1 OI FLOW       day +81 (bull share 77%) | last-15 +179 (share 68%), 15/10/5 min earlier ['+151', '+174', '+132'] | speed per 5 min (oldest first) ['-0', '-0', '+5']
+                  pushers' net writing last 15 = +48.3 lakh; their best 15 min today = +187.8 lakh -> now at 26% of peak
+  2 ORDER FLOW    buyers' share: day 46.3% (delta -5614) | last-15 55.7% (delta +519), 15/10/5 earlier ['49.7', '53.4', '53.8'] | speed per 5 min ['+0.07', '+0.32', '+0.14']
+  3 CVD           position in day range 20 (0 = day low, 100 = high), 15/10/5 earlier ['13', '14', '19'] | last 9 one-minute deltas [-32, 96, 223, 88, 113, 151, 19, -86, -96]
+  7 FUT OI/PRICE  day: OI +128k with price +405 | last-15: OI +27k with price -5
+  frame now (14:05): 5 WRITE/UNWIND bull share 59% (wCE,uCE,wPE,uPE (8, 9, 11, 6)) | 4 WALLS adv 14 ret 12, front-slope bull share 51% | 8 PREMIUM pressed 0 bought 19 | 9 CONC top1 0.1 top3 0.27
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 1.392 | 11 TRAPPED writers ('CE', 11666655, 64614875) pace {'ce': 0.47, 'pe': 0.3} | regime AMPLIFIED-UP | fut(day) (-40690, 228.6) fut(win) (35620, 54.5)
+              fronts {'CE': ['25000STA', '24700UNW'], 'PE': ['24600STA', '24700STA']} | tape events [('13:50', 'exhaustion', -1), ('13:45', 'absorption', -1), ('13:30', 'vacuum', 1)]
+  frame -15 (13:50): 5 WRITE/UNWIND bull share 81% (wCE,uCE,wPE,uPE (2, 14, 12, 4)) | 4 WALLS adv 12 ret 12, front-slope bull share 100% | 8 PREMIUM pressed 12 bought 2 | 9 CONC top1 0.1 top3 0.28
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 2.06 | 11 TRAPPED writers ('CE', 12609025, 62959195) pace {'ce': 0.86, 'pe': 0.77} | regime NEUTRAL | fut(day) (-76310, 194.1) fut(win) (-5070, 78.4)
+  frame -30 (13:32): 5 WRITE/UNWIND bull share 82% (wCE,uCE,wPE,uPE (4, 13, 15, 2)) | 4 WALLS adv 14 ret 11, front-slope bull share 96% | 8 PREMIUM pressed 18 bought 1 | 9 CONC top1 0.1 top3 0.29
+              6 AGGRESSOR ('buyers', None) | 10 STRETCH z 1.451 | 11 TRAPPED writers ('CE', 23193170, 57693805) pace {'ce': 0.8, 'pe': 0.29} | regime AMPLIFIED-UP | fut(day) (-58630, 108.1) fut(win) (-101985, 49.6)
+  13 VPIN         vpin 0.2186 (pct 0.385), buy share last 3 buckets 64.4%, day 53.3% (40 buckets)

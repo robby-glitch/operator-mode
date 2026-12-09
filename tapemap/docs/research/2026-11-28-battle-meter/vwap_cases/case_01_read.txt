@@ -1,0 +1,26 @@
+CASE 01, the blind reader's answer (30 Nov 2026, one fresh agent, no tools, given only case_01.txt)
+
+STORY: Opened with a heavy sell-off (delta -1,263, fresh futures OI), then a squeeze to +40 that poked above the first-15
+high and failed, with no 15-min close beyond it. The sell from the 2.86 sigma rejection is +54.5 in 6 minutes, back inside
+the first-15 range and just closed below VWAP.
+
+MY SIDE: Aggressive. Delta since the entry is -561 (-383, then -178) and futures OI is up +41,405 with the fall, so fresh
+shorts are coming in. The 09:45 buyers are trapped at -34. The caution is thinning volume (847, then 628 lots).
+
+OTHER SIDE: Holding, mildly building. Puts are +176,865 since the entry, written at the money and below, and unwound only
+at +100 and +150. Calls are net -85,865, so there is no fresh overhead writing. They are not giving up yet.
+
+DECISION: HOLD
+CONVICTION: MEDIUM
+WOULD CHANGE MY MIND: A 3-minute close back above VWAP (-28) on positive delta with futures OI stalling and puts still
+being written, or a stall ahead of the -68 to -80 lows.
+
+WHAT HAPPENED (case_01_after.txt, opened only after the answer) [M]
+28 Oct SELL 09:57. At the VWAP close (10:02) the trade was +54.5.
+After that minute it ran to +133.0 (through the day's low), then came all the way back: stopped 12:10, alone -30.0.
+The mechanical trail (first 3-min close back above VWAP) was out at 10:59 at +54.0.
+
+READING [I]
+HOLD at 10:02 was right for the next leg (+54.5 -> +133). The money was decided later, between +133 and the stop, where
+this one-moment test asks nothing. Her read is continuous ("hold till the data doesn't point out that"), so a fair test
+must walk the reader forward checkpoint by checkpoint until it says EXIT.
