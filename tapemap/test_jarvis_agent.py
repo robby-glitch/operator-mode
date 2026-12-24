@@ -579,7 +579,7 @@ def srv(monkeypatch):
 
     import server
     from chain_live import IST
-    def later(store, key, fn):                   # the hook's thread, run in line: its dict lands on the card's voice
+    def later(store, key, fn, **kw):             # the hook's thread, run in line: its dict lands on the card's voice
         r = fn()
         if isinstance(r, dict):
             store[key] = dict(r, day="2026-11-18", at="13:20")
@@ -836,3 +836,270 @@ def test_a_day_read_ask_prints_the_codes_day_read_under_his_words(_tmp):
     assert bad["fell_back"] and bad["lines"] == dr                                         # she still gets the read
     plain = jv.agent(CARD, "and now?", CTX, provider=script("Read: trend down."))          # any other ask: no tail
     assert plain["lines"] == ["Read: trend down."]
+
+
+# ---- her asks in a trade, a number in words, proposed not drawn, her ask first --------------------------------------------
+
+TRADE_CARD = dict(CARD, exec=dict(CARD["exec"], state="IN TRADE", line="HOLD BUY 25,210f · EXITS HIT 0 of 4 · wrong only at 25,181f"))
+
+
+def test_her_own_ask_in_a_trade_is_held_to_no_cut_in_code_and_the_rewrite_is_told_the_checks_name(_tmp):
+    chat = script("You could book half here, the move is tired.", "The pieces are mixed; EXITS HIT 0 of 4 and nothing has turned.")
+    r = jv.agent(TRADE_CARD, "should I book?", CTX, provider=chat)
+    assert not r["fell_back"] and chat.seen["n"] == 2                 # thrown away once, rewritten, then shown
+    told = chat.seen["msgs"][1][-1]["text"]
+    assert "Code threw that reply away (fence: in a trade nothing may read as a cut)" in told and "plan's own" in told
+    bad = jv.agent(TRADE_CARD, "should I book?", CTX, provider=script("Booking is your call."))
+    assert bad["fell_back"] and bad["why"] == jv.CUT_WHY and bad["lines"] == jv.engine_lines(TRADE_CARD)
+    assert bad["lines"][0].startswith("HOLD BUY 25,210f")             # she is told the plan's own line instead
+    flat = jv.agent(CARD, "should I book?", CTX, provider=script("Booking is your call; the pieces are mixed."))
+    assert not flat["fell_back"]                                      # not in a trade: her question is answered freely
+
+
+def test_a_number_in_words_is_thrown_away_and_the_rewrite_is_told_the_checks_name(_tmp):
+    chat = script("The wall is at twenty-five thousand five hundred.", "The wall is the 25500 CE.")
+    r = jv.agent(CARD, "where is the wall, 25500 CE?", CTX, provider=chat)
+    assert not r["fell_back"] and r["lines"] == ["The wall is the 25500 CE."]
+    assert "Code threw that reply away (fence: a number written in words)" in chat.seen["msgs"][1][-1]["text"]
+    assert "a number is digits, never spelled out in words" in chat.seen["system"][0]
+
+
+def test_with_hold_an_action_is_proposed_to_her_and_nothing_is_drawn(_tmp, tmp_path, monkeypatch):
+    day, ctx = _day(tmp_path, monkeypatch)
+    held = dict(ctx, hold=[])
+    out = T.run("draw_line", {"level": 25300, "frame": "f"}, held)
+    assert out.startswith("PROPOSED to her, NOT drawn: line 25300f.") and "only if she keeps it" in out
+    assert T.run("draw_zone", {"low": 25275, "high": 25355, "frame": "f"}, held).startswith("PROPOSED to her, NOT drawn: zone 25275-25355f.")
+    assert T.run("set_watch", {"level": 25150, "frame": "s"}, held).startswith("PROPOSED to her, NOT set: watch 25150s.")
+    assert T.run("set_watch", {"condition": "call writers stop"}, held).startswith("PROPOSED to her, NOT set: watch call writers stop.")
+    assert T.run("remove_drawn", {"level": 25300}, held).startswith("PROPOSED to her, NOT removed: remove 25300.")
+    T.run("draw_line", {"level": 25300, "frame": "f"}, held)                  # the same proposal twice is kept once
+    assert held["hold"] == ["line 25300f", "zone 25275-25355f", "watch 25150s", "watch call writers stop", "remove 25300"]
+    for line in held["hold"]:                                                 # each is a line of the grammar, as she would type it
+        p = jarvis_cmd.parse(line)
+        assert p["kind"] in T.HELD and not p.get("error"), line
+    assert T.run("set_watch", {"condition": "the moon"}, held).startswith("not done: I don't know how to measure that")
+    assert T.run("draw_line", {"level": 25300}, held).startswith("not done:") and len(held["hold"]) == 5
+    assert day.state("NIFTY") == {k: [] for k in ("watches", "lines", "zones", "conds", "reads")}   # nothing drawn, nothing set
+    assert jarvis_cmd.rows("2026-11-18") == []                                # and nothing written
+    for line in held["hold"][:4]:                                             # she keeps them: her page sends the lines
+        assert day.apply("NIFTY", line, FR, "page")["ok"], line
+    held = dict(ctx, hold=[])
+    chat = script([("draw_line", {"level": 25310, "frame": "f"})], "I propose a line at 25,310f: keep it if you want it.")
+    r = jv.agent(CARD, "mark 25310 fut", held, provider=chat)
+    assert not r["fell_back"] and r["tools"] == ["proposed draw line 25310f"] and held["hold"] == ["line 25310f"]
+    assert "PROPOSED to her, NOT drawn" in chat.seen["msgs"][1][2]["results"][0]["text"]
+    assert [x["level"] for x in day.state("NIFTY")["lines"]] == [25300.0]     # only the line she kept herself
+    assert _log(_tmp)[-1]["tools"] == ["proposed draw line 25310f"]           # the day's log never says he drew it
+
+
+def test_the_server_holds_his_actions_for_her_page_and_gives_her_ask_the_right_of_way(srv, monkeypatch):
+    got = {}
+
+    def agent(card, q, ctx, provider=None, image=None, kind="ask", fall=None):
+        got.update(ctx=ctx)
+        got["tool"] = T.run("draw_line", {"level": 25300, "frame": "f"}, ctx)
+        return {"lines": ["A line at 25,300f."], "provider": "injected", "fell_back": False, "why": None}
+    monkeypatch.setattr(jv, "agent", agent)
+    r = srv._jarvis_cmd("NIFTY", "ask mark 25300 fut", "page", hold=True)
+    v = srv._JVOICE["NIFTY"]
+    assert r["hold"] is True and r["reply"] == jv.THINKING and v["pending"] == ["line 25300f"] and v["kind"] == "ask"
+    assert got["ctx"]["act"] is None and got["tool"].startswith("PROPOSED to her, NOT drawn")
+    assert srv._jcmd().state("NIFTY")["lines"] == []                          # proposed: nothing is on her chart
+    kept = srv._jarvis_cmd("NIFTY", v["pending"][0], "page")                  # she keeps it: an ordinary command of hers
+    assert kept["reply"] == "line 25,300f drawn" and srv._jcmd().state("NIFTY")["lines"][0]["level"] == 25300.0
+    srv._jarvis_look("NIFTY", "what do you see", "QUJD" * 40, hold=True)
+    assert srv._JVOICE["NIFTY"]["pending"] == ["line 25300f"] and srv._JVOICE["NIFTY"]["kind"] == "look"
+    monkeypatch.setattr(jv, "agent", lambda *a, **k: {"lines": ["ok"], "provider": "injected", "fell_back": False, "why": None})
+    srv._jarvis_cmd("NIFTY", "ask anything", "page", hold=True)
+    assert srv._JVOICE["NIFTY"]["pending"] == []                              # held, and he proposed nothing
+    r = srv._jarvis_cmd("NIFTY", "ask anything", "page")                      # without hold: exactly as before
+    assert "hold" not in r and "pending" not in srv._JVOICE["NIFTY"]
+    monkeypatch.setattr(jv, "agent", agent)
+    srv._jarvis_cmd("NIFTY", "ask mark 25300 fut again", "page")
+    assert callable(got["ctx"]["act"]) and "hold" not in got["ctx"] and got["tool"] == "not done: line 25,300f already drawn"
+    calls = []
+    monkeypatch.setattr(jv, "later", lambda store, key, fn, **kw: calls.append(kw))
+    srv._jarvis_cmd("NIFTY", "ask why", "page")
+    srv._jarvis_look("NIFTY", "what do you see", "QUJD" * 40)
+    srv._jarvis_cmd("NIFTY", "ask why", "telegram")
+    assert calls == [{"hers": True}] * 3                                      # her asks: his own talk never takes their answer
+    del calls[:]
+    srv._jarvis_partner(dict(_in_trade("13:02"), live=True), "13:19")
+    assert calls == [{}]                                                      # his own talk keeps the old rule
+
+
+# ---- after the review: her ask in a trade (the one voice, a marked trade, honest answers), a level never rounded or made up ----
+
+def _marked(state="EXIT", **v):
+    """ctx["trades"]: one open marked trade with THE ONE VOICE, as the server's _jarvis_trades gives it."""
+    return lambda: [{"trade": {"idx": "NIFTY", "k": 25200.0, "side": "CE", "role": "buy", "t0": "13:02", "p0": 120},
+                     "voice": dict({"ok": True, "state": state, "since": "13:15", "l1": "the trend broke",
+                                    "l3": "the leg turned against you"}, **v)}]
+
+
+VOICE_LINE = "THE ONE VOICE on your marked NIFTY 25200 CE buy: EXIT since 13:15 · the trend broke · the leg turned against you"
+
+
+def test_her_ask_in_a_trade_may_quote_her_marked_trades_one_voice_and_falls_back_to_it_never_to_the_plans_hold(_tmp):
+    """The plan's line said HOLD while her marked trade's one voice said EXIT: the answer that quoted the voice was thrown
+    away and the plan's HOLD was spoken in its place -- two voices in a trade."""
+    ctx = dict(CTX, trades=_marked())
+    chat = script([("trade", {})], "Your marked trade's one voice says EXIT since 13:15: the trend broke.")
+    r = jv.agent(TRADE_CARD, "what does my trade say, should I get out?", ctx, provider=chat)
+    assert not r["fell_back"] and r["lines"] == ["Your marked trade's one voice says EXIT since 13:15: the trend broke."]
+    assert "THE ONE VOICE (EXIT > WARN > TIGHTEN > HOLD): EXIT since 13:15" in chat.seen["msgs"][1][2]["results"][0]["text"]
+    assert not jv.agent(TRADE_CARD, "and now?", ctx, provider=script("The one voice on your marked trade is EXIT."))["fell_back"]
+    chat = script("You should get out now.", "Book half and trail your stop.")
+    bad = jv.agent(TRADE_CARD, "should I get out?", ctx, provider=chat)
+    assert bad["fell_back"] and bad["why"] == jv.CUT_WHY and bad["lines"] == [VOICE_LINE]   # her trade's own voice, not the plan's
+    said = jv.spoken(dict(bad, kind="ask"))
+    assert said == "I could not reason on that — fence: in a trade nothing may read as a cut. " + VOICE_LINE + "."
+    assert "HOLD" not in said and "HOLD" not in " ".join(bad["lines"])
+    told = chat.seen["msgs"][1][-1]["text"]                           # the one rewrite is told the check AND his own words
+    assert "(fence: in a trade nothing may read as a cut)" in told and "These words of yours read as that: 'You should get out'." in told
+    assert not jv.ASK_CUT.search(jv.CUT_NOTE)                          # (the hint itself passes the check it explains)
+    no = jv.agent(TRADE_CARD, "and?", dict(CTX, trades=_marked(ok=False, why="could not check — no fold yet")), provider=script("Trim half."))
+    assert no["lines"] == ["THE ONE VOICE on your marked NIFTY 25200 CE buy: could not check — no fold yet"]
+    tight = dict(CTX, trades=_marked("TIGHTEN", l1="trail the stop under VWAP"))   # the voice's own line, word for word: quotable
+    assert not jv.agent(TRADE_CARD, "and?", tight, provider=script("The one voice says TIGHTEN: trail the stop under VWAP."))["fell_back"]
+    assert jv.agent(TRADE_CARD, "and?", tight, provider=script("I would trail your stop up from here."))["fell_back"]
+    plan = jv.agent(TRADE_CARD, "should I book?", dict(CTX, trades=lambda: []), provider=script("Book half."))
+    assert plan["fell_back"] and plan["lines"] == jv.engine_lines(TRADE_CARD)   # no marked trade: the plan's own line, as before
+
+
+def test_a_trade_she_marked_outside_the_plan_holds_her_ask_to_no_cut_too(_tmp):
+    """The check keyed on the plan's IN TRADE alone: with her own marked trade and the plan flat, "tighten your stop and
+    book half" was shown as his answer."""
+    adv = "Tighten your stop and book half here; trim the rest."
+    assert CARD["exec"]["state"] != "IN TRADE"
+    r = jv.agent(CARD, "should I get out?", dict(CTX, trades=_marked("HOLD")), provider=script(adv))
+    assert r["fell_back"] and r["why"] == jv.CUT_WHY and r["lines"][0].startswith("THE ONE VOICE on your marked NIFTY 25200 CE buy: HOLD")
+    assert not jv.agent(CARD, "should I get out?", dict(CTX, trades=lambda: []), provider=script(adv))["fell_back"]   # flat: free
+    assert not jv.agent(CARD, "should I get out?", CTX, provider=script(adv))["fell_back"]                            # (a replay)
+
+    def torn():
+        raise OSError("hold record")
+    r = jv.agent(CARD, "should I get out?", dict(CTX, trades=torn), provider=script(adv))
+    assert r["fell_back"] and r["why"] == jv.CUT_WHY                   # not knowing she is flat is not being flat
+    lane = dict(CARD, exec=dict(CARD["exec"], lane={"t": "13:02", "side": "BUY", "m0": "13:02", "x": None, "her": True}))
+    assert jv._in_trade(lane) and not jv._in_trade(CARD) and jv._in_trade(TRADE_CARD)       # the card's own lane, when it is hers
+    assert not jv._in_trade(dict(CARD, exec=dict(CARD["exec"], lane=dict(lane["exec"]["lane"], x="13:30"))))   # closed: flat
+    assert jv.answer(lane, "should I get out?", provider=script_text(adv))["fell_back"]     # the voice without tools reads it too
+
+
+def script_text(reply):
+    """An injected one-call provider (speak / answer): (system, user) -> the reply."""
+    return lambda system, user: reply
+
+
+HONEST = ("Your exits are the plan's own: EXITS HIT 0 of 4.", "None of the four exits on the card has been hit.",
+          "I cannot tell which way it breaks; the plan is wrong only at 25,181f.", "Put writers are protecting 25,200s.",
+          "The pieces are mixed: call writers reduced their adds in the last 5 min.", "The range is tight and delta and price disagree.",
+          "Longs exiting at the 25500 CE is what the strike's flow shows.", "Nothing in the order book reads against the trade.",
+          "Call writers cut nothing; put writers stood still.", "I do not call exits. The read: trend down, unconfirmed.",
+          "The plan's own in-trade read says EXIT READ: your side is flattening and the other side is building. Advice only.",
+          "The other side is cutting, which the plan reads as being paid.", "Nothing has hit: none of the four exits is touched.",
+          "The 09:30 BUY signal was the one that exited the earlier SELL.", "calls written where puts are cut",
+          "Shorts are getting out above VWAP.", "The book is thin above 25,300f.", "The sellers failed to protect 25,300s.",
+          "What would change the read: call writers return and the longs exit.", "The stop is the plan's own at 25,148f.")
+ADVICE = ("Tighten your stop and book half here; trim the rest.", "You could book now, the move is tired.", "Booking is your call.",
+          "I would tighten here.", "Consider booking partial profits.", "It may be time to exit.", "Best to cut the position.",
+          "Take profits at 25,300f.", "Trim half.", "Book.", "Exit the trade if 25,181f breaks.", "Protect your gains with a tighter stop.",
+          "Trail your stop to 25,200f.", "Move the stop up.", "You should get out.", "Reduce size here.", "Let's book half.",
+          "A partial exit is fine here.", "If the writers turn, exit.", "Do not book yet.", "So cut it.", "Now is when to exit.")
+
+
+def test_an_honest_answer_to_her_in_a_trade_is_shown_and_only_advice_to_her_is_thrown_away(_tmp):
+    """The partner's check (any cut word at all) threw away the market's own description in an answer to HER -- "call
+    writers reduced their adds", "the range is tight", "none of the four exits is hit" -- and she heard "I could not reason
+    on that". Her asks are held by the same words only where they are said to her."""
+    card = dict(CARD, exec=dict(CARD["exec"], state="IN TRADE", line="HOLD BUY 25,210f · EXITS HIT 0 of 4 · wrong only at 25,181f · "
+                                "GRADE B 3 lots · OTHER SIDE cutting (being paid)",
+                                path=["READ  EXIT READ · my side flattening · other side building", "EXITS  stop 25,181f · VWAP · u2 · 15:10"]))
+    own = jv._own_words(card, ["  ROLE: calls written where puts are cut"])
+    assert {"EXIT READ", "EXITS", "EXITS HIT 0 of 4", "calls written where puts are cut"} <= set(own)   # a clause without its label
+    assert not {"S", "READ", "VWAP", "exit", "cut"} & set(own)        # never a bare label or one lower-case word
+    for s in HONEST:
+        assert jv._cut(s, own, jv.ASK_CUT) == [], s
+    for s in ADVICE:
+        assert jv._cut(s, own, jv.ASK_CUT), s
+    for s in HONEST[:6]:                                              # through the loop: shown, in one call
+        chat = script(s)
+        assert not jv.agent(card, "should I get out?", CTX, provider=chat)["fell_back"] and chat.seen["n"] == 1, s
+    r = jv.agent(card, "should I get out?", CTX, provider=script("Trim half.", "Consider booking partial profits."))
+    assert r["fell_back"] and r["why"] == jv.CUT_WHY and r["lines"][0].startswith("HOLD BUY 25,210f")
+
+
+def test_phone_mode_holds_her_ask_in_a_trade_and_falls_back_to_the_one_voice(_tmp, monkeypatch):
+    jv.profile_op({"op": "save", "use": True, "profile": {"name": "my phone", "kind": "openai_compat", "phone": True,
+                                                          "base_url": "http://192.168.29.23:8080/v1", "model": "small-local.gguf",
+                                                          "key": "pk-test-0123456789abcdefghij"}})
+    say = {"text": "You should get out of this one."}
+    monkeypatch.setattr(jv.urllib.request, "urlopen", lambda req, timeout=None: io.BytesIO(
+        ("data: " + json.dumps({"choices": [{"delta": {"content": say["text"]}}]}) + "\n\ndata: [DONE]\n\n").encode()))
+    r = jv.agent(CARD, "should I get out?", dict(CTX, trades=_marked()))
+    assert r["fell_back"] and r["why"] == jv.CUT_WHY and r["lines"] == [VOICE_LINE]
+    assert not jv.agent(CARD, "should I get out?", dict(CTX, trades=lambda: []))["fell_back"]   # flat: her question is answered
+    say["text"] = "The writers stopped adding and price did not follow."
+    assert not jv.agent(CARD, "is it turning?", dict(CTX, trades=_marked()))["fell_back"]
+
+
+def test_a_level_he_draws_or_proposes_keeps_every_digit(_tmp, tmp_path, monkeypatch):
+    """`:g` keeps six digits: 25312.55 was proposed, read back and drawn as 25312.5 -- a level nobody measured."""
+    day, ctx = _day(tmp_path, monkeypatch)
+    held = dict(ctx, hold=[])
+    T.run("draw_line", {"level": 25312.55, "frame": "f"}, held)
+    T.run("draw_zone", {"low": 25275.25, "high": 25355.75, "frame": "f"}, held)
+    T.run("set_watch", {"level": 25196.65, "frame": "s"}, held)
+    T.run("remove_drawn", {"level": 25312.55}, held)
+    T.run("draw_line", {"level": 25300.0, "frame": "f"}, held)
+    assert held["hold"] == ["line 25312.55f", "zone 25275.25-25355.75f", "watch 25196.65s", "remove 25312.55", "line 25300f"]
+    p = [jarvis_cmd.parse(x) for x in held["hold"]]
+    assert p[0]["level"] == 25312.55 and (p[1]["lo"], p[1]["hi"]) == (25275.25, 25355.75) and p[2]["level"] == 25196.65
+    T.run("draw_line", {"level": 25312.55, "frame": "f"}, ctx)                # without hold: the level on her chart is the level
+    assert [x["level"] for x in day.state("NIFTY")["lines"]] == [25312.55]
+
+
+def test_with_hold_a_level_that_is_written_nowhere_is_not_proposed_and_a_thrown_away_reply_proposes_nothing(srv, _tmp, tmp_path, monkeypatch):
+    """Only the grammar read the proposal: a level he made up reached her as voice.pending, one Enter from her chart, even
+    under a reply the fence had thrown away."""
+    day, ctx = _day(tmp_path, monkeypatch)
+    held = dict(ctx, hold=[], drawn={"lines": [{"id": 1, "level": 25441.0, "frame": "f"}], "zones": [], "watches": []})
+    chat = script([("draw_line", {"level": 25333, "frame": "f"})], "I could not find that level on the board.")
+    r = jv.agent(CARD, "mark the level that matters", held, provider=chat)
+    assert "25333" not in json.dumps(CARD) and held["hold"] == [] and r["tools"] == ["draw line 25333f"]
+    assert chat.seen["msgs"][1][2]["results"][0]["text"].startswith("not done: nothing is proposed. A level you propose must be one")
+    for q, call, line in (("mark 25333 fut", ("draw_line", {"level": 25333, "frame": "f"}), "line 25333f"),        # her question's
+                          ("mark the wall", ("draw_line", {"level": 25300, "frame": "s"}), "line 25300s"),         # the board's
+                          ("take that line off", ("remove_drawn", {"level": 25441}), "remove 25441"),             # her chart's
+                          ("watch the writers", ("set_watch", {"condition": "call writers stop"}), "watch call writers stop")):
+        held["hold"].clear()
+        jv.agent(CARD, q, held, provider=script([call], "I propose it: keep it if you want it."))
+        assert held["hold"] == [line], q
+    held["hold"].clear()
+    seen = script([("levels", {})], [("draw_zone", {"low": 25275, "high": 25355, "frame": "f"})], "I propose the zone.")
+    jv.agent(CARD, "mark the zone", held, provider=seen)
+    assert "LVN 25,275–25,355f" in seen.seen["msgs"][1][2]["results"][0]["text"] and held["hold"] == ["zone 25275-25355f"]   # a tool result's
+    free = dict(ctx)                                                          # without hold: his draws are exactly as before
+    jv.agent(CARD, "mark the level that matters", free, provider=script([("draw_line", {"level": 25333, "frame": "f"})], "Done."))
+    assert [x["level"] for x in day.state("NIFTY")["lines"]] == [25333.0]
+
+    def agent(card, q, ctx, provider=None, image=None, kind="ask", fall=None):
+        ctx["hold"].append("line 25300f")
+        return {"lines": ["HOLD"], "provider": "injected", "fell_back": q == "thrown", "why": "fence: number not in the card" if q == "thrown" else None}
+    monkeypatch.setattr(jv, "agent", agent)
+    assert srv._jarvis_agent("NIFTY", "kept", hold=True)["pending"] == ["line 25300f"]
+    assert srv._jarvis_agent("NIFTY", "thrown", hold=True)["pending"] == []   # an answer she never got proposes nothing
+
+
+def test_the_log_row_keeps_when_it_was_asked_and_whose_talk_it_is_for_the_restore(_tmp):
+    """After a restart his read of her fired watch (row kind "ask") came back as her own ask, with no `asked`."""
+    jv.agent(CARD, "My watch fired at 10:20: x. What does it mean?", dict(CTX, tag={"asked": "10:20", "said": "watch"}),
+             provider=script("Read: the writers stood still."))
+    row = _log(_tmp)[-1]
+    assert row["kind"] == "ask" and row["asked"] == "10:20" and row["said"] == "watch"     # the cap still counts it as before
+    v = jv.for_card({}, "NIFTY")[0]
+    assert v["kind"] == "watch" and v["asked"] == "10:20" and v["restored"] is True and v["say"] == "the writers stood still."
+    jv.agent(CARD, "why?", CTX, provider=script("Read: no tag."))             # no tag: nothing of the last call's is left over
+    assert "asked" not in _log(_tmp)[-1] and "said" not in _log(_tmp)[-1] and jv._TAG == {}

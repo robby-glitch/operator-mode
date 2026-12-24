@@ -16,6 +16,9 @@ PROFILES (keys/profiles.json, the page's 🔑 AI manager: profile_op / key_statu
 Claude, any OpenAI-compatible endpoint (OpenRouter, DeepSeek, Groq, Ollama, LM Studio, llama.cpp, vLLM ...), with native tool
 calls or the text protocol (one JSON object), vision on / off, a context budget, capped or not; today's three key files
 stay as implicit profiles. quiet_due is the quiet-market read's clock; the in-trade partner's read is jarvis_tools.partner.
+later(..., hers=True) is HER ask: his own talk started meanwhile never takes its answer away (only a newer ask of hers does).
+Every result stored for the card carries n (a number that only rises, per process: wait() blocks on it, the page's push)
+and say (spoken(): the short form to say aloud, built by code from the fenced lines, never by a model); the server adds kind.
 The rules engine owns every fact and verdict; the voice only narrates the card. ANY failure -- no key, no SDK, the cap, a
 refusal, an error, the fence -- gives the engine's own lines with fell_back true and a why, so the face never goes blank.
 `provider` names who was ASKED ("engine" when nobody was): the budget counts every other row in data/jarvis/voice_<day>.jsonl.
@@ -53,22 +56,40 @@ MAX_LINES, MAX_CHARS, BRIEF_LINES = 3, 140, 6
 ANALYST = os.path.join("docs", "her-method", "ANALYST-PROMPT.md")   # A445: her asks are answered by her analyst prompt
 ASK_LINES, ASK_CHARS, HISTORY = 8, 320, 6     # [I] the analyst's shape (Read · Story · Pieces · Expectation · Flips · Signal);
                                               # the day's last 6 questions ride along as the conversation
-SIZE = r"(?<![\d,.+\-−])\d{1,2}\s*lots?\b|(?<=\d[+\-−])\d{1,2}\s*lots?\b"   # A497: "3 lots", and a range "2-3 lots"; a SIGNED
-                                              # number is flow ("delta was -99 lots" is in the day's own chapters), never a size
+_NW = (r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
+       r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|lakhs?|crores?)")
+SIZE = (r"(?<![\d,.+\-−])\d{1,2}\s*lots?\b|(?<=\d[+\-−])\d{1,2}\s*lots?\b"   # A497: "3 lots", and a range "2-3 lots"; a SIGNED
+        r"|\b(?:" + _NW + r"|couple\s+of)\s+lots?\b")   # number is flow ("delta was -99 lots" is in the day's own chapters), never a
+                                              # size; a size in WORDS is a size too ("two lots", "one lot"; "a lot of" is prose)
 ASK_ORDER = re.compile(r"\b(?:buy|sell)\s+(?:it\s+)?now\b|\borders?\b(?!\s+(?:flow|book))|\bplac(?:e|es|ed|ing)\b|\bsquare[\s-]*off\b|"
                        r"\bexit\s+now\b|" + SIZE + r"|\bgo(?:ing)?\s+(?:long|short)\b", re.I)   # a signal's BUY / SELL may be named; a SIZE is 1-2 digits of lots (A475: flow is "-1,310 lots")
 ASK_FENCE = ("\n\nCode checks your reply (THE FENCE): at most 8 lines of at most 320 characters, plain text, no markdown; "
              "only numbers that appear in the BOARD JSON, her question or EARLIER TODAY; every price level with s or f exactly "
-             "as the board writes it; no %; never 'buy now', 'sell now', 'place', 'order', 'square off', 'exit now' or a "
-             "number of lots. A failed check throws the whole reply away and the engine's lines are shown instead.")
+             "as the board writes it; a number is digits, never spelled out in words; no %; never 'buy now', 'sell now', 'place', "
+             "'order', 'square off', 'exit now' or a number of lots. A failed check throws the whole reply away and the "
+             "engine's lines are shown instead.")
 WEB_SEARCH = {"type": "web_search_20260209", "name": "web_search", "max_uses": 3}
 THINKING = "thinking — the card's voice fills in a moment"      # the cmd reply to `ask` while the voice answers
 NUM = re.compile(r"\d{1,2}:\d{2}(?::\d{2})?|\d+(?:,\d+)*(?:\.\d+)?")     # a time HH:MM[:SS], or digits with , and .
 RATE = re.compile(r"[%％٪]|\bper\s?cent\w*|\bprobab\w*|\bodds\b|\bchances?\b|\bconfiden\w*|\blikelihood\b|"
-                  r"\b(?:hit|win)\s+rate", re.I)                    # percent, percentage (point), the fullwidth and Arabic signs
+                  r"\b(?:hit|win)\s+rate|\b(?:\d+|" + _NW + r")\s+(?:times\s+)?out\s+of\s+(?:\d+|every|" + _NW + r")\b|"
+                  r"\b(?:\d+|" + _NW + r")\s+times\s+in\s+(?:\d+|" + _NW + r")\b(?![\s-]*(?:min|sec|hour|hr|bar|candle|row|day|session|week))|"
+                  r"\b(?:half|two[\s-]thirds|three[\s-]quarters)\s+(?:of\s+)?the\s+time\b", re.I)
+# percent, percentage (point), the fullwidth and Arabic signs; and a rate in WORDS: "nine times out of ten", "3 out of 4",
+# "4 times in 6", "half the time" (the card's own counts are "0 of 4", "WITH 4 · AGAINST 1": never "out of"; a count over
+# a stretch of time -- "flipped 3 times in 20 minutes" -- is a count and stays)
 ORDER = re.compile(r"\b(buy(?:s|ing)?|sell(?:s|ing)?|lots?|orders?|plac(?:e|es|ed|ing)|square[\s-]*off|squar(?:e|ing)|"
                    r"short(?:ing|ed)?|long|exit\s+now)\b", re.I)     # `shorts` (fresh shorts, an OI noun) stays out
 COUNT = re.compile(r"\b(with|against)\s+(\d+)\b(?![,.]\d)", re.I)   # WITH 4 · AGAINST 1, any case; never a level (22,900s)
+_NWX = _NW + rf"(?!-(?!{_NW}\b)[a-z])"         # a number word that does not head a compound with another kind of word
+NUMWORDS = re.compile(rf"\b(?:(?:hundred|thousand|lakh|crore)\s+and\s+|{_NWX}[\s-]+)+{_NWX}\b"
+                      rf"|\b{_NWX}(?:\s*,\s*{_NWX}){{2,}}\b", re.I)
+# a NUMBER WRITTEN IN WORDS: two or more number words in a row, joined by a space or a hyphen, or by "and" after hundred /
+# thousand / lakh / crore ("twenty-two thousand eight hundred", "two two seven five zero", "two hundred and fifty"), or
+# three or more joined by commas ("two, two, nine, three, eight"). Every other check reads digits, so a level in words
+# walked past all of them [I: one number word alone is prose -- "one thing", "two sides", "one or two things" -- and stays;
+# so does a count before a bar length or another compound -- "two five-minute candles", "one zero-delta bar": the word
+# that heads "five-minute" is not counted; "of the three, two turned" is two with a comma, prose]
 log = logging.getLogger("jarvis_voice")
 _LOCK = threading.Lock()
 REST_S = 300                  # [I] A452: after a 429 (her free Gemini key's rate limit) his own talk rests 5 min; her asks still try
@@ -95,8 +116,8 @@ The leg's words, verbatim: TREND, HOLD, WATCH, PALAT?, PALAT, ROTATION, OPENING,
 lean flipped inside the writers' box: no side).
 
 The fence: code reads your reply after you write it. A number not in the card, a level without the s / f the card gives it,
-a sign the card does not write, a %, an order word, a fourth line or a line over 140 characters throws the whole reply away
-and the engine's own lines are shown instead."""
+a sign the card does not write, a number spelled out in words, a %, an order word, a fourth line or a line over 140 characters
+throws the whole reply away and the engine's own lines are shown instead."""
 
 CHANGE_TASK = ("The market state word just changed to the card's `word` (TREND or RANGE, with its direction; since the card's `since`); "
                "the ACTION word is a chip beside it. In at most 3 lines: what it reads now, writers first, and the card's wrong-line.")
@@ -409,6 +430,8 @@ def fence(text, card, question=None, max_lines=MAX_LINES, web=False, max_chars=M
             return "fence: order word"
         if web and ln.startswith(tag):                        # the web's own item: the card's count and numbers do not bind it
             continue
+        if NUMWORDS.search(ln):                               # a level in words has no digit for the checks below to read
+            return "fence: a number written in words"
         for k, n in COUNT.findall(ln):                              # WITH 1 · AGAINST 4 uses card numbers, swapped
             if not isinstance(cnt, dict) or str(cnt.get(k.lower())) != n:
                 return "fence: count mismatch"
@@ -547,6 +570,7 @@ def _compat(cfg, system, user, web):
 
 
 _RAW = {}                     # A472: thread -> the last raw model text (its thinking included), read once by _run
+_TAG = {}                     # thread -> {"asked", "said"}: the server's words for this call (ctx["tag"]), read once by _run
 
 
 def _unthink(text):
@@ -1041,7 +1065,7 @@ def _why(e, name=None):
 
 
 def _run(kind, idx, src, q, user, fall, effort, provider, max_lines, web=False, blocked=None, system=None, allow=None,
-         loop=None, tools=None, no_digits=False, tail=None, pick=None):
+         loop=None, tools=None, no_digits=False, tail=None, pick=None, cut=None):
     """Pick, cap, call, fence, log -> the result dict. Every failure on the way (the key file, the pick, the cap read, the
     call, the fence) is a why inside the one try; nothing raises out of here. `system` (the analyst's, A445) replaces PREFIX
     with its own fence (ASK_CHARS, ASK_ORDER); `allow` is extra text whose numbers may be quoted (the day's conversation;
@@ -1049,8 +1073,11 @@ def _run(kind, idx, src, q, user, fall, effort, provider, max_lines, web=False, 
     provider's chat function in place of the one call; `tools` is the list it fills with what it looked at (the row and
     the result carry it). One row per ask, however many rounds the loop took.
     `no_digits` (A491, the phone): a reply that passed the fence but writes any digit is thrown away; `tail` is code's own
-    lines, appended to a reply that passed (never to a fallback)."""
+    lines, appended to a reply that passed (never to a fallback). `cut` (an ask): None = she is in a trade when the card
+    says so (_in_trade); False = the caller knows she is in none; a callable = she is in one, and it gives what may be
+    quoted beside the plan's own lines (the agent: her marked trades' one voice, this turn's tool results)."""
     name, tin, tout, text, free, hop = "engine", None, None, "", False, []
+    tag = _TAG.pop(threading.get_ident(), None)      # what the server knows of this call (asked, its kind on the card)
     try:
         if blocked:
             raise _Fallback(blocked)
@@ -1085,6 +1112,8 @@ def _run(kind, idx, src, q, user, fall, effort, provider, max_lines, web=False, 
                else fence(text, src, q, max_lines, web))
         if not why and kind == "partner":
             why = _cut_why(text, None if callable(fall) else fall)
+        if not why and kind == "ask" and (callable(cut) or cut is None and _in_trade(src)):   # her own ask in a trade:
+            why = CUT_WHY if _cut(text, _own_words(src, cut() if callable(cut) else ()), ASK_CUT) else None   # held in code too
         if not why and no_digits and re.search(r"\d", text):        # A491: the phone garbles digits -- code prints the numbers
             why = "fence: the phone wrote a number"
     except _Fallback as e:
@@ -1107,6 +1136,9 @@ def _run(kind, idx, src, q, user, fall, effort, provider, max_lines, web=False, 
         row["thinking"] = res["thinking"] = th
     if tools is not None:                            # A451: what he looked at, for the page and the evening review
         res["tools"] = row["tools"] = list(tools)
+    for k in ("asked", "said"):                      # for the restore after a restart (for_card): when it was asked, and
+        if isinstance(tag, dict) and tag.get(k):     # whose talk it is on the card (a watch read is row kind "ask")
+            row[k] = str(tag[k])
     if name != "engine" and free:
         row["free"] = True                          # an uncapped (local) profile's row: never counted by _calls_today
     bad = _write(row)
@@ -1189,9 +1221,9 @@ AGENT_ORDER = re.compile(r"\b(?:buy|sell)\s+(?:it\s+)?now\b|\borders?\b(?!\s+(?:
 # lots"), which he must be able to quote; a flow under 100 lots is noise she does not want named anyway [I]
 AGENT_FENCE = ("\n\nCode checks your reply (THE FENCE): at most 14 lines of at most 320 characters, plain text, no markdown; "
                "only numbers that appear in the BOARD JSON, her question, EARLIER TODAY or a TOOL RESULT of this turn, written "
-               "as they are written there; every price level with s or f; no %, probability, odds, hit rate or confidence; "
-               "never 'buy now', 'sell now', 'place', 'order', 'square off', 'exit now' or a number of lots. A failed check "
-               "throws the whole reply away.")
+               "as they are written there; a number is digits, never spelled out in words; every price level with s or f; no %, "
+               "probability, odds, hit rate or confidence; never 'buy now', 'sell now', 'place', 'order', 'square off', "
+               "'exit now' or a number of lots. A failed check throws the whole reply away.")
 SIGNAL_Q = ("Her plan's state just changed to {state}: a zone signal is {what}. Use the plan tool, then check what stands "
             "behind it right now: effort inside the leg, the flow at the extreme (a big bar that did not follow through), "
             "call and put writers over the last 5 and 15 minutes, futures OI, room to VWAP. Say what is with it, what is "
@@ -1248,7 +1280,8 @@ PHONE_WORDS_LINES = 3         # A491: the phone's own lines; code's three lines 
 PHONE_WORDS_SYSTEM = ("You explain the Indian index market to one options trader, using ONLY the DATA (her tool's story, journal "
                       "and NOW). Answer her QUESTION first: where it is a yes/no question, begin with YES, NO or NOT YET. Then say "
                       "why in plain words: who pushed, what the writers did, whether price followed. At most 3 short lines. Write "
-                      "NO digits at all: no prices, lots, times or dates. Her screen prints the numbers under your words. Never "
+                      "NO digits at all, and no number spelled out in words either: no prices, lots, times or dates. Her screen "
+                      "prints the numbers under your words. Never "
                       "write a band name such as u2 or d2: say 'the upper band' or 'the lower band'. Your words "
                       "must agree with the READ line. If it says first sign, the writers stopped, the writers are turning, or a turn "
                       "is forming: begin with NOT YET, say plainly that the writers stopped or are turning against the move, and "
@@ -1264,8 +1297,9 @@ DAYREAD_EXPIRY = ("\n\nThe DAY READ has an EXPIRY line. Begin your answer with t
 DAYREAD_WORDS_SYSTEM = ("You are given THE DAY READ her tool wrote: the day's chapters, what they say together, where it stands "
                         "and what would change it. Say it to her in plain words, at most 4 short lines: first what kind of day "
                         "it is and what is driving it, then who controls the move now and whether its own writers still defend "
-                        "it, then which of the three things that would change it have happened. Write NO digits at all: no "
-                        "prices, lots, times or counts. Her screen prints the day read under your words. Never write a band "
+                        "it, then which of the three things that would change it have happened. Write NO digits at all, and no "
+                        "number spelled out in words either: no prices, lots, times or counts. Her screen prints the day read "
+                        "under your words. Never write a band "
                         "name such as u2 or d2. Your words must agree with the VERDICT line. No percentages, never 'buy now' / "
                         "'sell now'.")
 
@@ -1307,13 +1341,13 @@ def _phone_hint(sh):
             else PHONE_UNCLEAR if v.startswith("Mixed") else "")
 
 
-def _phone(c, question, ctx, kind, fall, image=None):
+def _phone(c, question, ctx, kind, fall, image=None, cut=None):
     """A466 PHONE MODE (her "make phone mode in jarvis with streaming"): a small local model on her phone (Qwen3-4B, 4k
     context, one request at a time) answers HER questions from the tiny day file (daybook compact='tiny', ~570 tokens) and
     a short method prompt, thinking first, streamed; no tool loop. His own talk (narrations, partner, quiet) never goes to
     the phone: it would block her questions -- those get the engine's lines (or her backup AI, which _run tries on failure).
     A491: with the day's memory and no picture the phone writes at most three lines of WORDS (no digits) and code prints
-    the sheet's price, flow and read under them."""
+    the sheet's price, flow and read under them. `cut`: _run's own (her ask in a trade), handed through."""
     import daybook
     fall = fall or engine_lines(c)
     if kind != "ask":
@@ -1325,7 +1359,7 @@ def _phone(c, question, ctx, kind, fall, image=None):
         user = ("QUESTION: " + str(question) + "\n\nDAY READ (written by her tool)\n" + data
                 + (DAYREAD_EXPIRY if any(x.startswith("EXPIRY") for x in dr) else ""))   # A504: code names the opening, as A491
         return _run("ask", c.get("idx"), c, question, user, dr, "medium", None, DAYREAD_WORDS_LINES,
-                    system=DAYREAD_WORDS_SYSTEM, allow=data, no_digits=True, tail=dr)
+                    system=DAYREAD_WORDS_SYSTEM, allow=data, no_digits=True, tail=dr, cut=cut)
     if re.search(r"\bstory\b|what happened|day so far", str(question), re.I):   # A469: the small model NARRATES code's chapters
         st = daybook.story(ctx.get("frame") or {})
         if st.get("ok"):
@@ -1333,7 +1367,7 @@ def _phone(c, question, ctx, kind, fall, image=None):
             user = ("/no_think Tell this day as a short story for her, chapter by chapter, in plain words: who pushed, what the "
                     "writers and futures OI did, which levels broke or held, the big prints. Do NOT change any reading or number. End "
                     "with one line on what the last chapter means now.\n\nCHAPTERS\n" + data)
-            return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, NARRATE_LINES, system=NARRATE_SYSTEM, allow=data)
+            return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, NARRATE_LINES, system=NARRATE_SYSTEM, allow=data, cut=cut)
     mem = daybook.memory(ctx.get("frame") or {})        # A472: the day's memory -- story since 09:15, journal, now
     if mem:
         data = mem.replace("▼", "DOWN").replace("▲", "UP")
@@ -1351,15 +1385,15 @@ def _phone(c, question, ctx, kind, fall, image=None):
             data = short                                 # (A476 [M]: Gemma E2B wrote '253030f' for 25,303f) -> the sheet only
             user = {"text": ("/think " if qwen else "") + "QUESTION: " + str(question) + "\n\nNOW\n" + short + PHONE_LOOK,
                     "image": image}
-            return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, NARRATE_LINES, system=MEMORY_SYSTEM, allow=data)
+            return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, NARRATE_LINES, system=MEMORY_SYSTEM, allow=data, cut=cut)
         sh = daybook.sheet(ctx.get("frame") or {})
         return _run("ask", c.get("idx"), c, question, user + _phone_hint(sh), fall, "medium", None, PHONE_WORDS_LINES,
-                    system=PHONE_WORDS_SYSTEM, allow=data, no_digits=True, tail=_phone_tail(sh))   # A491: words; code's numbers
+                    system=PHONE_WORDS_SYSTEM, allow=data, no_digits=True, tail=_phone_tail(sh), cut=cut)   # A491: words; code's numbers
     d = daybook.day(ctx.get("frame") or {}, compact="phone")
     d.pop("state", None)                             # A468: a label is a level -- the small model reads the changes instead
     data = json.dumps(d, ensure_ascii=False, separators=(",", ":"), default=str).replace("▼", "DOWN").replace("▲", "UP")
     user = f"/think {question} Follow the RECIPE.\n\nDATA {data}"
-    return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, PHONE_LINES, system=PHONE_SYSTEM, allow=data)
+    return _run("ask", c.get("idx"), c, question, user, fall, "medium", None, PHONE_LINES, system=PHONE_SYSTEM, allow=data, cut=cut)
 
 
 def agent(card, question, ctx, provider=None, image=None, kind="ask", fall=None):
@@ -1374,6 +1408,7 @@ def agent(card, question, ctx, provider=None, image=None, kind="ask", fall=None)
     failure gives `fall` (default: the engine's own lines) with fell_back and a why. No analyst prompt file -> speak()."""
     try:
         import jarvis_tools
+        _TAG[threading.get_ident()] = ctx.get("tag") if isinstance(ctx, dict) else None   # _run reads it once, for the row
         c = {k: v for k, v in card.items() if k not in ("voice", "brief")} if isinstance(card, dict) else {}
         an = _analyst()
         if not an:
@@ -1382,11 +1417,21 @@ def agent(card, question, ctx, provider=None, image=None, kind="ask", fall=None)
             ph = None if provider else _active()
         except _Fallback:
             ph = None
-        if ph and ph.get("phone"):
-            return _phone(c, question, ctx if isinstance(ctx, dict) else {}, kind, fall, image)
-        hist, used, seen, note = _history(), [], [], []
+        ctx, seen = ctx if isinstance(ctx, dict) else {}, []
+        mk, intr = [], kind == "ask" and _in_trade(c)
+        if kind == "ask" and callable(ctx.get("trades")):   # HER ASK IN A TRADE: the plan's (the card), or a trade she marked
+            ctx = dict(ctx, trades=_once(ctx["trades"]))     # (read once: the trade tool below gets the same list)
+            try:
+                mk = [m for m in ctx["trades"]() or () if isinstance(m, dict)]
+            except Exception:                        # noqa: BLE001 -- the hold record failed (the trade tool says so): not
+                intr = True                          # knowing she is flat is not being flat, so the check stands
+            intr = intr or bool(mk)
+        own = lambda: _voice_words(mk) + [ln for t in seen for ln in str(t).splitlines()]   # noqa: E731 -- quotable in a trade
+        if ph and ph.get("phone"):                   # (the phone has no tools: her trade's one voice and the same check)
+            return _phone(c, question, ctx, kind, fall or _voice_lines(mk) or None, image, cut=own if intr else False)
+        hist, used, note = _history(), [], []
         dr = _dayread_lines(question, ctx) if kind == "ask" else None     # A502: code's day read rides under his words
-        ctx, sent = ctx if isinstance(ctx, dict) else {}, {"text": "", "image": image}
+        sent = {"text": "", "image": image}
 
         def loop(chat):
             p = getattr(chat, "prof", None) or {}
@@ -1438,9 +1483,13 @@ def agent(card, question, ctx, provider=None, image=None, kind="ask", fall=None)
                     for cl in calls[:AGENT_CALLS]:
                         key = json.dumps([cl.get("name"), cl.get("args")], sort_keys=True, default=str)
                         if key not in done:          # the same call twice is answered once (an action is never done twice)
-                            done[key] = jarvis_tools.run(cl.get("name"), cl.get("args"), ctx)
+                            done[key] = (_made_up(cl, ctx, json.dumps(c, ensure_ascii=False, default=str)
+                                                  + f"\n{question}\n{hist}\n" + "\n".join(seen))
+                                         or jarvis_tools.run(cl.get("name"), cl.get("args"), ctx))
                             seen.append(done[key])
                         lab = jarvis_tools.label(cl.get("name"), cl.get("args"))
+                        if str(done[key]).startswith("PROPOSED"):
+                            lab = "proposed " + lab  # held (jarvis_tools._act): nothing was drawn, and the row says so
                         if lab not in used:          # what HE asked for, even when the up-front read already had it
                             used.append(lab)
                         res.append({"id": cl.get("id"), "name": cl.get("name"), "text": done[key]})
@@ -1453,33 +1502,173 @@ def agent(card, question, ctx, provider=None, image=None, kind="ask", fall=None)
                                   + "\n\nNow ask for another tool with one JSON object, or write your final answer as plain text."}]
                     continue
                 why = fence(reply, c, f"{question}\n{hist}\n" + "\n".join(seen), AGENT_LINES, bool(img), ASK_CHARS, AGENT_ORDER, "[chart]")
-                if not why and kind == "partner":
-                    why = _cut_why(reply, fall)
+                bad = [] if why else _cut(reply, fall) if kind == "partner" else _cut(reply, _own_words(c, own()), ASK_CUT) if intr else []
+                if bad:                              # in a trade: his own partner read (CUT), and her own ask too (ASK_CUT) --
+                    why = CUT_WHY                    # held in code, not by the prompt alone
                 if why and retries < AGENT_RETRY:
                     retries += 1
                     msgs += [{"role": "assistant", "text": reply},
                              {"role": "user", "text": f"Code threw that reply away ({why}). Write it again, shorter, quoting only "
-                              "numbers exactly as the BOARD or a TOOL RESULT writes them (a level keeps its s or f), no %, no order words."}]
+                              "numbers exactly as the BOARD or a TOOL RESULT writes them (a level keeps its s or f), no %, no order words."
+                              + (CUT_NOTE + _cut_said(bad) if bad else "")}]
                     continue
                 return reply, tin or None, tout or None
 
-        res = _run(kind, c.get("idx"), c, question, sent, fall or dr or engine_lines(c), "medium", provider,
+        res = _run(kind, c.get("idx"), c, question, sent, fall or dr or _voice_lines(mk) or engine_lines(c), "medium", provider,
                    AGENT_LINES, blocked=None if c.get("ok") else "no card", system=an, loop=loop, tools=used,
-                   allow=lambda: hist + "\n" + "\n".join(seen), tail=dr)
+                   allow=lambda: hist + "\n" + "\n".join(seen), tail=dr, cut=own if intr else False)
         if note:
             res["note"] = " · ".join([x for x in (res.get("note"), *note) if x])
         return res
     except Exception as e:                           # noqa: BLE001
         return _guard(card, e)
+    finally:
+        _TAG.pop(threading.get_ident(), None)        # never left for the next call on a thread with this number
+
+
+def _made_up(call, ctx, known):
+    """PROPOSED, NOT DRAWN (ctx["hold"]): a level he proposes to her must be a number the BOARD, her question, EARLIER
+    TODAY or a TOOL RESULT of this turn already writes -- the fence's own rule for his words, held for the line she is one
+    key away from keeping (the proposal's own tool result would otherwise make any level a quotable one) -> the tool's
+    answer when it is none of them, else None. Without hold nothing is checked here: his draws are as they were."""
+    import jarvis_tools
+    a = call.get("args") if isinstance(call.get("args"), dict) else {}
+    if not isinstance(ctx.get("hold"), list) or call.get("name") not in jarvis_tools.ACTIONS:
+        return None
+    lv = [a[k] for k in ("level", "low", "high") if isinstance(a.get(k), (int, float)) and not isinstance(a.get(k), bool)]
+    ok = set(_tokens(known + "\n" + json.dumps(ctx.get("drawn"), default=str)))   # (what is on her chart may be removed)
+    if all(_norm(f"{v:.10g}") in ok for v in lv):
+        return None
+    return ("not done: nothing is proposed. A level you propose must be one the BOARD, her question or a TOOL RESULT of this "
+            "turn writes, exactly; that level is in none of them. Tell her so, or look the level up first.")
+
+
+CUT_WHY = "fence: in a trade nothing may read as a cut"
+CUT_NOTE = (" She is in a trade and her exits are the plan's own, already on her card: write nothing that tells her to leave "
+            "the trade, to take money off or to change her stop. The trade's own line on the BOARD or in a TOOL RESULT may be "
+            "quoted exactly as it is written there.")
+_CB = r"(?:book|cut|trim|tighten|reduce|exit|protect|get\s+out|take\s+(?:some\s+|part\s+|partial\s+)?profits?)"
+_CG = (r"(?:booking|cutting|trimming|tightening|reducing|exiting|protecting|getting\s+out|"
+       r"taking\s+(?:some\s+|part\s+|partial\s+)?profits?)")
+_CA, _CW = rf"(?:{_CB}|{_CG})", r"(?:[\w'’]+\s+)"
+ASK_CUT = re.compile(
+    rf"\b(?:you|you'd|i'd|let'?s|(?:i|we|one)\s+(?:would|should|could|might|may|can|will|must))\s+{_CW}{{0,3}}?{_CA}\b"
+    rf"|\b(?:ought\s+to|better|best|safer|wiser?|prudent|worth|consider\w*|suggest\w*|recommend\w*|advis\w*|"
+    rf"(?:time|want|need|have|try|look|reason|sense|free|call|choice|option|whether|when|where|how)\s+to)\s+{_CW}{{0,2}}?{_CA}\b"
+    rf"|(?:^|[.!?;:,—–]\s*|\b(?:and|or|then|but|so|now|just|please|not|never)\s+){_CB}"
+    rf"(?=\s+(?:your|the|it|this|that|half|some|part|a|an|out|here|now|at|on|if|when|before|once|early|yet|soon|first|size|"
+    rf"profits?|partial\w*|everything|all|more|\d)\b|\s*(?:[.!?;:,—–]|$))"
+    rf"|(?:^|[.!?;:,—–]\s*){_CG}\b"
+    rf"|\b{_CA}\s+(?:(?:some|half|part|all|most)\s+(?:of\s+)?)?(?:your|my|our|the\s+(?:stop|position|trade|size|rest|half|"
+    rf"profits?|gains?|lots?))\b"
+    rf"|\btight(?:er|en\w*)?\s+{_CW}{{0,2}}?stop\b|\bstop\s+{_CW}{{0,2}}?tight(?:er|en\w*)?\b"
+    rf"|\b(?:mov|rais|lower|trail|pull|bring|shift)(?:e|ing)?\s+{_CW}{{0,2}}?stop\b"
+    rf"|\b(?:partial|early|quick)\s+(?:exit|book\w*)\b|\bexit\s+(?:here|now|early)\b", re.I | re.M)
+# HER OWN ASK in a trade: CUT's words, but only where they are said TO HER -- after you / I would / let's, after better /
+# consider / time to, as an instruction ("Book half.", "and trim the rest", "Booking here ..."), with her position as the
+# object ("your", "the stop"), or a stop made tighter or moved. The partner's CUT (any such word at all) threw away the
+# market's own description in an answer to her: "call writers reduced their adds", "put writers are protecting 25,200s",
+# "the range is tight", "longs exiting", "the order book", "none of the four exits is hit" [I: a net under the prompt's
+# rule, not a parser; a sentence that names her and a cut word together is thrown away even when it declines]
+
+
+def _in_trade(c):
+    """She is in a trade as this card knows it: her plan's state is IN TRADE (execute.py's word, exec.state; a PAPER one
+    too -- "yours if you took it", as the partner reads it), or the plan's lane is a trade she marked herself."""
+    pl = c.get("exec") if isinstance(c, dict) else None
+    pl = pl if isinstance(pl, dict) else {}
+    ln = pl.get("lane") if isinstance(pl.get("lane"), dict) else {}
+    return pl.get("state") == "IN TRADE" or bool(ln.get("her") and ln.get("side") in ("BUY", "SELL") and not ln.get("x"))
+
+
+def _plan_words(c):
+    """What an answer to HER ask in a trade may quote word for word: the fence's own quotable lines (_quotable) and every
+    line the plan writes on the card (exec: its line, ticket, path, exits), so "EXITS HIT 0 of 4" stays hers to hear."""
+    strs = []
+    _leaves(c.get("exec"), strs, [])
+    return _quotable(c) + strs
+
+
+def _once(fn):
+    """fn, called once: every later call gets the same answer (or the same failure)."""
+    box = []
+
+    def get():
+        if not box:
+            try:
+                box.append((fn(), None))
+            except Exception as e:                   # noqa: BLE001
+                box.append((None, e))
+        if box[0][1] is not None:
+            raise box[0][1]
+        return box[0][0]
+    return get
+
+
+def _voice_words(mk):
+    """THE ONE VOICE of her open marked trades, as text that may be quoted: its word (EXIT, TIGHTEN ... in its own
+    capitals), the word with its since, and its lines."""
+    out = []
+    for m in mk or ():
+        v = m.get("voice") if isinstance(m.get("voice"), dict) else {}
+        st = str(v.get("state") or "")
+        out += [st, f"{st} since {v.get('since')}"] if st else []
+        out += [str(v[k]) for k in ("l1", "l2", "l3", "l4", "l5", "l6", "why") if isinstance(v.get(k), str)]
+    return out
+
+
+def _voice_lines(mk):
+    """What HER ASK falls back to while a trade she marked is open: THE ONE VOICE of each (the trade tool's own words for
+    it), never the plan's line -- one voice in a trade, and the plan's HOLD must not be said over her trade's EXIT. A
+    voice that could not build says its why. [] when she has marked none: the engine's lines, as ever."""
+    out = []
+    for m in mk or ():
+        t = m.get("trade") if isinstance(m.get("trade"), dict) else {}
+        v = m.get("voice") if isinstance(m.get("voice"), dict) else {}
+        k = t.get("k")
+        who = " ".join(str(x) for x in (t.get("idx"), f"{k:.10g}" if isinstance(k, (int, float)) else k, t.get("side"), t.get("role")) if x)
+        out.append(f"THE ONE VOICE on your marked {who}: " + (
+            " · ".join([str(v.get("state")) + (f" since {v['since']}" if v.get("since") else "")]
+                       + [str(v[x]) for x in ("l1", "l2", "l3", "l4", "l5", "l6") if v.get(x)])
+            if v.get("ok") else str(v.get("why") or "could not check — no voice yet")))
+    return out
+
+
+def _own_words(c, more=()):
+    """Everything an answer to HER ask in a trade may quote exactly as written: the plan's lines (_plan_words) and `more`
+    (the agent: the one voice of her marked trades, the lines of this turn's tool results), each whole, each ' · ' clause,
+    and a clause's label and its text apart ("READ  EXIT READ" -> "EXIT READ"; "EXITS  stop .." -> "EXITS"; a tool's
+    "THE ONE VOICE (..): EXIT since 13:15" -> "EXIT since 13:15"). One lower-case word alone is never a quote: a tool line
+    that reads "exit" must not make "you should exit" pass. Only text the check would stop is kept: a quote is taken out
+    of his reply wherever it stands, and a label such as "S" or "VWAP" taken out of "So cut it." hid the advice."""
+    out = set()
+    for s in list(_plan_words(c)) + [str(x) for x in more or ()]:
+        for cl in [s, *s.split(" · ")]:
+            m = re.match(r"(.{1,60}?)(?::\s+|\s{2,})(\S.*)$", cl.strip())
+            out |= {x.strip() for x in ([cl] + list(m.groups()) if m else [cl])}
+    return [x for x in out if x and (" " in x or not x.islower()) and (CUT.search(x) or ASK_CUT.search(x))]
+
+
+def _cut(text, quotes, rx=CUT):
+    """The words of `text` that read as a cut (rx) once every quote is taken out -> [] when none. `quotes`: lines that may
+    be said verbatim, each whole and each of its ' · ' clauses."""
+    rest = str(text or "")
+    for q in sorted({s.strip() for ln in (quotes or ()) for s in [str(ln), *str(ln).split(" · ")] if s.strip()}, key=len, reverse=True):
+        rest = rest.replace(q, " ")
+    return [" ".join(m.group(0).split()).strip(" .!?;:,—–") for m in rx.finditer(rest)]
+
+
+def _cut_said(bad):
+    """The rewrite's hint: the words that read as a cut, named (they are his own words; a level among them is left out)."""
+    w = [x for x in dict.fromkeys(bad) if x and not re.search(r"\d", x)][:4]
+    return (" These words of yours read as that: " + "; ".join(f"'{x}'" for x in w) + ".") if w else ""
 
 
 def _cut_why(text, fall):
     """FABLE-AI-REASONER A, in code for the partner: in a trade nothing he says may read as a cut (her exits are the four on
-    the card). The code's own trade line and its ' · ' clauses (the one voice's word) may be quoted verbatim."""
-    rest = str(text or "")
-    for q in sorted({s.strip() for ln in (fall or ()) for s in [str(ln), *str(ln).split(" · ")] if s.strip()}, key=len, reverse=True):
-        rest = rest.replace(q, " ")
-    return "fence: in a trade nothing may read as a cut" if CUT.search(rest) else None
+    the card). The code's own trade line and its ' · ' clauses (the one voice's word) may be quoted verbatim. HER OWN ASK
+    in a trade is held by the same check's narrower form (ASK_CUT over _own_words)."""
+    return CUT_WHY if _cut(text, fall) else None
 
 
 def quiet_due(idx, hm, rows=None):
@@ -1547,8 +1736,9 @@ SIGNAL_PACKET = (("plan", {}), ("levels", {}), ("structure", {}), ("futures", {"
 SIGNAL_SETUP = ("HER SETUP: the 3-min VWAP bands, the zone from 2σ to 3σ, the first 15 minutes' range, whole 15-min candles, "
                 "no new trades after 15:00.")
 SIGNAL_FENCE = ("\n\nCode checks your reply (THE FENCE): the 10 lines above and nothing else, each at most 320 characters, plain "
-                "text; only numbers that appear in the PACKET, written exactly as it writes them; every price level with its "
-                "own s or f (both ends of a range); no %; never the words 'place', 'order', 'buy now', 'sell now', 'exit now', "
+                "text; only numbers that appear in the PACKET, written exactly as it writes them, in digits (never spelled out in "
+                "words); every price level with its own s or f (both ends of a range); no %; never the words 'place', 'order', "
+                "'buy now', 'sell now', 'exit now', "
                 "'square off', and never a number of lots. A reply that fails a check is withheld from her, never repaired.")
 
 
@@ -1653,8 +1843,10 @@ def kahani_read(k, provider=None):
 
 def signal_for_card(store, idx, day=None):
     """The card's `signal_read`: the day's last signal read for idx (pinned: a later narration never takes it away), or None.
-    Call after for_card (its restore fills this slot after a restart)."""
-    return _of(store.get("sigread:" + idx), day or _today())
+    Call after for_card (its restore fills this slot after a restart). Without the voice's own n / say / kind: this block
+    rides on the BOARD the analyst reads, and a counter there would be a number "on the card" for the fence."""
+    x = _of(store.get("sigread:" + idx), day or _today())
+    return x and {k: v for k, v in x.items() if k not in ("n", "say", "kind", "restored")}
 
 
 def brief(levels, last_call_rows, notes, provider=None):
@@ -1696,13 +1888,71 @@ def changed(day, idx, word, key="word"):
 
 
 _SEQ = {}                     # store key -> the newest call started: an older answer never overwrites a newer one
+_ASKED = {}                   # store key -> HER newest ask started: only a newer ask of hers takes an ask's answer away
+_VN = {"n": 0}                # the last number given to a stored result (per process, only rises): wait()'s clock
+ASK_KEEP_S = 6                # [I] seconds HER answer stays the card's voice when his own talk lands right behind it: the slot
+                              # holds one voice, so his talk a moment later took her answer away before a page that polls
+                              # (every 1.5 s) or a wait that was still building its card had read it; his talk waits its turn
+_KEPT = {}                    # store key -> (the n of HER answer in the slot, when it was stored): ASK_KEEP_S runs from there
+_AFTER = {}                   # store key -> (store, his result waiting behind her answer): _turn() lets it through
+_NEW = threading.Condition(_LOCK)   # told whenever a result is stored (later, for_card's restore): wait() sleeps on it
+HERS = ("ask", "look")        # the kinds that are HER own question; every other kind is him speaking up
+SAY_CHARS = 260               # [I] the spoken form's length: about 15 seconds aloud; the full answer stays on her screen
+SAY_MORE = "The rest is on screen."
+SAY_GAP = ("One thing I could not check; it is on screen.", "Some things I could not check; they are on screen.")
+SAY_LABEL = re.compile(r"^[A-Z][a-z]{1,11}:\s+")     # a leading label of her analyst's shape ("Read:", "Story:"), one word
 
 
-def later(store, key, fn):
+def _whole(text, room):
+    """The whole sentences `text` begins with that fit in `room` characters; when not even its first sentence fits, the
+    whole ' · ' clauses it begins with (the card's own unit) -> (what is said, what was left out). Never a cut inside a
+    sentence, so never inside a number."""
+    if len(text) <= room:
+        return text, ""
+    for sep, rx in ((" ", r"(?<=[.!?])\s+"), (" · ", r"\s+·\s+")):
+        parts, k = re.split(rx, text), 0
+        while k < len(parts) and len(sep.join(parts[:k + 1])) <= room:
+            k += 1
+        if k:
+            return sep.join(parts[:k]), sep.join(parts[k:])
+    return "", text
+
+
+def spoken(v):
+    """THE SPOKEN FORM of one voice result (its `say`): built here, by code, from the lines the fence already passed --
+    never by a model, never a new number, never a rounded level; whole sentences, about SAY_CHARS characters. The first
+    content line (its leading "Read:" label off; a "Looked at:" line is not content), then one sentence when a line not
+    said holds a "could not check" (rule 6: said, never dropped), then one when anything else stays unsaid. HER own ask
+    that fell back begins "I could not reason on that" and its why, then the engine's first line; his own talk that fell
+    back is the engine's first line and nothing more (A449)."""
+    lines = [str(x).strip() for x in (v.get("lines") or []) if str(x).strip()]
+    hers, fell = v.get("kind") in HERS, bool(v.get("fell_back"))
+    head = f"I could not reason on that — {v.get('why')}." if hers and fell else ""
+    i = next((j for j, ln in enumerate(lines) if not ln.startswith("Looked at:") and SAY_LABEL.sub("", ln).strip()), None)
+    first = SAY_LABEL.sub("", lines[i]).strip() if i is not None else ""
+    if fell and not hers:
+        return _whole(first, SAY_CHARS)[0]
+    said, left = _whole(first, max(0, SAY_CHARS - len(head) - len(SAY_GAP[1]) - len(SAY_MORE) - 3))
+    rest = [ln for j, ln in enumerate(lines) if j != i] + ([left] if left else [])
+    gaps = sum("could not check" in ln.lower() for ln in rest)
+    parts = [head, said] + ([SAY_GAP[gaps > 1]] if gaps else []) + ([SAY_MORE] if len(rest) > gaps else [])
+    return " ".join(x if x[-1] in ".!?" else x + "." for x in parts if x)
+
+
+def later(store, key, fn, hers=False):
     """fn() on a daemon thread, its result into store[key]: no voice call blocks a pass or a request. fn is speak / answer /
-    on_change / preopen, which never raise; a crash anyway is logged and stored as the engine's fallback. -> the thread."""
+    on_change / preopen, which never raise; a crash anyway is logged and stored as the engine's fallback. -> the thread.
+    `hers`: this call is HER own ask. His own talk (a narration, the partner, a quiet read) started while her ask is still
+    being answered no longer takes her answer away -- before, the newest call won whoever it was, her answer was dropped and
+    the page waited out its three minutes for nothing; only a NEWER ask of hers replaces an ask. His own talk keeps the old
+    rule (the newest call started wins), so it still lands, before her answer or after it, each with its own number;
+    landing within ASK_KEEP_S behind her answer it waits that long (_turn), so every reader gets her answer first.
+    Every result stored gets `n` (the next number of this process) and `say` (spoken()), and wakes wait(). Its `kind` is
+    the caller's word for whose talk it is (the server names it; an ask of hers with none is "ask")."""
     with _LOCK:
         mine = _SEQ[key] = _SEQ.get(key, 0) + 1
+        if hers:
+            _ASKED[key] = mine
 
     def run():
         try:
@@ -1712,15 +1962,79 @@ def later(store, key, fn):
             res = {"lines": [], "provider": "engine", "fell_back": True, "why": _why(e)}
         n = _now()
         with _LOCK:
-            if isinstance(res, dict) and _SEQ.get(key) == mine:
+            if isinstance(res, dict) and mine == (_ASKED if hers else _SEQ).get(key):
                 x = {"at": n.strftime("%H:%M")}        # when it spoke, unless the result knows better (a brief
                 x.update(res)                            # re-served after a restart keeps the time it was said)
                 x["day"] = n.strftime("%Y-%m-%d")
-                store[key] = x
+                if hers:
+                    x.setdefault("kind", "ask")
+                if not hers and _keeping(store, key) > 0:
+                    _AFTER[key] = (store, x)             # her answer landed a moment ago: his talk waits behind it (_turn)
+                else:
+                    if not hers:
+                        _AFTER.pop(key, None)            # (an older talk of his still waiting is passed by this newer one)
+                    _number(x)
+                    store[key] = x
+                    if hers:
+                        _KEPT[key] = (x["n"], time.monotonic())
+                _NEW.notify_all()
 
     t = threading.Thread(target=run, daemon=True, name="jarvis-voice")
     t.start()
     return t
+
+
+def _keeping(store, key):
+    """Seconds HER answer in store[key] is still kept as the card's voice (ASK_KEEP_S from when it landed); <= 0 when the
+    slot holds no answer of hers or its time is up. The caller holds _LOCK."""
+    k, cur = _KEPT.get(key), store.get(key)
+    return k[1] + ASK_KEEP_S - time.monotonic() if k and isinstance(cur, dict) and cur.get("n") == k[0] else 0
+
+
+def _turn(store, key):
+    """His talk that waited behind her answer (_AFTER) takes the slot once her answer has had its ASK_KEEP_S, numbered
+    then (so the numbers on the card only rise) -> the seconds it still waits, 0 when nothing waits. Called by every
+    reader (for_card, wait); the caller holds _LOCK."""
+    h = _AFTER.get(key)
+    if not h or h[0] is not store:
+        return 0
+    left = _keeping(store, key)
+    if left > 0:
+        return left
+    del _AFTER[key]
+    if h[1].get("day") == _today():
+        _number(h[1])
+        store[key] = h[1]
+        _NEW.notify_all()
+    return 0
+
+
+def _number(x):
+    """One result about to be stored (the caller holds _LOCK): its `n`, the next number of this process, and its `say`."""
+    _VN["n"] += 1
+    try:
+        say = spoken(x)
+    except Exception:                                # noqa: BLE001 -- no say is no say: the lines still land on the card
+        log.exception("jarvis voice say")
+        say = ""
+    x["n"], x["say"] = _VN["n"], say
+
+
+def wait(store, key, n, s):
+    """THE PUSH's wait (GET /api/jarvis/wait): block until today's store[key] carries a number above `n`, or `s` seconds
+    pass -> (its number now -- 0 when there is no voice today --, changed). A page's number above every number this process
+    has given is another process's (a restart): changed at once, so the page takes this process's numbers. Sleeps on _NEW
+    with the lock released: it holds up no build, no pass, no voice call and no other request."""
+    end = time.monotonic() + s
+    with _NEW:
+        while True:
+            due = _turn(store, key)                  # his talk waiting behind her answer: its turn comes inside this wait
+            cur = (_of(store.get(key), _today()) or {}).get("n") or 0
+            new = cur > max(n, 0) or n > _VN["n"]    # numbers start at 1: no voice (0) is never news, whatever n she sent
+            left = end - time.monotonic()
+            if new or left <= 0:
+                return cur, new
+            _NEW.wait(min(left, due) if due > 0 else left)
 
 
 def _last_calls(day):
@@ -1779,6 +2093,12 @@ def for_card(store, idx, day=None):
                     store[k] = {"lines": list(r.get("lines") or []), "provider": r.get("provider"),
                                 "fell_back": r.get("fell_back"), "why": r.get("why"), "q": r.get("q"), "day": day,
                                 **({"tools": r["tools"]} if r.get("tools") else {}),
-                                "at": str(r.get("t") or "")[:5]}
+                                **({"asked": r["asked"]} if r.get("asked") else {}),   # the row keeps the server's words for
+                                "at": str(r.get("t") or "")[:5], "kind": r.get("said") or r.get("kind"),   # it (_run's tag)
+                                "restored": True}    # said BEFORE this process started: a page shows it and stays quiet
+                    _number(store[k])                # a restored voice is numbered and has its say like any other
+            _NEW.notify_all()
+    with _LOCK:
+        _turn(store, idx)
     b = _of(store.get("brief"), day)
     return _of(store.get(idx), day), ({"lines": list(b.get("lines") or [])[:BRIEF_LINES], "at": b.get("at")} if b else None)

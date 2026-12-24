@@ -59,6 +59,18 @@ _WORDS = {"clear": "clear", "list": "list", "why": "why", "next": "next", "what 
 px = messages.px
 
 
+def exact(x):
+    """A level SHE named, as the replies print it: every digit she gave (23,104.25), a whole one as before (22,750).
+    px rounds to one decimal -- right for a price read off the tape, wrong for a level she drew: line 23104.25f was
+    kept exactly and answered "line 23,104.2f drawn" (23104.05f: "line 23,104f drawn"), and the page speaks that reply."""
+    if not isinstance(x, (int, float)) or isinstance(x, bool):
+        return "?"
+    whole, dot, frac = repr(float(x)).partition(".")
+    if not dot or not frac.isdigit() or not whole.lstrip("-").isdigit():   # inf / nan / an exponent: never a level she can name
+        return f"{x:,.10g}"
+    return f"{float(whole):,.0f}" + ("" if frac == "0" else "." + frac)
+
+
 def _f(s):
     return float(s.replace(",", ""))
 
@@ -84,7 +96,7 @@ def parse(text):
         m = _RX[k].fullmatch(t)
         if m:
             if m[2] is None and k != "remove":
-                return {"kind": k, "error": f"say s (spot) or f (futures): {k} {px(_f(m[1]))}s or {k} {px(_f(m[1]))}f"}
+                return {"kind": k, "error": f"say s (spot) or f (futures): {k} {exact(_f(m[1]))}s or {k} {exact(_f(m[1]))}f"}
             return {"kind": k, "level": _f(m[1]), "frame": m[2]}
     m = re.fullmatch(r"(?:day ?read|read the day)(?: (?:till|to|up ?to|until) (\d{1,2}:\d\d))?", t)
     if m:                                     # A502: the whole day READ by code (daybook.dayread) -- no AI
@@ -106,7 +118,7 @@ def parse(text):
     if m:
         lo, hi = sorted((_f(m[1]), _f(m[3])))
         if not (m[4] or m[2]):
-            return {"kind": "zone", "error": f"say s (spot) or f (futures): zone {px(lo)}-{px(hi)}s or …f"}
+            return {"kind": "zone", "error": f"say s (spot) or f (futures): zone {exact(lo)}-{exact(hi)}s or …f"}
         return {"kind": "zone", "lo": lo, "hi": hi, "frame": m[4] or m[2]}
     m = _RX["flat"].fullmatch(t)
     if m:
@@ -271,7 +283,7 @@ class Day:
             return (True, f"noted: you {p['word']} {sg.get('side')} {sg.get('t')} · the plan said {sg.get('label')}", [],
                     {"word": p["word"], "why": p["why"], "signal": {x: sg.get(x) for x in ("t", "side", "label")}})
         if k in ("line", "watch"):
-            lv = f"{px(p['level'])}{p['frame']}"
+            lv = f"{exact(p['level'])}{p['frame']}"
             have = s["lines"] if k == "line" else [w for w in s["watches"] if not w["hit"]]
             if any(x["level"] == p["level"] and x["frame"] == p["frame"] for x in have):
                 return False, (f"line {lv} already drawn" if k == "line" else f"already watching {lv}"), [], {}
@@ -295,19 +307,19 @@ class Day:
             return (True, f"watching: {echo} ({n} of {MAX_WATCH} today)", [f"now: {now}"],
                     {"id": n, "cond": cid, "echo": echo, "init": init})
         if k == "zone":
-            z = f"zone {px(p['lo'])}–{px(p['hi'])}{p['frame']}"
+            z = f"zone {exact(p['lo'])}–{exact(p['hi'])}{p['frame']}"
             if any((x["lo"], x["hi"], x["frame"]) == (p["lo"], p["hi"], p["frame"]) for x in s["zones"]):
                 return False, f"{z} already drawn", [], {}
             return True, f"{z} drawn", [], {"id": self._ids["zone"] + 1}
         if k == "remove":
-            lv = f"{px(p['level'])}{p['frame'] or ''}"
+            lv = f"{exact(p['level'])}{p['frame'] or ''}"
             return (True, f"removed {lv}", [], {}) if self._matches(s, p) else (False, f"nothing at {lv}", [], {})
         if k == "clear":
             return True, f"cleared {sum(len(s[x]) for x in ('watches', 'lines', 'zones', 'conds'))}", [], {}
         if k == "list":
-            ls = ([f"line {px(x['level'])}{x['frame']} · set {x['set']}" for x in s["lines"]]
-                  + [f"zone {px(x['lo'])}–{px(x['hi'])}{x['frame']} · set {x['set']}" for x in s["zones"]]
-                  + [f"watch {px(x['level'])}{x['frame']} · " + (f"hit {x['hit']} @{px(x.get('px'))}{x['frame']}" if x["hit"]
+            ls = ([f"line {exact(x['level'])}{x['frame']} · set {x['set']}" for x in s["lines"]]
+                  + [f"zone {exact(x['lo'])}–{exact(x['hi'])}{x['frame']} · set {x['set']}" for x in s["zones"]]
+                  + [f"watch {exact(x['level'])}{x['frame']} · " + (f"hit {x['hit']} @{px(x.get('px'))}{x['frame']}" if x["hit"]
                                                                   else f"gap {x['gap']}: could not check" if x.get("gap")
                                                                   else f"set {x['set']}") for x in s["watches"]]
                   + [f"watch {x['echo'].split(':')[0]} · " + (f"hit {x['hit']}" if x["hit"] else f"set {x['set']}")
@@ -382,7 +394,7 @@ class Day:
 
     def _whatif(self, p, frame, c):
         L, fr = p["level"], p.get("frame") or "s"
-        said, step = f"{px(L)}{p.get('frame') or ''}", frame.get("step") or 50
+        said, step = f"{exact(L)}{p.get('frame') or ''}", frame.get("step") or 50
         for side, scen in (("ce", "up"), ("pe", "dn")):
             w = (c.get("walls") or {}).get(side) or {}
             at = w.get("f") if fr == "f" else w.get("k")

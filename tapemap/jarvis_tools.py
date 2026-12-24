@@ -6,7 +6,8 @@ decode like fable would do … able to mark chart level", 19 Nov 2026).
   partner(fr) / partner_fire(prev, word)   the in-trade partner's read, plain code: the server asks the model only on a change
 ctx = {"frame": the jarvis.build frame (the cached live one, or a replay's), "peers": {idx: frame} | None,
        "drawn": jarvis_cmd.Day.state(idx) | None, "act": fn(command text) -> jarvis_cmd's reply | None,
-       "trades": fn() -> [{"trade", "voice"}] (her marked trades with THE ONE VOICE) | None}
+       "trades": fn() -> [{"trade", "voice"}] (her marked trades with THE ONE VOICE) | None,
+       "hold": [] | absent -- a list means PROPOSED, NOT DRAWN: an action applies nothing and its command line is put here}
 REPLAY-SAFE: every tool reads the frame it is given and nothing later than its last minute (ctx rows the day's logs wrote
 later are cut; a Dext file is read only up to that minute). Every level says s (spot) or f (futures); OI is lakh (L), flow
 is lots; a missing piece says "could not check — why", never a zero.
@@ -19,7 +20,8 @@ import os
 import re
 
 import dext_log
-from jarvis_watch import HM, M, OI_WORD
+import jarvis_cmd
+from jarvis_watch import HM, M, OI_WORD, translate
 
 CC = "could not check — "
 NOISE_L = 1.0        # [I] lakh: an OI change under this over the window is called small (her "small changes are noise", 9 Oct)
@@ -750,10 +752,26 @@ def _lv(a, key="level"):
     v, fr = a.get(key), str(a.get("frame") or "").lower()[:1]
     if not isinstance(v, (int, float)) or isinstance(v, bool) or not 1000 <= v < 1e6 or fr not in ("s", "f"):
         return None
-    return f"{v:g}{fr}"
+    return f"{v:.10g}{fr}"                           # never :g -- it keeps 6 digits, and 25312.55 became the line 25312.5
+
+
+HELD = {"line": "drawn", "zone": "drawn", "watch": "set", "cwatch": "set", "remove": "removed"}   # the grammar's kinds an
+# action may propose, and the word for what has NOT happened yet (never a mark, a flat or a note: those are hers alone)
 
 
 def _act(ctx, text):
+    if isinstance(ctx.get("hold"), list):              # PROPOSED, NOT DRAWN (her page asked with `hold`): the line is read by
+        p = jarvis_cmd.parse(text)                     # the grammar's own parser (pure: nothing written, nothing drawn) and
+        why = p.get("error") or (None if p.get("kind") in HELD else p.get("reply") or "not a line, a zone, a watch or a remove")
+        if not why and p["kind"] == "cwatch":          # kept for her; she keeps it by sending the same line herself
+            why = None if translate(p["text"])[0] else translate(p["text"])[1]
+        if why:
+            return "not done: " + str(why)
+        if text not in ctx["hold"]:
+            ctx["hold"].append(text)
+        w = HELD[p["kind"]]
+        return (f"PROPOSED to her, NOT {w}: {text}. Nothing changed on her chart. She sees the proposal on her page and it is "
+                f"{w} only if she keeps it. Tell her you propose it; never say it is {w}.")
     if not ctx.get("act"):
         return "could not do — this is a replay (or the server gave no command door): nothing was drawn"
     r = ctx["act"](text) or {}
@@ -786,7 +804,7 @@ def remove_drawn(fr, a, ctx):
     v = a.get("level")
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         return "not done: say the level to remove (a line, a zone edge or a level watch)"
-    return _act(ctx, f"remove {v:g}")
+    return _act(ctx, f"remove {v:.10g}")
 
 
 _WIN = {"minutes": {"type": "integer", "description": "the last N minutes (default 15)"},

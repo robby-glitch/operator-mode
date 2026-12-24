@@ -35,7 +35,7 @@ def _tmp(tmp_path, monkeypatch):
     monkeypatch.setattr(jv, "DIR", str(tmp_path / "jarvis"))
     monkeypatch.setattr(jv, "KEYS", str(tmp_path / "keys"))
     monkeypatch.setattr(jv, "ANALYST", str(tmp_path / "no-analyst.md"))   # the old 3-line voice unless a test gives one
-    for k, v in (("_WORD", {}), ("_PREOPEN", set()), ("_SEQ", {})):
+    for k, v in (("_WORD", {}), ("_PREOPEN", set()), ("_SEQ", {}), ("_ASKED", {}), ("_VN", {"n": 0}), ("_KEPT", {}), ("_AFTER", {})):
         monkeypatch.setattr(jv, k, v)
     (tmp_path / "keys").mkdir()
     return tmp_path
@@ -576,7 +576,7 @@ def test_preopen_once_on_a_weekday_between_9_and_915(monkeypatch):
 def srv(monkeypatch):
     import time
     import server
-    monkeypatch.setattr(jv, "later", lambda store, key, fn: REAL_LATER(store, key, fn).join(5))   # the real thread, joined
+    monkeypatch.setattr(jv, "later", lambda store, key, fn, **kw: REAL_LATER(store, key, fn, **kw).join(5))   # the real thread, joined
     for k, v in (("_JVOICE", {}), ("_LAST_LOGGED", {}), ("_JCMD", {})):
         monkeypatch.setattr(server, k, v)
     monkeypatch.setattr(server, "_JARVIS", {"NIFTY": (None, time.time(), FRAME)})
@@ -1137,3 +1137,244 @@ def test_the_phone_is_told_to_open_with_expiry_day_on_an_expiry_day(_tmp, monkey
     monkeypatch.setattr(daybook, "dayread", lambda fr, upto=None: {"ok": True, "upto": "12:55", "lines": DR_LINES})
     jv._phone(CARD, "day read", {"frame": {}}, "ask", ENGINE)
     assert jv.DAYREAD_EXPIRY not in seen["user"]                                       # an ordinary day: no hint
+
+
+# ---- a number written in words, her asks in a trade, the spoken form, the push, her ask is never lost ----
+
+def test_the_fence_rejects_a_number_written_in_words_and_leaves_one_number_word_alone():
+    words = "fence: a number written in words"
+    for bad in ("the floor is twenty-two thousand eight hundred", "back past two two nine three eight",
+                "Twenty Two Thousand is the wall", "writers added two hundred and fifty", "about one lakh fifty thousand"):
+        assert jv.fence(bad, CARD) == words, bad                   # every other check reads digits: these walked past them
+    for ok in ("one thing decides it: the two sides are both writing", "one or two things would end it",
+               "a ONE-SIDED day; the three-minute bars agree", "no one is defending; hundreds of thousands changed hands"):
+        assert jv.fence(ok, CARD) is None, ok
+    assert jv.fence(GOOD + "\nfour with, one against", CARD) is None  # a comma is not a join
+    r = jv.answer(CARD, "where is the floor", provider=say("the floor is twenty two thousand nine hundred"))
+    assert r["fell_back"] and r["why"] == words and r["lines"] == ENGINE
+
+
+IN_TRADE = {"ok": True, "idx": "NIFTY",
+            "exec": {"ok": True, "state": "IN TRADE", "exits": ["EXITS  stop 24,843f · a valid opposite DEEP · 15:00"],
+                     "line": "HOLD BUY 24,888f · EXITS HIT 0 of 4 · wrong only at 24,843f · GRADE B 3 lots"}}
+
+
+def test_her_own_ask_in_a_trade_may_not_read_as_a_cut_either():
+    """Her signed rule A (no cut in a trade) was held in code for his own talk only; her question in a trade by the prompt alone."""
+    cut = jv.answer(IN_TRADE, "how is my trade", provider=say("Writers are with you; you could book some here"))
+    assert cut["fell_back"] and cut["why"] == jv.CUT_WHY == "fence: in a trade nothing may read as a cut"
+    assert cut["lines"] == jv.engine_lines(IN_TRADE)
+    assert jv.answer(IN_TRADE, "how is my trade", provider=say("tighten it under the low"))["why"] == jv.CUT_WHY
+    quote = jv.answer(IN_TRADE, "where do I stand", provider=say("EXITS HIT 0 of 4 · wrong only at 24,843f"))
+    assert not quote["fell_back"]                                   # the plan's own clauses stay hers to hear
+    assert not jv.answer(IN_TRADE, "what are my exits", provider=say("EXITS  stop 24,843f"))["fell_back"]   # the plan's own line
+    flat = dict(IN_TRADE, exec=dict(IN_TRADE["exec"], state="WAIT"))
+    assert not jv.answer(flat, "should I book", provider=say("Booking is your call; the writers are mixed"))["fell_back"]
+
+
+def test_the_spoken_form_is_built_by_code_from_the_fenced_lines():
+    ask = {"kind": "ask", "fell_back": False, "why": None,
+           "lines": ["Read: trend down, since 09:56.", "Looked at: flow, option OI", "Story: sellers started every move.",
+                     "Pieces: CVD could not check — no Dext delta in this frame"]}
+    assert jv.spoken(ask) == "trend down, since 09:56. One thing I could not check; it is on screen. The rest is on screen."
+    two = dict(ask, lines=ask["lines"] + ["Sync: could not check — no SENSEX frame"])
+    assert "Some things I could not check; they are on screen." in jv.spoken(two)      # never "one" for two
+    assert jv.spoken(dict(ask, lines=["Looked at: flow", "Read: range."])) == "range. The rest is on screen."
+    assert jv.spoken(dict(ask, lines=["Read: range."])) == "range."                    # nothing unsaid: nothing added
+    assert jv.spoken(dict(ask, lines=[GOOD])) == GOOD + "."                             # no label: the line as it is
+    fell = {"kind": "ask", "fell_back": True, "why": "fence: number not in the card", "lines": ENGINE}
+    assert jv.spoken(fell) == "I could not reason on that — fence: number not in the card. TREND ▼. The rest is on screen."
+    assert jv.spoken(dict(fell, kind="look")).startswith("I could not reason on that — ")
+    for his in ("change", "partner", "signal", "quiet", "watch", None):
+        assert jv.spoken(dict(fell, kind=his)) == "TREND ▼"                            # A449: his own talk that fell back
+    assert jv.spoken({"kind": "partner", "lines": ["IN TRADE BUY · WITH", "CVD with you"]}) == \
+        "IN TRADE BUY · WITH. The rest is on screen."
+    assert jv.spoken({"kind": "ask", "lines": []}) == "" and jv.spoken({}) == ""
+    long = ("Read: " + "Sellers pushed to 22,938f and nobody followed. " * 4 + "Writers are at 22,900s. " * 6).strip()
+    said = jv.spoken({"kind": "ask", "lines": [long, "Story: could not check — no Dext"]})
+    assert len(said) <= jv.SAY_CHARS and said.endswith("One thing I could not check; it is on screen. The rest is on screen.")
+    assert said.startswith("Sellers pushed to 22,938f and nobody followed. Sellers pushed")
+    body = said.split(" One thing")[0]
+    assert body.endswith(".") and set(jv.NUM.findall(body)) == {"22,938"}              # whole sentences: never half a number
+    clauses = " · ".join(f"piece {i} is against at 22,938f" for i in range(12))        # no sentence fits: whole clauses
+    assert jv.spoken({"kind": "ask", "lines": [clauses]}).endswith("is against at 22,938f. The rest is on screen.")
+    assert jv.spoken({"kind": "ask", "lines": ["x" * 400]}) == "The rest is on screen."  # nothing whole fits: it is not cut
+
+
+def test_every_stored_voice_is_numbered_and_carries_its_say():
+    store = {}
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["Read: range."], "fell_back": False, "kind": "partner"}).join(5)
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ENGINE, "fell_back": True, "why": "no key"}, hers=True).join(5)
+    v = store["NIFTY"]
+    assert v["n"] == 2 and v["kind"] == "ask" and v["say"] == "I could not reason on that — no key. TREND ▼. The rest is on screen."
+    REAL_LATER(store, "SENSEX", lambda: {"lines": ["Read: range."], "kind": "change"}).join(5)
+    assert store["SENSEX"]["n"] == 3 and store["SENSEX"]["say"] == "range."            # one count for the process, only rising
+
+
+def test_a_restored_voice_is_numbered_too(_tmp):
+    jv.answer(CARD, "is the floor holding", provider=say("wall ahead 22,900s PE 186L BUILDING"))
+    v = jv.for_card({}, "NIFTY")[0]
+    assert v["n"] == 1 and v["kind"] == "ask" and v["say"] == "wall ahead 22,900s PE 186L BUILDING."
+
+
+def test_wait_blocks_until_a_newer_voice_or_the_seconds_pass():
+    import threading
+    import time
+    store = {}
+    assert jv.wait(store, "NIFTY", -1, 0.05) == (0, False)         # no voice today: number 0, the seconds passed
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["a"]}).join(5)
+    assert jv.wait(store, "NIFTY", -1, 5) == (1, True)             # already newer: at once
+    t0 = time.monotonic()
+    threading.Timer(0.1, lambda: REAL_LATER(store, "NIFTY", lambda: {"lines": ["b"]})).start()
+    assert jv.wait(store, "NIFTY", 1, 5) == (2, True) and time.monotonic() - t0 < 4    # woken by the store, not by the clock
+    assert jv.wait(store, "NIFTY", 2, 0.05) == (2, False)
+    assert jv.wait(store, "SENSEX", 0, 0.05) == (0, False)         # another index's voice does not wake this one
+    assert jv.wait(store, "NIFTY", 99, 5) == (2, True)             # a number this process never gave (a restart): at once
+    store["NIFTY"]["day"] = "2026-01-01"
+    assert jv.wait(store, "NIFTY", 0, 0.05) == (0, False)          # another day's voice is not today's
+
+
+def test_her_ask_is_never_lost_to_his_own_talk_and_only_her_newer_ask_replaces_it():
+    """Before: later() kept a result only when no newer call had started for the key, so a partner read started while her
+    ask was being answered dropped her answer and the page waited out its three minutes."""
+    import threading
+    store, go = {}, threading.Event()
+    hers = REAL_LATER(store, "k", lambda: go.wait(5) and {"lines": ["her answer"], "q": "q"}, hers=True)
+    REAL_LATER(store, "k", lambda: {"lines": ["his read"], "kind": "partner"}).join(5)
+    assert store["k"]["lines"] == ["his read"]                      # his own talk still lands, with its own number
+    go.set()
+    hers.join(5)
+    assert store["k"]["lines"] == ["her answer"] and store["k"]["kind"] == "ask" and store["k"]["n"] == 2
+    go = threading.Event()
+    old = REAL_LATER(store, "k", lambda: go.wait(5) and {"lines": ["her older ask"]}, hers=True)
+    REAL_LATER(store, "k", lambda: {"lines": ["her newer ask"]}, hers=True).join(5)
+    go.set()
+    old.join(5)
+    assert store["k"]["lines"] == ["her newer ask"]                 # a newer ask of hers does replace an older one
+    go = threading.Event()
+    slow = REAL_LATER(store, "k", lambda: go.wait(5) and {"lines": ["his older narration"]})
+    REAL_LATER(store, "k", lambda: {"lines": ["her answer 2"]}, hers=True).join(5)
+    go.set()
+    slow.join(5)
+    assert store["k"]["lines"] == ["her answer 2"]                  # as before: an older narration never overwrites her answer
+
+
+def test_the_cards_voice_says_whose_talk_it_is(srv):
+    srv._jarvis_log(FRAME)                                          # his own narration, no key: the engine's first line
+    v = srv._jarvis_card("NIFTY")["voice"]
+    assert v["kind"] == "change" and v["say"] == "writers ±7 DOWN" and v["n"] == 1
+    r = srv._jarvis_cmd("NIFTY", "ask is the floor holding", "page")
+    v = srv._jarvis_card("NIFTY")["voice"]
+    assert "hold" not in r and "pending" not in v and v["kind"] == "ask" and v["n"] == 2
+    assert v["say"] == "I could not reason on that — no key. writers ±7 DOWN. The rest is on screen."
+    srv._jarvis_cmd("NIFTY", "ask why", "telegram")
+    assert srv._JVOICE["NIFTY"]["kind"] == "ask" and srv._JVOICE["NIFTY"]["n"] == 3
+
+
+# ---- after the review: words that are numbers, her answer first, the restore, the pinned read ----
+
+def test_a_count_before_a_bar_length_is_prose_and_a_level_spelled_with_commas_is_not():
+    words = "fence: a number written in words"
+    for ok in ("the first of two five-minute candles closed inside the zone", "one fifteen-minute candle has closed above the range",
+               "three five-minute rows in a row show call writers adding", "the last three one-minute bars made no lower low",
+               "the day has had two one-sided legs", "only one zero-delta bar printed", "three three-minute bars closed below VWAP",
+               "of the three, two turned", "a twenty-minute stall"):
+        assert jv.fence(ok, CARD) is None, ok                      # the word that heads "five-minute" is not counted
+    for bad in ("two, two, nine, three, eight is the line", "twenty-two-nine-thirty-eight", "back past twenty two-nine-three-eight",
+                "at nine fifteen the sellers pushed", "between nine fifteen and nine thirty"):
+        assert jv.fence(bad, CARD) == words, bad                   # a time in words is a number in words too
+    for told in (jv.PHONE_WORDS_SYSTEM, jv.DAYREAD_WORDS_SYSTEM):  # the phone writes no digits: it is told words are refused too
+        assert "NO digits at all, and no number spelled out in words either" in " ".join(told.split())
+
+
+def test_a_size_or_a_rate_written_in_words_is_thrown_away_like_its_digits(_tmp):
+    (_tmp / "an.md").write_text("x\n---\nYou are the market reader.\n---\n", encoding="utf-8")
+    jv.ANALYST = str(_tmp / "an.md")                               # (the fixture's monkeypatch puts the old path back)
+    for size in ("Take two lots here.", "One lot is enough.", "a couple of lots at most", "twenty lots"):
+        r = jv.answer(CARD, "what now", provider=say(size))
+        assert r["fell_back"] and r["why"] == "fence: order word", size
+    assert not jv.answer(CARD, "what now", provider=say("There is a lot of call writing above."))["fell_back"]
+    for rate in ("It holds nine times out of ten.", "Three out of four such signals worked.", "4 out of 6 worked",
+                 "it fails half the time", "two-thirds of the time it holds", "it works 4 times in 6"):
+        assert jv.fence(rate, CARD) == "fence: rate sign", rate
+    for ok in (GOOD, "WITH 4 · AGAINST 1", "two of the three pieces turned", "sellers ran out of room at 22,900s"):
+        assert jv.fence(ok, CARD) is None, ok                      # the card's own counts are never "out of"
+    for count in ("the word flipped 4 times in 22 minutes", "it turned three times in ten min", "8 times in 3 bars"):
+        assert not jv.RATE.search(count), count                    # a count over a stretch of time is a count
+
+
+def test_his_talk_landing_right_behind_her_answer_waits_its_turn(monkeypatch):
+    """One slot, one voice: his partner read stored a moment after her answer took it away before a page that polls -- or a
+    wait still building its card -- had read it. Her answer is kept ASK_KEEP_S; then his talk comes, with a higher number."""
+    import threading
+    import time
+    monkeypatch.setattr(jv, "ASK_KEEP_S", 0.4)
+    store, go = {}, threading.Event()
+    hers = REAL_LATER(store, "NIFTY", lambda: go.wait(5) and {"lines": ["her answer"], "asked": "10:42:30"}, hers=True)
+    his = REAL_LATER(store, "NIFTY", lambda: hers.join(5) or {"lines": ["his read"], "kind": "partner"})   # started in her ask
+    go.set()
+    his.join(5)
+    n = store["NIFTY"]["n"]
+    assert jv.for_card(store, "NIFTY")[0]["lines"] == ["her answer"]          # a reader that only polls the card still gets hers
+    assert jv.wait(store, "NIFTY", n - 1, 5) == (n, True)                     # and so does the page's wait
+    t0 = time.monotonic()
+    assert jv.wait(store, "NIFTY", n, 5) == (n + 1, True) and time.monotonic() - t0 < 3   # his turn comes INSIDE the next wait
+    v = jv.for_card(store, "NIFTY")[0]
+    assert v["lines"] == ["his read"] and v["kind"] == "partner" and v["n"] == n + 1 and v["say"] == "his read."
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["her second answer"]}, hers=True).join(5)
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["his older read"], "kind": "partner"}).join(5)
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["his newer read"], "kind": "partner"}).join(5)
+    assert store["NIFTY"]["lines"] == ["her second answer"]
+    time.sleep(0.45)
+    assert jv.for_card(store, "NIFTY")[0]["lines"] == ["his newer read"]      # with no wait open: the next look at the card
+    assert store["NIFTY"]["n"] == n + 3                                       # (the older of his two never took a number)
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["his read, later"], "kind": "quiet"}).join(5)
+    assert store["NIFTY"]["lines"] == ["his read, later"]                     # nothing of hers in the slot: straight in
+
+
+def test_a_restored_voice_says_it_was_said_before_this_process(_tmp):
+    """After a restart the day's last voice came back as a fresh one: a page had no way to know it was already said."""
+    jv.answer(CARD, "is the floor holding", provider=say("wall ahead 22,900s PE 186L BUILDING"))
+    store = {}
+    v = jv.for_card(store, "NIFTY")[0]
+    assert v["restored"] is True and v["kind"] == "ask" and "asked" not in v  # a row with no tag: nothing is made up for it
+    REAL_LATER(store, "NIFTY", lambda: {"lines": ["a"]}).join(5)
+    assert "restored" not in store["NIFTY"]                                   # said by this process: not restored
+
+
+def test_the_pinned_signal_read_carries_no_voice_number_onto_the_board():
+    """signal_read rides on the card the analyst reads: a process counter there was a number "on the card" for the fence."""
+    store = {}
+    REAL_LATER(store, "sigread:NIFTY", lambda: {"lines": ["Signal: SELL 09:45"], "kind": "signal", "asked": "09:45"}).join(5)
+    assert store["sigread:NIFTY"]["n"] == 1 and store["sigread:NIFTY"]["say"]
+    sr = jv.signal_for_card(store, "NIFTY")
+    assert sr["lines"] == ["Signal: SELL 09:45"] and sr["asked"] == "09:45" and not {"n", "say", "kind"} & set(sr)
+    assert jv.signal_for_card({}, "NIFTY") is None
+
+
+def test_a_telegram_ask_takes_its_place_when_it_is_asked_not_when_it_is_answered(srv, monkeypatch):
+    """It was answered in line and only then went through the sequence: an OLDER Telegram ask that finished late took the
+    card from a newer ask of the page."""
+    import threading
+    import time
+    monkeypatch.setattr(jv, "later", REAL_LATER)
+    go, started, out = threading.Event(), threading.Event(), {}
+
+    def agent(idx, q, **kw):
+        if q == "from my phone":
+            started.set()
+            go.wait(5)
+        return {"lines": [q], "provider": "engine", "fell_back": False, "why": None}
+    monkeypatch.setattr(srv, "_jarvis_agent", agent)
+    tg = threading.Thread(target=lambda: out.update(r=srv._jarvis_cmd("NIFTY", "ask from my phone", "telegram")))
+    tg.start()
+    assert started.wait(5)
+    assert srv._jarvis_cmd("NIFTY", "ask from my page", "page")["reply"] == jv.THINKING    # the newer ask
+    for _ in range(250):
+        if "NIFTY" in srv._JVOICE:
+            break
+        time.sleep(0.02)
+    go.set()
+    tg.join(5)
+    assert out["r"]["lines"] == ["from my phone"] and out["r"]["reply"] == "voice"         # her chat still gets its answer
+    assert srv._JVOICE["NIFTY"]["lines"] == ["from my page"] and srv._JVOICE["NIFTY"]["n"] == 1   # the card keeps the newer ask's

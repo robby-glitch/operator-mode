@@ -5207,9 +5207,10 @@ def _jarvis_log(out):
                 jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"], m=dict(mk), a=t: _jarvis_sigread(i, m, a))
             elif spoke and pl in ("ARMED", "TRIGGER"):  # A451: a signal forming / fired -> he checks its conditions with the tools
                 q = jarvis_voice.SIGNAL_Q.format(state=pl, what="forming (the zone is touched)" if pl == "ARMED" else "on the board")
-                jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"], q=q, a=t: dict(_jarvis_agent(i, q, kind="signal"), q=q, asked=a))
+                jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"], q=q, a=t: dict(
+                    _jarvis_agent(i, q, kind="signal", tag={"asked": a}), q=q, asked=a, kind="signal"))
             elif spoke:
-                jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"]: jarvis_voice.on_change(_jvoice_card(i)))
+                jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"]: dict(jarvis_voice.on_change(_jvoice_card(i)), kind="change"))
             _jarvis_conds(out, t, now)
             if not spoke:
                 _jarvis_partner(out, t)
@@ -5228,7 +5229,8 @@ def _jarvis_conds(out, t, now):
         for h in hits:
             q = f"My watch fired at {h['t']}: {h['echo']} — now {h['now']}. What does it mean for the read now?"
             jarvis_voice.later(_JVOICE, out["idx"], lambda i=out["idx"], q=q, a=h["t"]:
-                               dict(_jarvis_agent(i, q), q=q, asked=a))
+                               dict(_jarvis_agent(i, q, tag={"asked": a, "said": "watch"}), q=q, asked=a,
+                                    kind="watch"))    # his talk on her watch, not her ask (the log's row says so too: tag)
     except Exception:
         log.exception("jarvis worded watches")
 
@@ -5254,14 +5256,14 @@ def _jarvis_partner(out, t):
             if jarvis_tools.partner_fire(was and was[0], p["word"]) and (was is None or m - was[1] >= jarvis_voice.PARTNER_GAP):
                 _JPART[p["id"]] = (p["word"], m)
                 jarvis_voice.later(_JVOICE, "NIFTY", lambda q=p["q"], ln=p["line"]: dict(
-                    _jarvis_agent("NIFTY", q, kind="partner", fall=[ln]), q=q, asked=t))
+                    _jarvis_agent("NIFTY", q, kind="partner", fall=[ln], tag={"asked": t}), q=q, asked=t, kind="partner"))
         elif ((out.get("exec") or {}).get("state") not in ("ARMED", "TRIGGER", "IN TRADE") and jarvis_voice.quiet_due("NIFTY", t)
               and jarvis_voice.key_status()["active"] != "engine"):     # no AI: no quiet read (the engine's lines are on the card already)
             q = jarvis_voice.QUIET_Q
 
             def quiet():                             # a quiet read that fell back is not said: silence beats the card read aloud
-                r = _jarvis_agent("NIFTY", q, kind="quiet")
-                return None if r.get("fell_back") else dict(r, q=q, asked=t)
+                r = _jarvis_agent("NIFTY", q, kind="quiet", tag={"asked": t})
+                return None if r.get("fell_back") else dict(r, q=q, asked=t, kind="quiet")
             jarvis_voice.later(_JVOICE, "NIFTY", quiet)
     except Exception:
         log.exception("jarvis partner")
@@ -5289,7 +5291,7 @@ def _jarvis_bada(out, t, m):
                  "mean for the trade: a pause, a pullback or a turn? What would confirm it? Her exits are the plan's own: never "
                  "suggest a cut, a book or a tighter stop.")
             jarvis_voice.later(_JVOICE, "NIFTY", lambda q=q, ln=line: dict(
-                _jarvis_agent("NIFTY", q, kind="partner", fall=[ln]), q=q, asked=t))
+                _jarvis_agent("NIFTY", q, kind="partner", fall=[ln], tag={"asked": t}), q=q, asked=t, kind="partner"))
     except Exception:
         log.exception("jarvis bada")
 
@@ -5321,18 +5323,28 @@ def _jarvis_sigread(idx, mk, t):
     the card's voice AND pinned as the card's `signal_read` until the next signal. Advice only."""
     ctx = {"frame": _jarvis_live(idx) or {}, "drawn": _jcmd().state(idx), "trades": _jarvis_trades,
            "peers": {i: (_JARVIS.get(i) or (None, 0.0, None))[2] for i in JARVIS_PASS_IDX if i != idx}}
-    r = dict(jarvis_voice.signal_read(idx, mk, ctx), asked=t)
+    r = dict(jarvis_voice.signal_read(idx, mk, ctx), asked=t, kind="signal")
     jarvis_voice.later(_JVOICE, "sigread:" + idx, lambda: r)
     return r
 
 
-def _jarvis_agent(idx, q, image=None, kind="ask", fall=None):
+def _jarvis_agent(idx, q, image=None, kind="ask", fall=None, hold=False, tag=None):
     """A451: the analyst WITH TOOLS over idx's cached live frame (jarvis_voice.agent + jarvis_tools). His only actions are
-    jarvis_cmd lines (a line, a zone, a watch, a remove) through today's Day, logged src "jarvis"."""
-    ctx = {"frame": _jarvis_live(idx) or {}, "drawn": _jcmd().state(idx), "trades": _jarvis_trades,
-           "act": lambda text: _jcmd().apply(idx, text, _jarvis_live(idx), "jarvis", now=_ist().timestamp()),
+    jarvis_cmd lines (a line, a zone, a watch, a remove) through today's Day, logged src "jarvis".
+    `hold` (her page's ask): PROPOSED, NOT DRAWN -- he gets no command door at all; each action's line is only read by the
+    grammar and kept (jarvis_tools._act), and the result carries them as `pending` ([] when he proposed nothing) for her to
+    keep or drop. Kept means her page sends that line itself, as any command of hers. A reply the fence threw away
+    proposes nothing: its `pending` is [] (a line from an answer she never got is not put one Enter from her chart).
+    `tag` ({"asked", "said"}): kept on the voice log's row, so the restore after a restart knows when it was asked and
+    whose talk it is on the card (jarvis_voice.for_card)."""
+    ctx = {"frame": _jarvis_live(idx) or {}, "drawn": _jcmd().state(idx), "trades": _jarvis_trades, "tag": tag,
+           "act": None if hold else lambda text: _jcmd().apply(idx, text, _jarvis_live(idx), "jarvis", now=_ist().timestamp()),
            "peers": {i: (_JARVIS.get(i) or (None, 0.0, None))[2] for i in JARVIS_PASS_IDX if i != idx}}
-    return jarvis_voice.agent(_jvoice_card(idx), q, ctx, image=image, kind=kind, fall=fall)
+    if not hold:
+        return jarvis_voice.agent(_jvoice_card(idx), q, ctx, image=image, kind=kind, fall=fall)
+    ctx["hold"] = []
+    r = jarvis_voice.agent(_jvoice_card(idx), q, ctx, image=image, kind=kind, fall=fall)
+    return dict(r, pending=[] if r.get("fell_back") else ctx["hold"])
 
 
 def _jarvis_live(idx):
@@ -5435,8 +5447,10 @@ def _day_flow(fr):
             f" · day high {hi[0]:+,.0f} at {hi[1]} · day low {lo[0]:+,.0f} at {lo[1]}" + (f" · {gap} min without Dext" if gap else ""))
 
 
-def _jarvis_cmd(idx, text, src):
-    """One line of her text (the page, the terminal, Telegram, Dext) through jarvis_cmd against the cached live frame."""
+def _jarvis_cmd(idx, text, src, hold=False):
+    """One line of her text (the page, the terminal, Telegram, Dext) through jarvis_cmd against the cached live frame.
+    `hold` reaches only an `ask` (_jarvis_agent: what he would draw is proposed, not drawn); the reply then says hold: true.
+    A command she types or keeps herself is drawn as ever."""
     idx = str(idx or "NIFTY").upper()
     if idx not in instruments.ENABLED:
         why = f"could not check — {idx} is not an index this server reads"
@@ -5445,27 +5459,77 @@ def _jarvis_cmd(idx, text, src):
     r = _jcmd().apply(idx, text, _jarvis_live(idx), src, now=d.timestamp())
     if r.get("kind") == "ask" and r.get("ok"):          # Task 7: the voice answers; a page / the terminal never wait on it
         q, asked = jarvis_cmd.parse(text).get("text"), d.strftime("%H:%M:%S")   # (q, asked): which answer is hers
-        ask = lambda: dict(_jarvis_agent(idx, q), q=q, asked=asked)      # noqa: E731 -- A451: the analyst with tools
+        ask = lambda: dict(_jarvis_agent(idx, q, hold=hold, tag={"asked": asked}), q=q, asked=asked, kind="ask")   # noqa: E731 -- A451: the analyst with tools
         if src == "telegram":                            # her chat has no card to fill: telegram_in's own poll thread waits
-            v = ask()
-            jarvis_voice.later(_JVOICE, idx, lambda: v)   # through the sequence: an older narration never overwrites it
+            box = {}                                     # through the sequence, numbered when it is ASKED (not when it is
+            th = jarvis_voice.later(_JVOICE, idx, lambda: box.setdefault("v", ask()), hers=True)   # answered): an older
+            if isinstance(th, threading.Thread):         # Telegram ask never takes the card from a newer ask of the page
+                th.join()
+            v = box["v"] if "v" in box else ask()
             return dict(r, reply="voice fell back — " + str(v["why"]) if v["fell_back"] else "voice", lines=v["lines"],
                         asked=asked)
-        jarvis_voice.later(_JVOICE, idx, ask)
-        r = dict(r, reply=jarvis_voice.THINKING, lines=[], asked=asked)
+        jarvis_voice.later(_JVOICE, idx, ask, hers=True)   # hers: his own talk started meanwhile never takes her answer away
+        r = dict(r, reply=jarvis_voice.THINKING, lines=[], asked=asked, **({"hold": True} if hold else {}))
     return r
 
 
-def _jarvis_look(idx, q, img):
-    """A449: an ask with her screen. The analyst answers on its own thread into the card's voice (q, asked), as `ask` does."""
+def _jarvis_look(idx, q, img, hold=False):
+    """A449: an ask with her screen. The analyst answers on its own thread into the card's voice (q, asked), as `ask` does.
+    `hold`: as _jarvis_cmd's (proposed, not drawn)."""
     idx = str(idx or "NIFTY").upper()
     if idx not in instruments.ENABLED:
         return {"ok": False, "why": f"could not check — {idx} is not an index this server reads"}
     if not q.strip() or not re.fullmatch(r"[A-Za-z0-9+/=]{100,}", img):
         return {"ok": False, "why": "could not check — a question and a jpeg snapshot are both needed"}
     asked = _ist().strftime("%H:%M:%S")
-    jarvis_voice.later(_JVOICE, idx, lambda: dict(_jarvis_agent(idx, q, image=img), q=q, asked=asked))
-    return {"ok": True, "reply": jarvis_voice.THINKING, "asked": asked}
+    jarvis_voice.later(_JVOICE, idx, lambda: dict(_jarvis_agent(idx, q, image=img, hold=hold, tag={"asked": asked, "said": "look"}),
+                                                  q=q, asked=asked, kind="look"), hers=True)
+    return dict({"ok": True, "reply": jarvis_voice.THINKING, "asked": asked}, **({"hold": True} if hold else {}))
+
+
+def _jarvis_wait(idx, n, s):
+    """THE PUSH (GET /api/jarvis/wait?idx=&n=&s=): her page holds one request open instead of asking every few seconds.
+    Blocks (jarvis_voice.wait, on this request's own thread, no lock held) until the card's voice for idx carries a number
+    above n -- the last voice number the page saw, default -1 -- or s seconds pass (JWAIT_MIN_S..JWAIT_MAX_S, default JWAIT_S) ->
+    {ok, changed, n} and, when changed, `card`: exactly what GET /api/jarvis/card returns. No build, like the card route.
+    A newer voice with no card to carry it (no frame yet, or a stale one) is not handed over as "changed" with nothing on
+    it: the wait goes on looking for a card until its seconds pass, then answers unchanged WITHOUT taking the number, so
+    the next wait still owes her that voice."""
+    idx = str(idx or "NIFTY").upper()
+    if idx not in instruments.ENABLED:
+        return {"ok": False, "why": f"could not check — {idx} is not an index this server reads", "state": dict(EMPTY_STATE)}
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        n = -1
+    try:
+        s = float(s)
+        s = min(max(s, JWAIT_MIN_S), JWAIT_MAX_S) if math.isfinite(s) else JWAIT_S   # nan passes min / max untouched, and a
+    except (TypeError, ValueError):                                                  # wait with no end holds a thread
+        s = JWAIT_S
+    end = time.monotonic() + s
+    try:
+        jarvis_voice.for_card(_JVOICE, idx)             # anytime-start: the day's log fills the store (and its numbers) once
+    except Exception:                                  # a torn log costs the restore, never the wait
+        log.exception("jarvis voice for the wait")
+    cur, changed = jarvis_voice.wait(_JVOICE, idx, n, s)
+    if not changed:
+        return {"ok": True, "changed": False, "n": cur}
+    while True:
+        card = _jarvis_card(idx)
+        if card.get("ok"):
+            v = card.get("voice") if isinstance(card.get("voice"), dict) else {}
+            return {"ok": True, "changed": True, "n": v.get("n") or cur, "card": card}   # n: the number of the voice ON this card
+        left = end - time.monotonic()
+        if left <= 0:
+            return {"ok": True, "changed": False, "n": min(cur, max(n, 0))}   # not her number moved on: the voice is still owed
+        time.sleep(min(JWAIT_CARD_S, left))
+
+
+JWAIT_CARD_S = 1                                 # [I] seconds between two looks for a card that can carry a waiting voice
+JWAIT_MIN_S, JWAIT_S, JWAIT_MAX_S = 1, 20, 25    # [I] seconds one wait is held: at most 25, under a browser's and a proxy's
+                                                 # idle cut-off (30 s and up); 20 unless the page says (an idle page asks three
+                                                 # times a minute); never under 1, so a page that sends 0 cannot spin the server
 
 
 def _jarvis_tg(text):
@@ -5736,7 +5800,7 @@ class Handler(SimpleHTTPRequestHandler):
                                                                         "/api/jarvis/key", "/api/jarvis/tts",
                                                                         "/api/jarvis/look", "/api/jarvis/day",
                                                                         "/api/jarvis/page", "/api/jarvis/kahani",
-                                                                        "/api/jarvis/tick") and origin
+                                                                        "/api/jarvis/tick", "/api/jarvis/wait") and origin
                                            and (origin in JARVIS_ORIGINS or origin.startswith("chrome-extension://"))):
             self.send_header("Access-Control-Allow-Origin", origin)     # Jarvis v3: her page (8787 / 5173) and the extension
             self.send_header("Vary", "Origin")
@@ -5817,7 +5881,8 @@ class Handler(SimpleHTTPRequestHandler):
                     self._json(b'{"ok":false,"why":"the snapshot is too big (3 MB at most)"}', 400)
                     return
                 doc = json.loads(self.rfile.read(n) or b"{}")
-                out = _jarvis_look(doc.get("idx"), str(doc.get("q") or "")[:500], str(doc.get("img") or ""))
+                out = _jarvis_look(doc.get("idx"), str(doc.get("q") or "")[:500], str(doc.get("img") or ""),
+                                   doc.get("hold") is True)
             except Exception as e:
                 log.exception("jarvis look")
                 out = {"ok": False, "why": f"could not check — {type(e).__name__}"}
@@ -5877,7 +5942,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return
                 doc = json.loads(self.rfile.read(n) or b"{}")
                 out = _jarvis_cmd(doc.get("idx"), str(doc.get("text") or "")[:500],
-                                  doc.get("src") if doc.get("src") in ("page", "cli", "dext") else "page")
+                                  doc.get("src") if doc.get("src") in ("page", "cli", "dext") else "page",
+                                  doc.get("hold") is True)     # hold: what he would draw is proposed to her, not drawn
             except Exception as e:           # never 500 a face
                 log.exception("jarvis cmd")
                 why = board.CC + f"{type(e).__name__}: {e}"
@@ -6741,6 +6807,20 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as e:
                 out = {"ok": False, "why": f"could not check — {type(e).__name__}"}
             self._json(json.dumps(out).encode())
+        elif urlsplit(self.path).path == "/api/jarvis/wait":
+            # THE PUSH: GET /api/jarvis/wait?idx=NIFTY&n=<the last voice number the page saw>&s=<seconds, 1..25> -> held open
+            # until the card's voice has a newer number or s seconds pass (_jarvis_wait). One thread per waiting request
+            # (ThreadingHTTPServer, daemon threads): it holds no lock while it waits, so no build, pass or shutdown waits on it.
+            q = parse_qs(urlsplit(self.path).query)
+            try:
+                out = _jarvis_wait((q.get("idx") or ["NIFTY"])[0], (q.get("n") or ["-1"])[0], (q.get("s") or [JWAIT_S])[0])
+            except Exception as e:               # a bad wait must not 500 the page
+                log.exception("jarvis %s", self.path)
+                out = {"ok": False, "why": board.CC + f"{type(e).__name__}: {e}"}
+            try:
+                self._json(json.dumps(out, default=str).encode())
+            except OSError:                      # her page closed or reloaded while it waited: nobody is there to answer
+                pass
         elif urlsplit(self.path).path in ("/api/jarvis/card", "/api/jarvis/cmd"):
             # Jarvis v3: the card every face renders (the cached live frame only, no build) and today's drawn state
             idx = (parse_qs(urlsplit(self.path).query).get("idx") or ["NIFTY"])[0].upper()
@@ -7241,7 +7321,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             super().handle_one_request()
         finally:
-            _record_latency("http_ms", (time.perf_counter() - t0) * 1000.0)
+            if urlsplit(str(getattr(self, "path", "") or "")).path != "/api/jarvis/wait":   # a held wait is not service
+                _record_latency("http_ms", (time.perf_counter() - t0) * 1000.0)             # time: 20 s a sample would be p99
 
     def log_message(self, *a):
         pass

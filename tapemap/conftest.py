@@ -70,7 +70,7 @@ def _tape_record_in_tmp(tmp_path, monkeypatch):
     monkeypatch.setenv("TAPEMAP_BROKER", "dhan")
     # Task 7: no voice thread outlives a test (it would write after this redirect is undone, into server._JVOICE too);
     # test_jarvis_voice.py restores the real one where it tests the hook
-    monkeypatch.setattr("jarvis_voice.later", lambda store, key, fn: None)
+    monkeypatch.setattr("jarvis_voice.later", lambda store, key, fn, **kw: None)
     # the rev 6 event log (P2-02) is being written beside this; guarded until it lands
     try:
         import fold_log

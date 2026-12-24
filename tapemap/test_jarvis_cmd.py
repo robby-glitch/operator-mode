@@ -12,6 +12,7 @@ import pytest
 
 import jarvis_cmd
 import jarvis_log
+import jarvis_voice
 import messages
 import server
 import telegram_out
@@ -20,6 +21,7 @@ from test_jarvis_log import CALL, frame
 from test_senses_api import _Cap
 
 DAY = "2026-11-02"                                                       # a Monday
+REAL_LATER = jarvis_voice.later                                          # conftest makes later a no-op; the wait test stores a voice
 P = jarvis_cmd.parse
 NO = "I read, I don't place."
 
@@ -125,6 +127,36 @@ def test_the_drawing_commands_persist_and_a_restart_rebuilds_the_same_state():
     assert ls["lines"] == ["zone 22,680–22,720f · set 10:12", "watch 22,800s · set 10:12"] and len(_disk()) == 11  # not persisted
     assert a("clear")["reply"] == "cleared 2" and d.state("NIFTY") == {"watches": [], "lines": [], "zones": [], "conds": [], "reads": []}
     assert d.state("SENSEX")["watches"][0]["level"] == 74000.0                       # clear is one index's
+
+
+def test_a_level_with_decimals_is_answered_with_every_digit_she_gave():
+    """The check of the joined pair (17 Dec): the replies were built with messages.px, which rounds to one decimal, so
+    line 23104.25f was kept exactly and answered "line 23,104.2f drawn" (23104.05f: "23,104f") -- and the page speaks
+    that reply. A level she named is printed exactly; a whole level reads as it always did; px itself is untouched."""
+    d = jarvis_cmd.Day(DAY)
+    a = lambda t: d.apply("NIFTY", t, FR, "page", now=at(10, 12))   # noqa: E731
+    assert a("line 23104.25f")["reply"] == "line 23,104.25f drawn"
+    assert a("line 23104.05f")["reply"] == "line 23,104.05f drawn"
+    assert a("line 23104.25f")["reply"] == "line 23,104.25f already drawn"
+    assert a("zone 23104.05-23110.25f")["reply"] == "zone 23,104.05–23,110.25f drawn"
+    assert a("zone 23104.05-23110.25f")["reply"] == "zone 23,104.05–23,110.25f already drawn"
+    assert a("watch 23104.25s")["reply"] == "watching 23,104.25s (1 of 10 today)"
+    assert a("watch 23104.25s")["reply"] == "already watching 23,104.25s"
+    assert a("watch 23104.05f")["reply"] == "watching 23,104.05f (2 of 10 today)"
+    st = d.state("NIFTY")                                            # kept exactly, as before
+    assert [x["level"] for x in st["lines"]] == [23104.25, 23104.05] and [x["level"] for x in st["watches"]] == [23104.25, 23104.05]
+    assert (st["zones"][0]["lo"], st["zones"][0]["hi"]) == (23104.05, 23110.25)
+    assert a("list")["lines"] == ["line 23,104.25f · set 10:12", "line 23,104.05f · set 10:12", "zone 23,104.05–23,110.25f · set 10:12",
+                                  "watch 23,104.25s · set 10:12", "watch 23,104.05f · set 10:12"]
+    assert a("line 23104.25")["reply"] == "say s (spot) or f (futures): line 23,104.25s or line 23,104.25f"
+    assert a("zone 23104.05-23110.25")["reply"] == "say s (spot) or f (futures): zone 23,104.05-23,110.25s or …f"
+    assert a("what if 23104.25f breaks")["reply"].startswith("I don't have 23,104.25f in today's frame")
+    assert a("remove 23104.05f")["reply"] == "removed 23,104.05f" and a("remove 23104.05f")["reply"] == "nothing at 23,104.05f"
+    assert a("remove 23104.25")["reply"] == "removed 23,104.25"
+    assert a("line 22750f")["reply"] == "line 22,750f drawn" and a("line 22799.6s")["reply"] == "line 22,799.6s drawn"   # as before
+    assert a("zone 22680-22720f")["reply"] == "zone 22,680–22,720f drawn" and a("watch 22800s")["reply"] == "watching 22,800s (3 of 10 today)"
+    assert [jarvis_cmd.exact(v) for v in (22750, 22750.0, 23104.125, 123456.75, None, True)] == ["22,750", "22,750", "23,104.125", "123,456.75", "?", "?"]
+    assert jarvis_cmd.px(23104.25) == "23,104.2" and jarvis_cmd.px is jarvis_cmd.messages.px                # the tape's prices: as they were
 
 
 def test_ten_watches_a_day_then_the_limit_says_so():
@@ -510,3 +542,76 @@ def test_day_read_keeps_the_minutes_of_her_reads_and_says_what_changed(monkeypat
     monkeypatch.setattr(daybook, "dayread", lambda fr, upto=None: {"ok": False, "why": "could not check — no frame"})
     bad = a("day read")
     assert not bad["ok"] and bad["state"]["reads"] == [{"t": "12:55"}, {"t": "14:18"}]            # a failed read is not a read
+
+
+# ---- the push (GET /api/jarvis/wait) and `hold` on her asks ----
+
+def test_the_wait_route_is_held_until_the_voice_has_a_newer_number_then_serves_the_card(srv, monkeypatch):
+    import threading
+    monkeypatch.setattr(server, "_JVOICE", {})
+    server._JARVIS["NIFTY"] = (("NIFTY", DAY, None, False), time.time(), FR)
+    t0 = time.monotonic()
+    threading.Timer(0.1, lambda: REAL_LATER(server._JVOICE, "NIFTY", lambda: {
+        "lines": ["TREND ▼ since 09:56"], "fell_back": False, "why": None, "kind": "ask"}, hers=True)).start()
+    r = get("/api/jarvis/wait?idx=nifty&s=5")                                 # n defaults to -1: nothing seen yet
+    assert time.monotonic() - t0 < 4 and r["ok"] and r["changed"] is True     # woken when the voice landed, not by the clock
+    n = r["n"]
+    assert r["card"] == get("/api/jarvis/card?idx=NIFTY") and r["card"]["voice"]["n"] == n >= 1
+    assert r["card"]["voice"]["say"] == "TREND ▼ since 09:56." and r["card"]["voice"]["kind"] == "ask"
+    assert get(f"/api/jarvis/wait?idx=NIFTY&n={n}&s=0") == {"ok": True, "changed": False, "n": n}   # s is held to 1..25
+    assert time.monotonic() - t0 >= 1
+    assert get(f"/api/jarvis/wait?idx=NIFTY&n={n - 1}&s=25")["card"]["voice"]["n"] == n   # behind: at once
+    late = get(f"/api/jarvis/wait?idx=NIFTY&n={n + 1000}&s=25")               # a number of another process (a restart): at once
+    assert late["changed"] is True and late["n"] == n
+    assert get("/api/jarvis/wait?idx=NIFTY&n=x&s=y&")["changed"] is True      # a bad n is -1, a bad s the default
+    assert get("/api/jarvis/wait?idx=FINNIFTY")["ok"] is False
+    monkeypatch.setattr(server, "JWAIT_S", 0.2)                               # s=nan walked through min / max untouched and the
+    t1 = time.monotonic()                                                     # wait never ended: a time that is no number is the default
+    assert get(f"/api/jarvis/wait?idx=NIFTY&n={n}&s=nan") == {"ok": True, "changed": False, "n": n}
+    assert get(f"/api/jarvis/wait?idx=NIFTY&n={n}&s=inf") == {"ok": True, "changed": False, "n": n} and time.monotonic() - t1 < 5
+    server._JARVIS.clear()                                                    # no frame: no card can carry the voice -- the wait
+    gone = get("/api/jarvis/wait?idx=NIFTY&n=-1&s=1")                         # looks for one for its seconds, then answers
+    assert gone == {"ok": True, "changed": False, "n": 0}                     # unchanged and does NOT use her number up
+    server._JARVIS["NIFTY"] = (("NIFTY", DAY, None, False), time.time(), FR)  # the frame is back: the voice is still owed
+    back = get(f"/api/jarvis/wait?idx=NIFTY&n={gone['n']}&s=5")
+    assert back["changed"] is True and back["n"] == n and back["card"]["voice"]["say"] == "TREND ▼ since 09:56."
+
+    def opt(origin):
+        cap = _Hdr("/api/jarvis/wait?idx=NIFTY", origin)
+        server.Handler.do_OPTIONS(cap)
+        return dict(cap.out).get("Access-Control-Allow-Origin")
+    assert opt("http://127.0.0.1:8787") == "http://127.0.0.1:8787" and opt("chrome-extension://abcdef") == "chrome-extension://abcdef"
+    assert opt("https://evil.example") is None                                # the card route's own rule
+
+
+def test_hold_reaches_only_her_asks_and_only_as_a_true_boolean(srv, monkeypatch):
+    server._JARVIS["NIFTY"] = (("NIFTY", DAY, None, False), time.time(), FR)
+    seen = []
+    monkeypatch.setattr(server, "_jarvis_agent", lambda idx, q, **kw: seen.append(kw) or {"lines": ["ok"], "fell_back": False})
+    monkeypatch.setattr(jarvis_voice, "later", lambda store, key, fn, **kw: fn())
+    r = post("/api/jarvis/cmd", {"idx": "NIFTY", "text": "ask mark the high", "hold": True})
+    assert r["ok"] and r["kind"] == "ask" and r["hold"] is True and seen[-1] == {"hold": True, "tag": {"asked": r["asked"]}}
+    for h in (False, "true", 1, None):
+        r = post("/api/jarvis/cmd", {"idx": "NIFTY", "text": "ask mark the high", "hold": h})
+        assert "hold" not in r and seen[-1] == {"hold": False, "tag": {"asked": r["asked"]}}, h
+    r = post("/api/jarvis/cmd", {"idx": "NIFTY", "text": "line 22750f", "hold": True})   # her own command: drawn as ever
+    assert r["reply"] == "line 22,750f drawn" and "hold" not in r and len(seen) == 5
+    look = post("/api/jarvis/look", {"idx": "NIFTY", "q": "what do you see", "img": "QUJD" * 40, "hold": True})
+    assert look["ok"] and look["hold"] is True
+    assert seen[-1] == {"image": "QUJD" * 40, "hold": True, "tag": {"asked": look["asked"], "said": "look"}}   # the row's tag
+    look = post("/api/jarvis/look", {"idx": "NIFTY", "q": "what do you see", "img": "QUJD" * 40})
+    assert "hold" not in look and seen[-1] == {"image": "QUJD" * 40, "hold": False, "tag": {"asked": look["asked"], "said": "look"}}
+
+
+def test_a_held_wait_is_not_timed_as_service_time(monkeypatch):
+    """/api/health publishes http_ms as p50 / p99: a wait held 20 s by design is not the server being slow."""
+    monkeypatch.setattr(server.SimpleHTTPRequestHandler, "handle_one_request", lambda self: None)
+
+    class H(server.Handler):
+        def __init__(self, path):
+            self.path = path
+    before = len(server._LAT["http_ms"])
+    H("/api/jarvis/wait?idx=NIFTY&n=3&s=20").handle_one_request()
+    assert len(server._LAT["http_ms"]) == before
+    H("/api/jarvis/card?idx=NIFTY").handle_one_request()
+    assert len(server._LAT["http_ms"]) == min(before + 1, server._LAT["http_ms"].maxlen)
