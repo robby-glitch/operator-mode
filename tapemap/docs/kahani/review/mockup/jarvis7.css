@@ -1,0 +1,97 @@
+/* jarvis7.css: the marked chart, laid over jarvis3's page (jarvis7.html). Everything lives under #mc or body.mc: with the old
+   view on, not one rule here applies. Light only; jarvis3's own tokens (--mono, --sans, --line, --ai) are reused. */
+#mc{display:none}
+body.mc main,body.mc #intro,body.mc #end{display:none!important}
+body.mc #mc{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;padding:5px 8px 7px;min-height:0;background:#f3f2ed;color:#15181e;font:12px/15px var(--sans);font-variant-numeric:tabular-nums}
+#mc *{box-sizing:border-box}
+:where(#mc) button{font:inherit;color:inherit;cursor:pointer;line-height:inherit;padding:0;border-radius:0}
+#mc button:focus-visible,#mc input:focus-visible,.bar button:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+#mc .mono{font-family:var(--mono)}
+/* the top bar: one row */
+body.mc{grid-template-columns:minmax(0,1fr)}
+body.mc .bar{flex-wrap:nowrap;min-height:42px;height:42px;padding:0 10px;gap:8px;white-space:nowrap}
+body.mc #pIdx{max-width:88px;padding:4px 2px 4px 6px} body.mc .ctl{gap:0}
+body.mc .brand small,body.mc #mode,body.mc .quotes,body.mc .bar .grp:has([data-md]),body.mc .bar .grp:has([data-vw]),body.mc #demoT{display:none}
+body.mc .clock{font-size:21px;min-width:104px}
+#mcBadge,#mcQ,#mcMore,#mcOld{display:none}
+body.mc #mcBadge{display:inline-block;padding:2px 7px;border:1px solid #ecd9a8;border-radius:6px;background:#fdf3dc;color:#8a5a0c;font:600 11px/15px var(--sans)}
+body.mc #mcBadge.live{border-color:#bfe6d8;background:#effaf5;color:#0b7a5b} body.mc #mcBadge.stale{border-color:#c02a35;background:#c02a35;color:#fff}
+#mcOld{font-weight:600}
+body:not(.mc) #mcOld{display:inline-block} body.mc #mcOld{display:block}
+body.mc #mcMore{display:block;position:relative}
+#mcMore summary{list-style:none;cursor:pointer;padding:4px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:600;font-size:11px}
+#mcMore summary::-webkit-details-marker{display:none}
+#mcMoreIn{position:absolute;top:calc(100% + 6px);left:0;z-index:40;display:grid;gap:5px;min-width:200px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#mcMoreIn button{text-align:left;padding:7px 10px}
+body.mc #mcQ{display:flex;align-items:baseline;gap:10px;margin-left:auto;font-family:var(--sans)}
+#mcQ span{white-space:nowrap} #mcQ .q{display:flex;align-items:baseline;gap:6px} #mcQ .q+.q{padding-left:10px;border-left:1px solid #e3e0d7}
+#mcQ .n{font-size:11px;font-weight:700} #mcQ .v{font:600 13px var(--mono)} #mcQ .big{font:700 16px var(--mono)} #mcQ .p{font:600 11.5px var(--mono)} #mcQ .a3{align-self:center;padding:2px 7px;border:1px solid;border-radius:6px;font-weight:600;font-size:11px}
+/* the tabs, one cell each */
+.mc-strip{display:flex;gap:10px;padding:0 2px 2px;border:2px solid transparent;border-radius:10px} .mc-strip.past{border-color:#d97757}
+.mc-g{min-width:0} .mc-g>i{display:block;font-style:normal;font-size:11px;line-height:13px;font-weight:500;color:#6b7280;padding-left:2px;white-space:nowrap} .past .mc-g>i{color:#a8492b}
+.mc-g>div{display:flex;gap:4px;margin-top:1px}
+.mc-c{flex:1 1 0;min-width:0;height:47px;padding:3px 0 0 6px;border:1px solid;border-radius:8px;white-space:nowrap;overflow:hidden}
+.mc-c b,.mc-c span,.mc-c em{display:block;letter-spacing:-.1px} .mc-c em{font-style:normal;font-size:11px;line-height:13px;color:#6b7280} .mc-c em u{text-decoration:none;border-bottom:1px dotted transparent} .mc-c em u.w{border-color:#6b7280} .mc-c em i{font-style:normal;font-size:9px} .mc-c em s{text-decoration:none;font-size:10px}
+.mc-c b{font-size:11.5px;line-height:14px;font-weight:700} .mc-c span{font-size:11px;line-height:13px;color:#343a45;letter-spacing:-.15px}
+/* chart card */
+.mc-body{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:6px;min-height:0}
+.mc-left{display:grid;grid-template-rows:minmax(0,1fr) 62px;gap:5px;min-height:0;min-width:0}
+.mc-card,.mc-mapw,.mc-side{background:#fff;border:1px solid #e3e0d7;border-radius:10px;min-width:0;min-height:0}
+.mc-card{display:grid;grid-template-columns:minmax(0,1fr) 56px 104px;grid-template-rows:23px auto 32px minmax(0,1fr) 43px 14px;gap:4px 0;padding:5px 6px 3px}
+.mc-marks{grid-column:1/-1;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:11px;overflow:hidden} .mc-marks>span{color:#6b7280;margin-right:2px}
+.mc-t{height:22px;padding:0 8px;border:1px solid #e3e0d7;border-radius:7px;background:#fff;font-weight:600!important;font-size:11px!important} .mc-t.on{background:#15181e;color:#fff;border-color:#15181e} .mc-t i{font-style:normal;font-size:10px}
+.mc-v{margin-left:auto;display:flex} .mc-v .mc-t{border-radius:0} .mc-v .mc-t:first-child{border-radius:7px 0 0 7px} .mc-v .mc-t:last-child{border-radius:0 7px 7px 0}
+.mc-say{grid-column:1/-1;min-height:40px;display:flex;align-items:center;gap:9px;padding:2px 10px 2px 7px;border:1.5px solid #f2b48f;border-radius:10px;background:#fffdfb;box-shadow:0 2px 8px rgba(217,119,87,.1);font-size:12.5px;line-height:16px}
+.mc-say p{flex:1;margin:0} .mc-say b{font-weight:700} .mc-say.blind{border-color:#c02a35;background:#fdf1f1}
+.mc-orb{flex:none;width:25px;height:25px;border-radius:25px;background:radial-gradient(circle at 35% 30%,#fff 0 8%,#ffd9c4 22%,#d97757 58%,#a8492b 100%)}
+.mc-back{flex:none;height:24px;padding:0 10px;border:1px solid #d97757;border-radius:7px;background:#fff;color:#a8492b!important;font-weight:600!important}
+.mc-lane{grid-row:3;grid-column:1;position:relative;height:32px}
+.mc-lane button{position:absolute;top:0;height:32px;display:flex;align-items:center;gap:5px;padding:0 3px;border:1px solid;border-radius:7px;text-align:left;overflow:hidden;font-size:11px;line-height:13px;font-weight:600}
+.mc-n{flex:none;min-width:16px;height:16px;border-radius:16px;background:#d97757;color:#fff;font-weight:700;font-size:11px;line-height:16px;text-align:center}
+.mc-ladh{grid-column:3;grid-row:3;align-self:end;font-size:11px;color:#6b7280;white-space:nowrap}
+.mc-plot{grid-column:1;grid-row:4;position:relative;min-height:0;overflow:hidden} .mc-plot svg,.mc-lad svg,.mc-lots svg{position:absolute;inset:0;width:100%;height:100%}
+.mc-s{position:absolute;padding:0 5px;font-size:11px;line-height:16px;border-radius:5px;white-space:nowrap;pointer-events:none}
+#mc .mc-m{position:absolute;padding:0;border:0;background:transparent;border-radius:16px}
+.mc-l{position:absolute;padding:3px 7px 0 8px;border:1px solid;border-left:4px solid;border-radius:7px;box-shadow:0 2px 7px rgba(21,24,30,.1);text-align:left;white-space:nowrap;overflow:hidden}
+.mc-l .h{display:flex;gap:5px;align-items:baseline;font-size:12px;line-height:16px;font-weight:700} .mc-l .h i{font-style:normal;font-weight:500;color:#6b7280;font-size:11px} .mc-l .h u{text-decoration:none;margin-left:auto;padding-left:10px;font-family:var(--mono)}
+.mc-l .b{display:block;font-size:11px;line-height:15px;color:#343a45} .mc-l .p{display:flex;gap:3px;margin-top:1px} .mc-l .p i{font-style:normal;font-size:10.5px;line-height:13px;padding:0 5px;border:1px solid #d8d4c8;border-radius:6px;background:#fff;color:#343a45}
+.mc-l .r{display:flex;gap:6px;font-size:11px;line-height:17px;border-top:1px solid #f0ede5} .mc-l .r b{width:62px;flex:none;font-weight:600;color:#a8492b}
+.mc-axis{grid-column:2;grid-row:4;position:relative;font:10.5px/14px var(--mono);color:#6b7280} .mc-axis span{position:absolute;left:4px} .mc-axis b{position:absolute;left:0;height:18px;line-height:18px;padding:0 3px;border-radius:4px;color:#fff;font-weight:700;white-space:nowrap;z-index:2}
+.mc-lad{grid-column:3;grid-row:4;position:relative;overflow:hidden} .mc-lad span{position:absolute;font-size:10px;line-height:13px;white-space:nowrap} .mc-lad span.k{left:0;font:10.5px/14px var(--mono);letter-spacing:-.3px}
+.mc-lots{grid-column:1;position:relative;height:43px;border-top:1px solid #eeebe4;overflow:hidden} .mc-lots span{position:absolute;top:1px;font-size:11px;font-weight:700;background:rgba(255,255,255,.85)} .mc-lots svg{top:0;height:42px}
+.mc-lott{grid-column:2/-1;font-size:11px;line-height:13px;color:#6b7280;padding:8px 0 0 6px;white-space:nowrap}
+.mc-ticks{grid-column:1;position:relative;height:14px;font:10.5px/14px var(--mono);color:#6b7280} .mc-ticks span{position:absolute}
+@keyframes mcl{0%{r:4;opacity:.5}100%{r:13;opacity:0}} .mc-dot{animation:mcl 1.6s ease-out infinite}
+/* the day map, with the player when the day is a replay */
+.mc-mapw{display:flex;overflow:hidden} .mc-play{flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;border-right:1px solid #eeebe4} .mc-play:empty{display:none} .mc-play button{padding:4px 8px} .mc-play #play{min-width:66px;border-radius:7px;background:#15181e;color:#fff;border-color:#15181e;font-weight:600}
+.mc-map{flex:1;min-width:0;position:relative} .mc-map svg{position:absolute;left:0;top:13px;overflow:visible} .mc-map span{position:absolute;font:10.5px/13px var(--mono);color:#6b7280;bottom:1px} .mc-map .mc-n{top:1px;bottom:auto;background:#f2b48f;color:#5b2412;min-width:14px;height:14px;line-height:14px;font:700 10.5px/14px var(--sans)}
+.mc-map input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+/* the side panel */
+.mc-side{display:flex;flex-direction:column;overflow:hidden}
+.mc-head{flex:none;padding:8px 12px 9px;border-bottom:1px solid #e3e0d7;white-space:nowrap} .mc-head i{display:block;font-style:normal;font-size:11px;line-height:14px;overflow:hidden;text-overflow:ellipsis} .mc-head b{display:block;font:700 23px/30px var(--mono);letter-spacing:-.6px} .mc-head span{display:block;font-size:12.5px;line-height:16px}
+.mc-two{flex:none;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e3e0d7} .mc-two div{padding:6px 4px 6px 12px;min-width:0} .mc-two div+div{padding-left:10px;border-left:1px solid #e3e0d7} .mc-two i{display:block;font-style:normal;font-size:11px;color:#6b7280} .mc-two b{display:block;font:700 16px/20px var(--mono)} .mc-two span{display:block;font-size:11px;line-height:14px;color:#343a45}
+.mc-tr{flex:none;padding:6px 12px;border-bottom:1px solid #e3e0d7;font-size:12px;line-height:17px} .mc-tr.ask{display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280} .mc-tr.ask span{flex:1}
+.mc-ck{display:flex;gap:6px;white-space:nowrap} .mc-ck i{font-style:normal;width:11px;font-weight:700} .mc-ck b{width:76px;font-weight:600} .mc-ck span{overflow:hidden;text-overflow:ellipsis}
+.mc-tf{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:#6b7280} .mc-tf span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-b{height:24px;padding:0 9px;border:1px solid #15181e;border-radius:7px;background:#fff;font-weight:600!important} .mc-b.up{border-color:#bfe6d8;background:#effaf5;color:#0b7a5b!important} .mc-b.dn{border-color:#f6c9cb;background:#fdf1f1;color:#c02a35!important} .mc-b.go{width:100%;margin-top:5px;background:#15181e;color:#fff!important}
+.mc-lt{flex:none;display:flex;gap:5px;padding:6px 12px} .mc-lt .mc-t{height:24px;padding:0 9px;font-size:12px!important}
+.mc-list{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;border-top:1px solid #e3e0d7}
+.mc-i{background:#fff;border-radius:0;display:flex;gap:8px;width:100%;padding:6px 8px 7px 10px;border:0;border-bottom:1px solid #eeebe4;text-align:left} .mc-i>span:nth-child(2){flex:1;min-width:0} .mc-i .t{display:flex;align-items:baseline;gap:6px} .mc-i .t b{font-weight:700;font-size:12.5px;line-height:15px} .mc-i .t i{margin-left:auto;font-style:normal;font-size:11px;color:#6b7280;white-space:nowrap} .mc-i .a,.mc-i .c{display:block;font-size:11.5px;line-height:15px} .mc-i .c{color:#5a606b}
+.mc-i .no{flex:none;width:18px;height:18px;border:1px solid #d97757;border-radius:18px;font-weight:700;font-size:11px;line-height:16px;text-align:center} .mc-i .sw{flex:none;align-self:center;width:12px;height:12px} .mc-i .num{align-self:center;font:700 13px var(--mono);white-space:nowrap;text-align:right} .mc-i .num i{display:block;font:500 10.5px/13px var(--sans);color:#6b7280}
+.mc-lh{display:flex;padding:4px 12px 3px 34px;font-size:11px;color:#6b7280} .mc-lh span{flex:1} .mc-ln{padding:5px 12px;font-size:11px;line-height:14px;color:#6b7280}
+.mc-foot{flex:none;padding:7px 10px 8px;border-top:1px solid #e3e0d7;background:#fffdfb;display:grid;gap:6px;position:relative} .mc-as{display:flex;gap:4px;justify-content:space-between;white-space:nowrap} .mc-as button{height:24px;padding:0 7px;border:1px solid #e3e0d7;border-radius:12px;background:#fff;font-size:11px;line-height:14px;font-weight:500} .mc-as button.on{border-color:#d97757;background:#fbeee8;color:#15181e}
+.mc-cmd{display:flex;gap:6px;padding-right:48px} .mc-cmd input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid #e3e0d7;border-radius:9px;font:500 12px var(--sans);color:#15181e;background:#fff} .mc-cmd input::placeholder{color:#6b7280}
+.mc-rep{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);max-height:260px;overflow:auto;padding:8px 26px 8px 10px;border:1px solid #f2b48f;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(60,40,20,.16);white-space:pre-line;font-size:12px;line-height:16px} .mc-rep[hidden]{display:none} .mc-rep button{position:absolute;right:6px;top:5px;border:0;background:none;color:#6b7280}
+.mc-wait{display:grid;place-items:center;height:100%;font-size:14px;color:#5a606b;text-align:center;padding:20px;white-space:pre-line}
+/* the voice orb sits at the end of the ask box; his words open above it */
+body.mc #jv{right:19px;bottom:16px;gap:8px} body.mc #jvo{width:36px;height:36px} body.mc #jvo::before,body.mc #jvo::after{inset:-4px} body.mc #jvt{display:none} body.mc #jvb{margin-bottom:62px;max-height:56vh;width:min(420px,calc(100vw - 36px))} body.mc #jvb:not([hidden])+#jvo{position:absolute;right:0;bottom:0}
+@media (max-width:1235px){#mcQ .q:first-child .v{display:none}} @media (max-width:1300px){body.mc #mcBadge.stale~#mcQ .q:first-child .v{display:none}}
+@media (max-width:1180px){.mc-body{grid-template-columns:minmax(0,1fr) 280px} #mcQ .a3{display:none}}
+@media (prefers-reduced-motion: reduce){.mc-dot{animation:none!important;opacity:0}}
+/* the talk strip of the live copy (heard, will do, did): over the story row while it speaks, so the chart never jumps */
+#mcTalk{grid-row:3;grid-column:1/-1;align-self:center;z-index:6;min-width:0} body.mc #jvstrip{height:26px;font:500 12px/18px var(--sans);border-color:#d97757;box-shadow:0 2px 8px rgba(0,0,0,.08)} body.mc #jvstrip .jk{letter-spacing:0;font-size:11px}
+/* his answer never covers the trade panel above it (it scrolls inside itself) */
+body.mc #jvb{max-height:max(190px,calc(100vh - 465px))}
+@media (max-width:1300px){#mcQ .q:has(.tn) .v{display:none}}
+#mcQ .tn{font:600 11px/14px var(--sans);color:#8a5a0c;background:#fdf3dc;border-radius:5px;padding:1px 5px}
+.mc-pl{padding:8px 12px;border-bottom:1px solid #eeebe4;font-size:11.5px;line-height:16px;color:#15181e;background:#fffdfb} .mc-pl i{display:block;font-style:normal;font-size:11px;color:#6b7280}

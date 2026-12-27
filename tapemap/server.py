@@ -4855,6 +4855,8 @@ def _exec_attach(fr, live):
             log.exception("one voice")
         c["marks"] = ex.get("marks") or []          # the plan's word on every signal: the Jarvis page's zone marks (the card drops it)
         c["b3"] = ex.get("b3") or []                # her 3-min bands [t, vwap, sigma] for the page to draw (review item 8; the card drops it)
+        c["signals"] = ex.get("signals") or []      # each signal's price and stop, and how the plan's trades ended: the marked chart
+        c["plan_b"] = {"trades": (ex.get("plan_b") or {}).get("trades") or []}   # (jarvis7.html) draws them; the card drops both
         try:                                         # THE TRADE LANE (spec 2026-11-16): her trade's story under the plan's word
             import trade_lane as story
             ln = story.for_exec(fr, ex, _her_open() if live else None, _oiflow_rows() if live else None)

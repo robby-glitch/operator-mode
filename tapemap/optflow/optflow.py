@@ -18,6 +18,7 @@ if HERE not in sys.path:        # python -I drops the script dir: ladder / struc
     sys.path.insert(0, HERE)
 D = os.path.normpath(os.path.join(HERE, "..", "data"))
 IST, PORT = 19800, 8790
+JARVIS_ORIGINS = ("http://localhost:8787", "http://127.0.0.1:8787")   # the Jarvis page may read /ladder.json (its Options tab)
 LADDER_TTL_S = 20              # the ladder page polls every 30 s; two pages share one build
 MIN_PRINT = {"NIFTY": 5e5, "SENSEX": 0.2e5}     # a "big hit" floor in qty: SENSEX ATM options trade ~1/65 of NIFTY's (3 Nov)
 LABEL_PRINT = {"NIFTY": 10, "SENSEX": 0.5}       # lakh: hits this big carry their size on the map
@@ -174,6 +175,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
+        if path == "/ladder.json" and self.headers.get("Origin") in JARVIS_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
+            self.send_header("Vary", "Origin")
         self.end_headers()
         try:
             self.wfile.write(body)
